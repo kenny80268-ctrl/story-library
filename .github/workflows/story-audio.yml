@@ -1,4 +1,4 @@
-name: AI story audio audition
+name: AI complete story audio
 on:
   workflow_dispatch:
 permissions:
@@ -10,22 +10,36 @@ jobs:
   generate:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Generate two audition pages
+      - name: Generate complete Taiwanese Mandarin narration
         env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
         run: python3 tools/generate_audio.py
-      - name: Save audio files
+      - name: Validate all 56 MP3 tracks
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          tracks = json.loads(Path('audio-catalog.js').read_text().strip().removeprefix('window.STORY_AUDIO = ').rstrip(';'))
+          expected = {f'mist/{n}' for n in range(4,52)} | {f'magic/{n}' for n in range(2,10)}
+          assert set(tracks) == expected
+          for track in expected:
+              book,page = track.split('/')
+              path = Path('books') / book / 'audio' / f'{int(page):03}.mp3'
+              assert path.stat().st_size > 1024, str(path)
+          print(f'Validated {len(tracks)} MP3 files')
+          PY
+      - name: Save all audio and catalog
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add books/mist/audio/006.mp3 books/magic/audio/003.mp3
+          git add books/mist/audio books/magic/audio audio-catalog.js
           if git diff --cached --quiet; then
             echo "Audio already exists."
           else
-            git commit -m "Add two Azure Speech audition tracks"
+            git commit -m "Publish full AI story audio collection"
             git push origin HEAD:main
           fi
