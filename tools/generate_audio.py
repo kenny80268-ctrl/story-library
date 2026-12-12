@@ -37,6 +37,8 @@ def make_ssml(paragraphs, roles):
 for (book_id, page), roles in samples.items():
     p = ROOT / "books" / book_id / "audio" / f"{page:03}.mp3"
     # Manual auditions intentionally regenerate the two tracks after voice tuning.
+    # Xiao-Yu reads a little faster than A-Luo; other voices stay unchanged.
+    voices["boy"] = ("zh-TW-HsiaoYuNeural", "-10%" if book_id == "magic" else "-15%", "-8%")
     ssml = make_ssml(books[book_id]["pages"][page-1]["paragraphs"], roles)
     req = Request("https://eastasia.tts.speech.microsoft.com/cognitiveservices/v1",
         data=ssml.encode("utf-8"), method="POST", headers={
