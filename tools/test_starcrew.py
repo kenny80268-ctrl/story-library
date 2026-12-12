@@ -64,7 +64,7 @@ def test(base, session):
             expect("!by('toc').hidden && !by('vocabBox').hidden")
             js("click('viewMode');click('tocButton')")
     print("Shelf, cover, reading and interactive layouts at six widths OK",flush=True)
-    js("click('tocButton');by('toc').querySelectorAll('summary')[3].click(); by('toc').querySelector('[data-page=32]').click()")
+    js("click('tocButton');by('toc').querySelectorAll('summary')[3].click(); by('toc').querySelector('[data-page=\"32\"]').click()")
     expect("by('pageNum').value==='32' && by('chapter').textContent.includes('一口田') && by('toc').hidden")
     # Restore a real pilot save, including its original badge picture, at the precise upgrade boundary.
     js("localStorage.setItem('story-starcrew-01',JSON.stringify({page:10,medals:{belt:true,gears:true,beam:true},font:26,textMode:true}))")
