@@ -29,7 +29,7 @@ def test(base, session):
         return post("execute/sync", script="const by=id=>document.getElementById(id), click=id=>by(id).click(), a=by('aiAudio'), jump=n=>{by('pageNum').value=n;click('go')};" + code, args=[])
     def expect(code):
         assert js("return !!(" + code + ")"), code
-    def wait(code, timeout=8):
+    def wait(code, timeout=20):
         end=time.monotonic()+timeout
         while time.monotonic()<end:
             if js("return !!(" + code + ")"): return
@@ -40,7 +40,8 @@ def test(base, session):
         expect("by('next').getBoundingClientRect().right <= innerWidth + 1")
     def finish():
         wait("a.duration>0 && Number.isFinite(a.duration) && !a.paused && a.currentTime>0")
-        js("a.currentTime=Math.max(0,a.duration-0.18)")
+        # SimpleHTTPRequestHandler has no range support. Let actual MP3s finish.
+        js("a.playbackRate=12")
     post("url",url=base+"/index.html#mist/4")
     expect("by('pageNum').value==='4' && by('bookTitle').textContent.includes('霧鎮')")
     reference=js("return [...document.querySelectorAll('.read-tools button:not([hidden])')].map(b=>b.textContent)")
@@ -55,7 +56,7 @@ def test(base, session):
     assert all(text in buttons for text in reference), (reference,buttons)
     assert "連續播放：關" in buttons
     print("Matched Mist controls",reference,flush=True)
-    for width,height in [(1152,850),(820,1180),(390,844),(360,800)]:
+    for width,height in [(1152,850),(820,1180),(390,844),(360,800),(320,680),(390,844)]:
         post("goog/cdp/execute",cmd="Emulation.setDeviceMetricsOverride",params={"width":width,"height":height,"deviceScaleFactor":1,"mobile":True})
         fit()
         js("click('viewMode');click('tocButton')")
@@ -106,6 +107,19 @@ def test(base, session):
     js(f"jump({gate});")
     post("refresh")
     expect("document.querySelector('.option.chosen') && document.body.classList.contains('day') && by('autoRead').getAttribute('aria-pressed')==='false'")
+    rendered=js("""
+        let count=0, gates=0;
+        for(let i=1;i<=80;i++){
+          jump(i);
+          if(by('pageTitle').textContent && !by('audioPlay').hidden &&
+            by('pageImage').getAttribute('src').startsWith('data:image/') &&
+            by('paragraphs').textContent.trim()) count++;
+          if(by('challenge').querySelector('.option')) gates++;
+        }
+        return [count,gates];
+        """)
+    assert rendered==[80,17], rendered
+    print("80 illustrated pages and 17 interactions OK",flush=True)
     js("jump(80);click('autoRead');click('audioPlay')")
     finish()
     wait("a.ended && by('voiceStatus').textContent.includes('第一季朗讀完畢')")
