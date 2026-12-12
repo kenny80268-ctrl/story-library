@@ -14,12 +14,12 @@ books = {b["id"]: b for b in json.loads(re.sub(r"^window\.BOOKS\s*=\s*", "", raw
 samples = {("mist", 6): ["cat", "boy", "narrator", "boy"],
            ("magic", 3): ["cat", "boy"]}
 voices = {
-    "narrator": ("zh-TW-HsiaoChenNeural", "-6%", "+0%"),
-    "boy": ("zh-TW-YunJheNeural", "+7%", "+30%"),
-    "cat": ("zh-TW-HsiaoYuNeural", "+9%", "+15%"),
+    "narrator": ("zh-TW-HsiaoChenNeural", "-12%", "+0%"),
+    "boy": ("zh-CN-YunxiNeural", "-15%", "+0%"),
+    "cat": ("zh-TW-HsiaoYuNeural", "-7%", "+15%"),
 }
 def make_ssml(paragraphs, roles):
-    out = ['<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="zh-TW">']
+    out = ['<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="zh-TW">']
     role_iter = iter(roles)
     for para in paragraphs:
         for part in re.split(r"(「[^」]*」)", para):
@@ -29,7 +29,10 @@ def make_ssml(paragraphs, roles):
             role = next(role_iter) if is_quote else "narrator"
             text = part[1:-1] if is_quote else part
             voice, rate, pitch = voices[role]
-            out.append(f'<voice name="{voice}"><prosody rate="{rate}" pitch="{pitch}">{escape(text)}</prosody><break time="180ms"/></voice>')
+            spoken = f'<prosody rate="{rate}" pitch="{pitch}">{escape(text)}</prosody>'
+            if role == "boy":
+                spoken = f'<mstts:express-as role="Boy" style="chat">{spoken}</mstts:express-as>'
+            out.append(f'<voice name="{voice}">{spoken}<break time="300ms"/></voice>')
     if next(role_iter, None) is not None:
         raise ValueError("Dialogue role map does not match the source.")
     return "".join(out) + "</speak>"
