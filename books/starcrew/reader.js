@@ -1,4 +1,4 @@
-// 星際維修小隊 · 第一章。Story, artwork, audio, and interaction state have separate files.
+// 星際維修小隊 · 第一季。Story, artwork, audio, and interaction state have separate files.
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -7,7 +7,9 @@ const tracks = window.STARCREW_AUDIO || {};
 const pages = data.pages;
 const KEY = 'story-starcrew-01';
 const missions = pages.flatMap((p,i) => p.task ? [{...p.task, page:i+1}] : []);
-const illustration = n => 'books/starcrew/' + String(n).padStart(3,'0') + '.webp';
+const chapterOf = n => Math.max(0, Math.floor((n-1)/10));
+const heading = i => '第'+'一二三四五六七八'[i]+'章｜'+data.chapters[i];
+const illustration = n => 'books/starcrew/' + (n>10?'season/':'') + String(n).padStart(3,'0') + '.webp';
 const cast = {kid:'阿澈',bot:'豆豆',gran:'外婆'};
 const last = pages.length;
 const audio = $('aiAudio');
@@ -109,7 +111,7 @@ function playAi() {
       status.textContent = '請到維修臺試一試！';
       $('challenge').scrollIntoView({block:'center'});
     } else if (page === last || !continuous) {
-      status.textContent = page === last ? '第一章朗讀完畢！' : 'AI 配音播放完畢';
+      status.textContent = page === last ? '第一季朗讀完畢！' : 'AI 配音播放完畢';
     } else if (current().task) {
       gate = true;
       status.textContent = '已停在維修任務。按「下一頁」繼續朗讀。';
@@ -205,21 +207,28 @@ for (const dialog of [$('wordDialog'), $('modal')]) {
 function richParagraph(t,vs){const p=el('p');let cursor=0;while(cursor<t.length){let hits=vs.map(v=>({v,i:t.indexOf(v.word,cursor)})).filter(x=>x.i>=0).sort((a,b)=>a.i-b.i||b.v.word.length-a.v.word.length);if(!hits.length){p.append(document.createTextNode(t.slice(cursor)));break}const {v,i}=hits[0];p.append(document.createTextNode(t.slice(cursor,i)));const btn=el('button',v.word,'inline-word');btn.onclick=()=>showWord(v);p.append(btn);cursor=i+v.word.length}return p}
 
 const medals = () => missions.filter(m => state.medals[m.id] === true).length;
-const updateCount = () => { $('inventory').textContent = '維修徽章 ' + medals() + '/3'; };
+const updateCount = () => { $('inventory').textContent = '維修徽章 ' + medals() + '/' + missions.length; };
 function showInventory() {
   const total = medals();
-  const title = el('h2', total===3 ? '星際維修小隊・正式隊員' : '我的維修徽章');
+  const complete = total===missions.length;
+  const joined = missions.filter(m=>m.page<=10).every(m=>state.medals[m.id]===true);
+  const title = el('h2', complete ? '全季達成・向日葵勳章' : joined ? '星際維修小隊・正式隊員' : '我的維修徽章');
   title.id = 'collectionTitle';
   const body = $('modalBody');
   body.replaceChildren(title);
-  if (total===3) {
+  if (joined || complete) {
     const img=el('img');
-    img.src=illustration(11);
-    img.alt='阿澈和豆豆頒給你一枚星形齒輪勳章';
+    img.src=complete ? illustration(81) : 'books/starcrew/011.webp';
+    img.alt=complete ? '阿澈和豆豆戴上向日葵勳章' : '阿澈和豆豆頒給你一枚星形齒輪勳章';
     body.append(img);
   }
-  body.append(el('p', total===3 ? '任務完成！你讓鯨魚號準時出發，也讓兩份生日禮物一起抵達。' : '已收集 ' + total + ' / 3，點選任務就可以回去挑戰。'));
+  body.append(el('p', complete ? '謝謝你修好星際郵路，讓每一封信都能回家。' : '已收集 ' + total + ' / '+missions.length+'，點選任務就可以回去挑戰。'));
+  let group=-1;
   for (const m of missions) {
+    if (group!==chapterOf(m.page)) {
+      group=chapterOf(m.page);
+      body.append(el('h3',heading(group)));
+    }
     const done=state.medals[m.id]===true;
     const b=button((done?'★ ':'☆ ') + (done?m.award:m.title), () => {
       $('modal').close();
@@ -230,6 +239,7 @@ function showInventory() {
     body.append(b);
   }
   $('modal').showModal();
+  $('modal').scrollTop=0;
 }
 $('inventory').onclick = showInventory;
 $('close').onclick = () => $('modal').close();
@@ -244,20 +254,20 @@ function renderMode() {
 function render() {
   const p = current();
   $('bookTitle').textContent = data.title;
-  $('chapter').textContent = '第一章｜' + data.chapter;
+  $('chapter').textContent = p ? heading(chapterOf(page)) : '第一季｜'+data.subtitle;
   $('readerBody').classList.toggle('jacket', !page);
   $('pageImage').src = illustration(page);
   $('pageImage').alt = p ? p.alt : '阿澈和豆豆駕著藍色鯨魚郵船穿過星空';
   $('pageImage').classList.remove('turn');
   void $('pageImage').offsetWidth;
   $('pageImage').classList.add('turn');
-  $('folio').textContent = !p ? '第一章  /  太空郵局' : '星際維修小隊   /   ' + String(page).padStart(2,'0') + '   —   10';
-  $('pageTitle').textContent = p ? p.title : data.chapter;
+  $('folio').textContent = !p ? '第一季  /  太空郵局' : '星際維修小隊   /   ' + String(page).padStart(2,'0') + '   —   '+last;
+  $('pageTitle').textContent = p ? p.title : data.subtitle;
   const story = $('paragraphs');
   story.replaceChildren();
   if (!p) {
-    story.append(el('p','一聲「嗝」，整船的信都飛了回來。離發船只剩六分鐘，你能幫阿澈和豆豆找回最後一封信嗎？'),
-                 el('p','10 頁故事   ·   3 個維修任務   ·   多角色配音','facts'),
+    story.append(el('p','郵船打了個嗝，二十四封信全飛了回來。好不容易送出生日禮物，通往外婆家的星星卻一顆顆熄滅了。跟阿澈和豆豆一起出發，找回消失的郵路！'),
+                 el('p','8 章 80 頁   ·   17 個維修任務   ·   多角色配音','facts'),
                  button('開始第一章 →',()=>go(1),'primary begin'));
   } else {
     const [word,zhuyin,meaning] = p.word;
@@ -274,6 +284,9 @@ function render() {
     explain.append(el('span',meaning));
     $('vocabWords').replaceChildren(explain);
     if (p.task) story.append(button('進入維修臺 ↓',()=>$('challenge').scrollIntoView({block:'center',behavior:'smooth'}),'jump-task'));
+    if (page<last && page%10===0) {
+      story.append(button('接著讀 '+heading(chapterOf(page+1))+' →',()=>forward(),'jump-task'));
+    }
     if (page===last) story.append(button('★ 查看我的維修徽章',showInventory,'jump-task'),button('再讀一次',()=>go(1),'again'));
   }
   const box=$('challenge');
@@ -290,7 +303,11 @@ function render() {
   $('prev').disabled = !page;
   $('next').textContent = !page ? '開始閱讀 →' : page===last ? '完成・回書架' : '下一頁 →';
   $('progressBar').style.width = page/last*100+'%';
-  for (const b of $('toc').children) b.classList.toggle('active', Number(b.dataset.page)===page);
+  for (const b of $('toc').querySelectorAll('button')) {
+    b.classList.toggle('active', Number(b.dataset.page)===page);
+    if (Number(b.dataset.page)===page) b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  }
   renderMode();
   syncControls();
   $('speak').hidden = !page || !!track();
@@ -319,16 +336,33 @@ function jump() {
 }
 function toggleToc(open) {
   $('toc').hidden = !open;
+  if (open) {
+    $('toc').querySelectorAll('details').forEach((d,i)=>{ d.open=page>0 && i===chapterOf(page); });
+    const active=$('toc').querySelector('.active');
+    if (active) $('toc').scrollTop=active.offsetTop-110;
+  }
   $('tocButton').setAttribute('aria-expanded', String(open));
 }
-function chapterButton(title, start) {
-  const b = button(null, () => { toggleToc(false); go(start); });
-  b.dataset.page = start;
-  b.append(el('span',title),el('small',start || ''));
-  $('toc').append(b);
+function chapterButton(parent,title,n) {
+  const b=button(null,()=>go(n));
+  b.dataset.page=n;
+  b.append(el('span',title),el('small',n || ''));
+  parent.append(b);
 }
-chapterButton('封面', 0);
-pages.forEach((p,i)=>chapterButton((p.task ? '✦ ' : '') + p.title, i+1));
+chapterButton($('toc'),'封面',0);
+data.chapters.forEach((title,i)=>{
+  const section=el('details');
+  section.name='chapters';
+  const summary=el('summary',heading(i));
+  summary.append(el('small',(i*10+1)+' – '+(i*10+10)));
+  section.append(summary);
+  const list=el('div',null,'chapter-pages');
+  pages.slice(i*10,i*10+10).forEach((p,j)=>{
+    chapterButton(list,(p.task?'✦ ':'')+p.title,i*10+j+1);
+  });
+  section.append(list);
+  $('toc').append(section);
+});
 $('tocButton').onclick = () => toggleToc($('toc').hidden);
 $('back').onclick = back;
 $('prev').onclick = backward;

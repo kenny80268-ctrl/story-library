@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101b30">
-<title>星際維修小隊｜第一章・打嗝的鯨魚號</title>
+<title>星際維修小隊｜第一季・消失的星際郵路</title>
 <link rel="stylesheet" href="style.css?v=1.3">
-<link rel="stylesheet" href="books/starcrew/mission.css?v=1">
-<script defer src="books/starcrew/story.js?v=1">
+<link rel="stylesheet" href="books/starcrew/mission.css?v=2">
+<script defer src="books/starcrew/story.js?v=2">
 </script>
-<script defer src="books/starcrew/audio/manifest.js?v=1">
+<script defer src="books/starcrew/audio/manifest.js?v=2">
 </script>
-<script defer src="books/starcrew/workbench.js?v=1">
+<script defer src="books/starcrew/repairs.js?v=2"></script>
+<script defer src="books/starcrew/workbench.js?v=2">
 </script>
-<script defer src="books/starcrew/reader.js?v=1">
+<script defer src="books/starcrew/reader.js?v=2">
 </script>
 </head>
 <body class="reading">
@@ -41,7 +42,7 @@
 <button id="speak" class="ghost">▶ 裝置朗讀</button>
 <button id="stop" class="ghost">■ 停止</button>
 <button id="full" class="ghost">⛶ 全螢幕</button>
-<button class="ghost" id="inventory">維修徽章 0/3</button>
+<button class="ghost" id="inventory">維修徽章 0/17</button>
 <button class="primary" id="audioPlay">🎧 AI 故事朗讀</button>
 <button class="ghost" id="autoRead" aria-pressed="false">連續播放：關</button>
 </div>
@@ -85,7 +86,7 @@
 <button id="prev" class="ghost nav-button">← 上一頁</button>
 <div class="page-counter">
 <label for="pageNum" class="sr-only">頁碼</label>
-<input id="pageNum" max="10" type="number" min="1" inputmode="numeric">
+<input id="pageNum" max="80" type="number" min="1" inputmode="numeric">
 <span id="pageTotal">
 </span>
 <button id="go" class="ghost small">跳頁</button>

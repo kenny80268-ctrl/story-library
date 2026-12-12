@@ -23,7 +23,7 @@ function mount(root,task,earned,onEarn) {
     const e=document.createElement(tag);e.className=cls;e.textContent=txt;parent.append(e);return e;
   }
   const head=el('div','work-head','');
-  el('span','eyebrow','維修臺   /   0'+({belt:1,gears:2,beam:3}[task.id]),head);
+  el('span','eyebrow','維修臺   /   '+String(window.STARCREW.pages.filter(p=>p.task).findIndex(p=>p.task.id===task.id)+1).padStart(2,'0'),head);
   const badge=el('span','work-award',earned?'★ '+task.award:'☆ 未解鎖',head);
   el('h2','',task.title);
   el('p','prompt',task.prompt);
@@ -140,7 +140,9 @@ function mount(root,task,earned,onEarn) {
     };
     show();feedback('先找一找，現在是誰擋住了光？');
   }
-  ({belt,gears,beam})[task.id]();
+  const original={belt,gears,beam}[task.id];
+  if (original) original();
+  else window.StarRepairs(task.id,{draw,key,feedback,tools,label,icon});
   el('span','quiet','隨時可以按下一頁，稍後從徽章回來挑戰。',tools);
 }
 window.StarWorkbench={mount};
