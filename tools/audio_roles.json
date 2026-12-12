@@ -1,0 +1,204 @@
+{
+  "mist": {
+    "5": [
+      "adult"
+    ],
+    "6": [
+      "cat",
+      "boy",
+      "narrator",
+      "boy"
+    ],
+    "8": [
+      "villain",
+      "elder",
+      "cat",
+      "boy",
+      "elder"
+    ],
+    "9": [
+      "cat",
+      "boy"
+    ],
+    "10": [
+      "boy",
+      "cat"
+    ],
+    "11": [
+      "cat",
+      "narrator",
+      "adult"
+    ],
+    "13": [
+      "boy"
+    ],
+    "14": [
+      "narrator",
+      "narrator",
+      "cat"
+    ],
+    "16": [
+      "cat",
+      "elder"
+    ],
+    "17": [
+      "boy"
+    ],
+    "18": [
+      "cat",
+      "cat"
+    ],
+    "19": [
+      "narrator",
+      "narrator"
+    ],
+    "21": [
+      "narrator",
+      "cat"
+    ],
+    "22": [
+      "narrator",
+      "boy",
+      "narrator",
+      "narrator"
+    ],
+    "23": [
+      "cat",
+      "cat",
+      "boy"
+    ],
+    "24": [
+      "narrator",
+      "boy"
+    ],
+    "25": [
+      "cat",
+      "narrator"
+    ],
+    "26": [
+      "narrator",
+      "boy"
+    ],
+    "27": [
+      "villain",
+      "narrator"
+    ],
+    "29": [
+      "adult"
+    ],
+    "30": [
+      "grandma",
+      "narrator",
+      "boy"
+    ],
+    "31": [
+      "announcement",
+      "cat"
+    ],
+    "32": [
+      "villain",
+      "cat"
+    ],
+    "33": [
+      "narrator"
+    ],
+    "34": [
+      "boy",
+      "girl",
+      "cat"
+    ],
+    "35": [
+      "cat",
+      "shadow"
+    ],
+    "37": [
+      "cat",
+      "narrator",
+      "narrator",
+      "shadow"
+    ],
+    "38": [
+      "boy"
+    ],
+    "39": [
+      "boy",
+      "girl",
+      "girl"
+    ],
+    "40": [
+      "villain"
+    ],
+    "41": [
+      "girl",
+      "villain"
+    ],
+    "42": [
+      "adult",
+      "grandma"
+    ],
+    "43": [
+      "boy",
+      "cat"
+    ],
+    "45": [
+      "announcement"
+    ],
+    "46": [
+      "narrator",
+      "narrator",
+      "cat",
+      "boy"
+    ],
+    "47": [
+      "narrator",
+      "narrator"
+    ],
+    "48": [
+      "girl",
+      "narrator",
+      "narrator"
+    ],
+    "49": [
+      "narrator",
+      "grandma"
+    ],
+    "50": [
+      "cat",
+      "cat"
+    ],
+    "51": [
+      "girl",
+      "cat"
+    ]
+  },
+  "magic": {
+    "2": [
+      "teacher"
+    ],
+    "3": [
+      "cat",
+      "boy"
+    ],
+    "4": [
+      "narrator"
+    ],
+    "5": [
+      "cat",
+      "boy"
+    ],
+    "6": [
+      "boy"
+    ],
+    "7": [
+      "boy"
+    ],
+    "8": [
+      "teacher",
+      "cat"
+    ],
+    "9": [
+      "narrator",
+      "cat"
+    ]
+  }
+}
