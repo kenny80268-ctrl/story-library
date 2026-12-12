@@ -48,10 +48,88 @@ function shelf(){stopVoice();book=null;document.body.classList.remove('reading')
 function openBook(b,p){book=b;page=p;mode=!!store.textMode;document.body.classList.add('reading');$('library').hidden=true;$('reader').hidden=false;$('bookTitle').textContent=b.title;$('pageTotal').textContent=' / '+b.pages.length;$('pageNum').max=b.pages.length;$('pdf').href=`books/${b.id}/book.pdf`;$('toc').hidden=true;$('tocButton').setAttribute('aria-expanded','false');const toc=$('toc');toc.replaceChildren();for(const item of b.toc){const btn=el('button',undefined,'ghost');btn.dataset.page=item.page;btn.append(el('span',item.title),el('small',String(item.page)));btn.onclick=()=>{setPage(item.page);toc.hidden=true;$('tocButton').setAttribute('aria-expanded','false')};toc.append(btn)}setPage(p)}
 function showWord(v){activeWord=v;$('wordTitle').textContent=v.word;$('zhuyin').textContent=v.zhuyin;$('meaning').textContent=v.meaning;if(!$('wordDialog').open)$('wordDialog').showModal()}
 function richParagraph(t,vs){const p=el('p');let cursor=0;while(cursor<t.length){let hits=vs.map(v=>({v,i:t.indexOf(v.word,cursor)})).filter(x=>x.i>=0).sort((a,b)=>a.i-b.i||b.v.word.length-a.v.word.length);if(!hits.length){p.append(document.createTextNode(t.slice(cursor)));break}const {v,i}=hits[0];p.append(document.createTextNode(t.slice(cursor,i)));const btn=el('button',v.word,'inline-word');btn.onclick=()=>showWord(v);p.append(btn);cursor=i+v.word.length}return p}
-function renderMode(){ $('textPage').hidden=!mode;$('readerBody').classList.toggle('text-mode',mode);$('viewMode').textContent=mode?'回到圖文頁':'文字模式';$('viewMode').setAttribute('aria-pressed',String(mode));store.textMode=mode;save()}
-function setPage(n){if(!book)return;stopVoice();n=Number(n);if(!Number.isFinite(n))n=page;page=Math.max(1,Math.min(book.pages.length,Math.trunc(n)));const d=book.pages[page-1],src=path(book,page),img=$('pageImage');img.src=src;img.alt=`${book.title} 第${page}頁：${d.title}`;img.classList.remove('turn');void img.offsetWidth;img.classList.add('turn');$('pageTitle').textContent=d.title;$('paragraphs').replaceChildren(...d.paragraphs.map(t=>richParagraph(t,d.vocab)));$('vocabWords').replaceChildren();$('vocabBox').hidden=!d.vocab.length;for(const v of d.vocab){const btn=el('button',v.word+'　'+v.zhuyin);btn.append(el('span',v.meaning));btn.onclick=()=>showWord(v);$('vocabWords').append(btn)}const part=book.toc.filter(t=>t.page<=page).at(-1);$('chapter').textContent=part?.title||d.title;$('pageNum').value=page;$('progressBar').style.width=page/book.pages.length*100+'%';$('prev').disabled=page===1;$('next').disabled=false;$('next').textContent=page===book.pages.length?'完成・回書架':'下一頁 →';for(const btn of $('toc').children)btn.classList.toggle('active',Number(btn.dataset.page)===part?.page);store[book.id]={page};store.lastBook=book.id;save();history.replaceState(null,'',`#${book.id}/${page}`);renderMode();window.scrollTo(0,0);if(page<book.pages.length){const pre=new Image();pre.src=path(book,page+1)}}
+
+const QUIZZES={"magic/10":{"title":"小小咒術師的閱讀挑戰","intro":"故事完成！來看看你記得多少吧。","questions":[{"q":"國字為什麼會消失？","options":["墨球不小心打開封印。","老師把書本藏起來。","小宇忘記帶課本。"],"correct":0,"explain":"墨球在書桌旁承認，自己不小心打開了封印。"},{"q":"墨球為什麼躲在書桌下？","options":["牠想睡覺。","牠怕自己不會認字，被大家笑。","牠在找食物。"],"correct":1,"explain":"墨球有很多字不認識，又怕被大家笑，所以躲起來了。"},{"q":"如果你遇到不認識的字，你會怎麼辦？","example":"例如：先看注音、查字典，或請家人和老師幫忙，再試著自己念一次。你的答案也可以不一樣。"}]},"mist/53":{"title":"小偵探推理挑戰","intro":"六個案件都解開了！試試你的觀察力。","questions":[{"q":"阿洛如何知道鐘樓並不是普通的故障？","options":["因為鐘樓看起來很古老。","手錶、掛鐘和烤箱計時器同時停止，但阿洛仍然會餓。","因為墨墨不喜歡鐘聲。"],"correct":1,"explain":"多種計時器一起停在六點，但人的生活仍在繼續，表示不只是單一時鐘故障。"},{"q":"森林裡的黑影看起來很可怕，為什麼阿洛沒有直接把它當成敵人？","options":["黑影曾提供線索，帶他們找到樹根牢籠。","所有黑影都一定是好人。","黑影和阿洛長得一模一樣。"],"correct":0,"explain":"黑影曾指出水晶的位置，也幫忙找到被困住的影子，不能只憑外表判斷。"},{"q":"黑板的預言真的發生了，為什麼仍不能完全相信灰色粉筆？","options":["灰色粉筆寫的字太小。","所有預言都一定不會發生。","預言只是可能結果，灰粉筆利用真消息混入錯誤指示。"],"correct":2,"explain":"真正的預言不等於必須服從的命令，灰粉筆混入假指示來取得信任。"},{"q":"阿洛用什麼證據確認列車上的時間沒有真的倒流？","options":["車廂秒針仍向前走，記憶碎片能讓窗外影像停止。","列車的座位是紅色的。","車票上有十三號月台。"],"correct":0,"explain":"車窗播放的是記憶影像，不是現實時間真的倒流。"},{"q":"阿洛怎麼判斷庭院裡的小晴是真的？","options":["她穿著紅色外套。","她記得海邊的約定，也能說出今天才發生的事。","她只會一直重複同一句話。"],"correct":1,"explain":"真正的小晴能記得約定，也能產生新的記憶；假影像只能重播舊內容。"},{"q":"最後一道藍線代表什麼？","options":["一枚藏起來的神奇水晶。","讓時間回到二十年前的命令。","共同確認與同意，不能只由一個人決定全鎮的時間。"],"correct":2,"explain":"程先生的行動影響所有鎮民，所以最後一道規則必須由大家共同確認。"}]}};
+let quizOriginal=false;
+const quizPanel=el('section',undefined,'interactive-quiz');
+quizPanel.id='interactiveQuiz';quizPanel.hidden=true;
+$('readerBody').append(quizPanel);
+const quizStyle=el('style');
+quizStyle.textContent=`
+.interactive-quiz{width:min(100%,740px);margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,4vw,32px);box-shadow:var(--shadow);color:var(--ink)}
+.interactive-quiz h2{font-size:clamp(24px,4vw,34px);line-height:1.3;margin:8px 0}
+.interactive-quiz p{line-height:1.7}
+.quiz-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:20px 0}
+.quiz-score{color:var(--gold);font-weight:800;font-size:17px}
+.quiz-item{margin:14px 0;padding:clamp(14px,3vw,22px);border:1px solid var(--line);background:var(--bg);border-radius:16px}
+.quiz-item h3{font-size:clamp(18px,3vw,22px);line-height:1.65;margin:0 0 14px}
+.quiz-option{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-size:clamp(16px,2.6vw,19px);line-height:1.6;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:50px;padding:12px;margin:8px 0;white-space:normal}
+.quiz-option:hover{border-color:var(--gold)}
+.quiz-letter{display:grid;place-items:center;flex:0 0 30px;height:30px;border:1px solid currentColor;border-radius:50%;font-weight:800}
+.quiz-option.good{background:#124b3a;color:#d4ffeb;border-color:#54d5a0}
+.quiz-option.bad{background:#542c33;color:#ffe3e4;border-color:#f1a0a0}
+.day .quiz-option.good{background:#d9f4e4;color:#165337;border-color:#33835c}
+.day .quiz-option.bad{background:#ffe1e1;color:#912c38;border-color:#c65a63}
+.quiz-feedback{padding:12px 14px;border-radius:10px;background:var(--surface);font-size:16px;line-height:1.65;margin:12px 0 0;white-space:pre-wrap}
+.quiz-write{width:100%;min-height:100px;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;margin:0 0 10px}
+.quiz-finish{font-weight:800;text-align:center;color:var(--gold);font-size:20px;line-height:1.5;margin:18px 0 0}
+.quiz-option:focus-visible,.quiz-write:focus-visible{outline:3px solid #7ac8f9;outline-offset:3px}
+`;
+document.head.append(quizStyle);
+function currentQuiz(){return book?QUIZZES[book.id+'/'+page]:null}
+function renderQuiz(){
+ const q=currentQuiz();if(!q)return;
+ const key=book.id+'/'+page;store.quizzes=store.quizzes||{};
+ const answers=store.quizzes[key]||(store.quizzes[key]={});
+ quizPanel.replaceChildren(el('p','READING QUEST · 閱讀闖關','eyebrow'),el('h2',q.title),el('p',q.intro,'quiet'));
+ const top=el('div',undefined,'quiz-top'),score=el('div',undefined,'quiz-score');score.setAttribute('role','status');
+ const reset=el('button','重新挑戰 ↻','ghost');reset.type='button';reset.onclick=()=>{delete store.quizzes[key];save();renderQuiz()};top.append(score,reset);quizPanel.append(top);
+ const finish=el('div',undefined,'quiz-finish');finish.setAttribute('role','status');
+ function updateScore(){
+  const scored=q.questions.filter(x=>Array.isArray(x.options)).length;
+  const answered=q.questions.filter((x,i)=>x.options&&Number.isInteger(answers[i])).length;
+  const correct=q.questions.filter((x,i)=>x.options&&answers[i]===x.correct).length;
+  score.textContent='已回答 '+answered+' / '+scored+' 題　｜　答對 '+correct+' 題';
+  finish.textContent=correct===scored?'★ 太棒了！選擇題全部答對！':answered===scored?'挑戰完成！可以再試試答錯的題目。':'';
+ }
+ q.questions.forEach((item,i)=>{
+  const card=el('section',undefined,'quiz-item');card.append(el('h3',String(i+1).padStart(2,'0')+'　'+item.q));
+  const feedback=el('div',undefined,'quiz-feedback');feedback.setAttribute('role','status');feedback.hidden=true;
+  if(item.options){
+   const buttons=item.options.map((opt,j)=>{
+    const b=el('button',undefined,'quiz-option');b.type='button';b.setAttribute('aria-pressed','false');
+    b.append(el('span',String.fromCharCode(65+j),'quiz-letter'),el('span',opt));
+    b.onclick=()=>{answers[i]=j;save();paint();updateScore()};card.append(b);return b;
+   });
+   function paint(){
+    const chosen=answers[i];
+    buttons.forEach((b,j)=>{b.classList.toggle('good',Number.isInteger(chosen)&&j===item.correct);b.classList.toggle('bad',chosen===j&&j!==item.correct);b.setAttribute('aria-pressed',String(chosen===j))});
+    feedback.hidden=!Number.isInteger(chosen);
+    if(!feedback.hidden)feedback.textContent=(chosen===item.correct?'答對了！ ★':'再想想！正確答案是 '+String.fromCharCode(65+item.correct)+'。')+'\n'+item.explain;
+   }
+   card.append(feedback);paint();
+  }else{
+   const area=el('textarea',undefined,'quiz-write');area.placeholder='可以打字，也可以直接跟家人說喔！';area.setAttribute('aria-label',item.q);area.value=typeof answers[i]==='string'?answers[i]:'';
+   area.oninput=()=>{answers[i]=area.value;save()};
+   const reveal=el('button','看看參考答案','ghost');reveal.type='button';reveal.onclick=()=>{feedback.hidden=!feedback.hidden;feedback.textContent=item.example;reveal.textContent=feedback.hidden?'看看參考答案':'收起參考答案'};
+   card.append(area,reveal,feedback);
+  }
+  quizPanel.append(card);
+ });
+ quizPanel.append(finish);updateScore();
+}
+function syncQuizMode(){
+ const q=currentQuiz();
+ quizPanel.hidden=!q||quizOriginal;
+ $('pageStage').hidden=!!q&&!quizOriginal;
+ $('viewMode').textContent=q?(quizOriginal?'回到互動挑戰':'查看原書頁面'):(mode?'回到圖文頁':'文字模式');
+ if(q){$('textPage').hidden=true;$('readerBody').classList.remove('text-mode');$('viewMode').setAttribute('aria-pressed',String(quizOriginal))}
+}
+
+function renderMode(){ $('textPage').hidden=!mode;$('readerBody').classList.toggle('text-mode',mode);$('viewMode').textContent=mode?'回到圖文頁':'文字模式';$('viewMode').setAttribute('aria-pressed',String(mode));store.textMode=mode;save();syncQuizMode()}
+function setPage(n){if(!book)return;stopVoice();n=Number(n);if(!Number.isFinite(n))n=page;page=Math.max(1,Math.min(book.pages.length,Math.trunc(n)));const d=book.pages[page-1],src=path(book,page),img=$('pageImage');img.src=src;img.alt=`${book.title} 第${page}頁：${d.title}`;img.classList.remove('turn');void img.offsetWidth;img.classList.add('turn');$('pageTitle').textContent=d.title;$('paragraphs').replaceChildren(...d.paragraphs.map(t=>richParagraph(t,d.vocab)));$('vocabWords').replaceChildren();$('vocabBox').hidden=!d.vocab.length;for(const v of d.vocab){const btn=el('button',v.word+'　'+v.zhuyin);btn.append(el('span',v.meaning));btn.onclick=()=>showWord(v);$('vocabWords').append(btn)}const part=book.toc.filter(t=>t.page<=page).at(-1);$('chapter').textContent=part?.title||d.title;$('pageNum').value=page;$('progressBar').style.width=page/book.pages.length*100+'%';$('prev').disabled=page===1;$('next').disabled=false;$('next').textContent=page===book.pages.length?'完成・回書架':'下一頁 →';for(const btn of $('toc').children)btn.classList.toggle('active',Number(btn.dataset.page)===part?.page);store[book.id]={page};store.lastBook=book.id;save();history.replaceState(null,'',`#${book.id}/${page}`);quizOriginal=false;if(currentQuiz())renderQuiz();renderMode();window.scrollTo(0,0);if(page<book.pages.length){const pre=new Image();pre.src=path(book,page+1)}}
 function home(){history.replaceState(null,'','#home');shelf()}
-$('back').onclick=home;$('prev').onclick=()=>setPage(page-1);$('next').onclick=()=>{if(page===book.pages.length)home();else setPage(page+1)};$('go').onclick=()=>setPage($('pageNum').value);$('pageNum').addEventListener('keydown',e=>{if(e.key==='Enter')setPage(e.target.value)});$('tocButton').onclick=()=>{$('toc').hidden=!$('toc').hidden;$('tocButton').setAttribute('aria-expanded',String(!$('toc').hidden))};$('viewMode').onclick=()=>{mode=!mode;renderMode()};$('speak').onclick=()=>{const d=book.pages[page-1];say(d.paragraphs.join('\n'))};$('stop').onclick=stopVoice;$('selectedSpeak').onclick=()=>{const t=window.getSelection()?.toString().trim();if(t)say(t);else $('voiceStatus').textContent='先長按或拖曳選取想聽的文字。'};$('wordSpeak').onclick=()=>{if(activeWord)say(activeWord.word,'word')};$('closeWord').onclick=()=>{$('wordDialog').close();stopVoice()};$('wordDialog').addEventListener('click',e=>{if(e.target===$('wordDialog'))$('wordDialog').close()});$('larger').onclick=()=>{readingSize=Math.min(34,readingSize+2);document.documentElement.style.setProperty('--reading-size',readingSize+'px')};$('smaller').onclick=()=>{readingSize=Math.max(16,readingSize-2);document.documentElement.style.setProperty('--reading-size',readingSize+'px')};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else $('voiceStatus').textContent='此裝置可使用 Safari 加入主畫面，或橫向／直向閱讀。'}catch{$('voiceStatus').textContent='此瀏覽器目前不支援全螢幕。'}};
+$('back').onclick=home;$('prev').onclick=()=>setPage(page-1);$('next').onclick=()=>{if(page===book.pages.length)home();else setPage(page+1)};$('go').onclick=()=>setPage($('pageNum').value);$('pageNum').addEventListener('keydown',e=>{if(e.key==='Enter')setPage(e.target.value)});$('tocButton').onclick=()=>{$('toc').hidden=!$('toc').hidden;$('tocButton').setAttribute('aria-expanded',String(!$('toc').hidden))};$('viewMode').onclick=()=>{if(currentQuiz()){quizOriginal=!quizOriginal;syncQuizMode()}else{mode=!mode;renderMode()}};$('speak').onclick=()=>{const d=book.pages[page-1];const q=currentQuiz();say(q&&!quizOriginal?q.questions.map((x,i)=>'第'+(i+1)+'題。'+x.q+' '+(x.options||[]).map((v,j)=>String.fromCharCode(65+j)+'。'+v).join(' ')).join('\n'):d.paragraphs.join('\n'))};$('stop').onclick=stopVoice;$('selectedSpeak').onclick=()=>{const t=window.getSelection()?.toString().trim();if(t)say(t);else $('voiceStatus').textContent='先長按或拖曳選取想聽的文字。'};$('wordSpeak').onclick=()=>{if(activeWord)say(activeWord.word,'word')};$('closeWord').onclick=()=>{$('wordDialog').close();stopVoice()};$('wordDialog').addEventListener('click',e=>{if(e.target===$('wordDialog'))$('wordDialog').close()});$('larger').onclick=()=>{readingSize=Math.min(34,readingSize+2);document.documentElement.style.setProperty('--reading-size',readingSize+'px')};$('smaller').onclick=()=>{readingSize=Math.max(16,readingSize-2);document.documentElement.style.setProperty('--reading-size',readingSize+'px')};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else $('voiceStatus').textContent='此裝置可使用 Safari 加入主畫面，或橫向／直向閱讀。'}catch{$('voiceStatus').textContent='此瀏覽器目前不支援全螢幕。'}};
 function theme(){document.body.classList.toggle('day',store.theme==='day');$('theme').textContent=store.theme==='day'?'☀ 日間':'☾ 夜間'}$('theme').onclick=()=>{store.theme=store.theme==='day'?'night':'day';save();theme()};theme();
 let touch=null;$('pageStage').addEventListener('touchstart',e=>{touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});$('pageStage').addEventListener('touchend',e=>{if(!touch||!book)return;let dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)setPage(page+(dx<0?1:-1))},{passive:true});document.addEventListener('keydown',e=>{if(!book||$('wordDialog').open||['INPUT','TEXTAREA','BUTTON'].includes(document.activeElement?.tagName))return;if(e.key==='ArrowRight')setPage(page+1);if(e.key==='ArrowLeft')setPage(page-1)});
 function route(){const [id,p]=location.hash.slice(1).split('/'),b=books.find(b=>b.id===id);if(b)openBook(b,Number(p)||pos(b));else shelf()}window.addEventListener('hashchange',route);route();
