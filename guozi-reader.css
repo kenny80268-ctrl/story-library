@@ -1,0 +1,59 @@
+/* The header, reader tools, text mode, dialogs and navigation use the same
+   style.css as the original reader. Only the illustrated book needs these. */
+#aiAudio { margin: 8px auto 14px; width: min(100%, 520px); display: block; }
+#readerBody { grid-template-columns: minmax(0, 1fr); }
+#readerBody.text-mode { grid-template-columns: minmax(0,.85fr) minmax(0,1fr); }
+#readerBody:not(.text-mode) { max-width: 760px; margin: auto; gap: 0; align-content: center; }
+#readerBody:not(.text-mode) .page-stage { background: var(--paper); border-radius: 12px 12px 0 0; }
+#readerBody:not(.text-mode) #pageImage {
+  width: 100%; height: auto; max-height: clamp(220px, 48dvh, 550px);
+  border-radius: 0; box-shadow: none; object-fit: contain;
+}
+#readerBody:not(.text-mode) .text-page {
+  border-radius: 0 0 12px 12px; padding: clamp(18px, 3vw, 30px); font-size: clamp(17px, 2.15vw, 21px);
+}
+#readerBody:not(.text-mode) #pageTitle { margin: 0 0 .45em; font-size: 1.25em; }
+#paragraphs p:last-child { margin: 0; }
+#paragraphs small { display: block; font-size: 14px; }
+.spell-demo { display: flex; gap: 10px; margin-bottom: 12px; }
+.spell-demo span { padding: 0 14px; border: 1px solid #ad853f; border-radius: 8px; font-weight: bold; }
+#challenge {
+  width: min(100%,760px); margin: 18px auto 0; padding: clamp(14px,3vw,26px);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+  scroll-margin: 16px 0 100px; line-height: 1.65;
+}
+#challenge h3 { margin: 10px 0; }
+#challenge .option {
+  width: 100%; margin: 4px 0; justify-content: flex-start; text-align: left;
+  background: var(--bg); white-space: normal; overflow-wrap: anywhere;
+}
+#challenge .option.chosen { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+#challenge .option.good { color: #dcfff0; background: #124b3a; border-color: #54d5a0; box-shadow: none; }
+.day #challenge .option.good { background: #d9f4e4; color: #165337; border-color: #33835c; }
+.feedback, .hint-text, .token { padding: 12px; margin-top: 8px; border-radius: 10px; background: var(--surface); }
+.hint-toggle { margin-top: 12px; }
+.reward, .token { color: var(--gold); font-weight: 650; }
+.collection { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 6px; }
+#modal { max-width: min(94vw, 580px); }
+#modal h2 { font-size: 22px; margin: 0 44px 20px 0; }
+#modal.character-modal { max-width: min(96vw, 1100px); }
+#modal img { display: block; width: 100%; height: auto; border-radius: 8px; }
+@media(max-width:650px) {
+  #readerBody.text-mode { grid-template-columns: minmax(0,1fr); }
+  .read-tools { gap: 5px; }
+  .read-tools .ghost { padding: 7px 9px; }
+  .read-tools .primary { padding: 9px 12px; font-size: 14px; }
+  #readerBody:not(.text-mode) #pageImage { max-height: 41dvh; }
+}
+@media(max-width:420px) {
+  #reader { padding-inline: 9px; }
+  .bottom { padding-inline: 7px; }
+  .nav, .page-counter { gap: 4px; }
+  .nav-button { padding-inline: 7px; }
+  #pageNum { width: 42px; font-size: 16px; }
+  #go { padding-inline: 4px; }
+}
+@media(max-width:359px) {
+  .nav { display: grid; grid-template-columns: 1fr 1fr; }
+  .page-counter { grid-column: 1 / -1; grid-row: 1; }
+}
