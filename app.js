@@ -50,23 +50,23 @@ function appendStarCrew(root) {
   let progress = 0, badges = 0;
   try {
     const data = JSON.parse(localStorage.getItem('story-starcrew-01') || '{}');
-    progress = Math.min(10, Math.max(0, Math.trunc(Number(data.page) || 0)));
-    badges = ['belt', 'gears', 'beam'].filter(id => data.medals?.[id] === true).length;
+    progress = Math.min(80, Math.max(0, Math.trunc(Number(data.page) || 0)));
+    badges = ['belt','gears','beam','pulse','mirror','power','solar','pipe','water','heat','clock','balance','sort','loop','stamp','route','song'].filter(id => data.medals?.[id] === true).length;
   } catch {}
   const card = el('article', undefined, 'book');
-  const cover = el('div', undefined, 'cover star-cover');
-  const img = el('img');
-  img.src = 'books/starcrew/000.webp';
-  img.alt = '星際維修小隊的藍色鯨魚郵船';
-  cover.append(el('small','ORBITAL POST'), el('strong','星際維修小隊'), img, el('span','打嗝的鯨魚號'));
+  const cover = el('img',undefined,'cover');
+  cover.src = 'books/starcrew/season/cover.webp';
+  cover.alt = '星際維修小隊・消失的星際郵路';
+  cover.style.objectFit = 'contain';
+  cover.style.aspectRatio = '2 / 3';
   const info = el('div', undefined, 'book-info');
-  info.append(el('span','科幻冒險・AI 有聲版','genre'), el('h3','星際維修小隊'),
-    el('p','第一章試玩 · 打嗝的鯨魚號'),
-    el('p','鯨魚號打了一個嗝，吐出整船的信！幫阿澈和豆豆修好輸送帶，找回失蹤的第 24 封信。'));
+  info.append(el('span','科幻冒險・AI 有聲版','genre'), el('h3','星際維修小隊｜第一季'),
+    el('p','消失的星際郵路 · 8 章 · 80 頁'),
+    el('p','星星一顆顆熄滅，誰還在寄信？和阿澈、豆豆駕駛鯨魚號，解開星際郵路的祕密。'));
   const bar = el('div', undefined, 'mini-progress'), fill = el('i');
-  fill.style.width = progress * 10 + '%';
+  fill.style.width = progress / 80 * 100 + '%';
   bar.append(fill);
-  const label = progress ? '上次停在 ' + progress + ' / 10 頁 · 徽章 ' + badges + '/3' : '10 頁 · 3 個維修任務';
+  const label = progress ? '上次停在 ' + progress + ' / 80 頁 · 徽章 ' + badges + '/17' : '17 個維修任務 · 多角色配音';
   const btn = el('button', progress ? '繼續任務 →' : '加入維修小隊 →', 'primary');
   btn.onclick = () => { location.href = 'starcrew.html'; };
   info.append(bar, el('p', label), btn);

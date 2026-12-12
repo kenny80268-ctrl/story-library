@@ -107,3 +107,16 @@
   .page-counter {grid-row:1;grid-column:1 / -1}
   #challenge .work-keys button {font-size:14px;padding-inline:7px}
 }
+
+#toc {display:block; position:relative; overflow:auto; max-height:min(62vh,540px); overscroll-behavior:contain}
+#toc button {display:flex; width:100%; align-items:center}
+#toc summary {cursor:pointer; padding:12px 4px; font-weight:700; font-size:16px}
+#toc summary small {float:right; font-weight:500; color:var(--muted)}
+#toc details {border-bottom:1px solid var(--line)}
+#toc details[open] summary {color:var(--gold)}
+.chapter-pages {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr)); gap:6px; padding:4px 0 14px}
+#modal h3 {font-size:15px; margin-top:20px}
+#modal .close {position:sticky; top:4px; float:right; z-index:1; background:var(--panel)}
+#challenge .work-keys button {min-height:44px}
+#readerBody .jump-task {white-space:normal; text-align:left}
+@media(max-width:380px) {#toc summary {font-size:14px} #toc summary small {display:none}}
