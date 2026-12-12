@@ -1,0 +1,61 @@
+name: Guozi Season 1 - AI audio
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'guozi_s1_full_color.html'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: guozi-season-one-audio
+  cancel-in-progress: false
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate story, artwork and role mapping
+        run: python3 tools/generate_guozi_s1_audio.py --validate
+      - name: Generate 80 Taiwanese Mandarin audio tracks
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: python3 tools/generate_guozi_s1_audio.py
+      - name: Switch bookshelf to complete illustrated season
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('app.js')
+          s=p.read_text()
+          s=s.replace("for(const b of books){const card=", "for(const b of books.filter(b=>b.id!=='magic')){const card=",1)
+          s=s.replace('${books.length+1} 本故事',"${books.filter(b=>b.id!=='magic').length+1} 本故事")
+          s=s.replace("RPG 互動冒險・文字版","RPG 全彩互動・AI 有聲版")
+          s=s.replace("正式插畫及 AI 配音製作中。","全彩插畫、AI 多角色配音與自動翻頁。")
+          s=s.replace("guozi_s1_interactive.html","guozi_s1_full_color.html")
+          s=s.replace("img.src='books/magic/001.webp';img.alt='國字咒術師暫用封面';","img.src='books/guozi-s1/cover.webp';img.alt='國字咒術師第一季封面';")
+          assert "guozi_s1_full_color.html" in s and "全彩互動・AI 有聲版" in s
+          p.write_text(s)
+          import json,base64
+          html=Path('guozi_s1_full_color.html').read_text()
+          art=json.loads(re.search(r'id="artdata">(.*?)</script>',html,re.S).group(1))
+          cover=art['cover']
+          assert cover.startswith('data:image/webp;base64,')
+          Path('books/guozi-s1/cover.webp').write_bytes(base64.b64decode(cover.split(',',1)[1]))
+          p=Path('index.html')
+          s=p.read_text()
+          p.write_text(re.sub(r'app\.js\?v=[\d.]+','app.js?v=4.0',s))
+          PY
+      - name: Commit complete narration and bookshelf
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add books/guozi-s1 app.js index.html
+          if git diff --cached --quiet; then
+            echo "Already up to date."
+          else
+            git commit -m "Publish Guozi season one complete AI audio"
+            git push origin HEAD:main
+          fi
