@@ -6,7 +6,7 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefine
 function path(b,p){return `books/${b.id}/${String(p).padStart(3,'0')}.webp`}
 function pos(b){return Math.min(b.pages.length,Math.max(1,Number(store[b.id]?.page)||1))}
 let voiceRun=0;
-function stopVoice(){voiceRun++;aiAudio.pause();if(aiAudio.readyState>0)aiAudio.currentTime=0;if('speechSynthesis'in window)speechSynthesis.cancel();$('voiceStatus').textContent=''}
+function stopVoice(){voiceRun++;aiPlaying=false;aiAudio.pause();if(aiAudio.readyState>0)aiAudio.currentTime=0;if('speechSynthesis'in window)speechSynthesis.cancel();$('voiceStatus').textContent=''}
 function say(t,kind='story'){
   if(!('speechSynthesis'in window)){$('voiceStatus').textContent='這個瀏覽器不支援朗讀。';return}
   if(!t.trim())return;
@@ -44,9 +44,9 @@ function say(t,kind='story'){
   }
   next();
 }
-function shelf(){stopVoice();book=null;document.body.classList.remove('reading');$('library').hidden=false;$('reader').hidden=true;$('count').textContent=`${books.length} 本故事`;const root=$('books');root.replaceChildren();for(const b of books){const card=el('article',undefined,'book'),img=el('img',undefined,'cover');img.src=path(b,1);img.alt=b.title+' 封面';const info=el('div',undefined,'book-info'),p=pos(b),started=!!store[b.id];info.append(el('span',b.genre,'genre'),el('h3',b.title),el('p',b.subtitle),el('p',b.description));const bar=el('div',undefined,'mini-progress'),fill=el('i');fill.style.width=(started?p/b.pages.length*100:0)+'%';bar.append(fill);info.append(bar,el('p',started?`上次停在 ${p} / ${b.pages.length} 頁`:`${b.pages.length} 頁 · 尚未開始`));const btn=el('button',started?'繼續閱讀 →':'打開故事 →','primary');btn.onclick=()=>openBook(b,p);info.append(btn);card.append(img,info);root.append(card)}const last=books.find(b=>b.id===store.lastBook)||books[0];$('resume').textContent=store[last.id]?'繼續上次的冒險　→':'開始冒險　→';$('resume').onclick=()=>openBook(last,pos(last));window.scrollTo(0,0)}
+function shelf(){stopVoice();autoStory=false;book=null;document.body.classList.remove('reading');$('library').hidden=false;$('reader').hidden=true;$('count').textContent=`${books.length} 本故事`;const root=$('books');root.replaceChildren();for(const b of books){const card=el('article',undefined,'book'),img=el('img',undefined,'cover');img.src=path(b,1);img.alt=b.title+' 封面';const info=el('div',undefined,'book-info'),p=pos(b),started=!!store[b.id];info.append(el('span',b.genre,'genre'),el('h3',b.title),el('p',b.subtitle),el('p',b.description));const bar=el('div',undefined,'mini-progress'),fill=el('i');fill.style.width=(started?p/b.pages.length*100:0)+'%';bar.append(fill);info.append(bar,el('p',started?`上次停在 ${p} / ${b.pages.length} 頁`:`${b.pages.length} 頁 · 尚未開始`));const btn=el('button',started?'繼續閱讀 →':'打開故事 →','primary');btn.onclick=()=>openBook(b,p);info.append(btn);card.append(img,info);root.append(card)}const last=books.find(b=>b.id===store.lastBook)||books[0];$('resume').textContent=store[last.id]?'繼續上次的冒險　→':'開始冒險　→';$('resume').onclick=()=>openBook(last,pos(last));window.scrollTo(0,0)}
 function openBook(b,p){book=b;page=p;mode=!!store.textMode;document.body.classList.add('reading');$('library').hidden=true;$('reader').hidden=false;$('bookTitle').textContent=b.title;$('pageTotal').textContent=' / '+b.pages.length;$('pageNum').max=b.pages.length;$('pdf').href=`books/${b.id}/book.pdf`;$('toc').hidden=true;$('tocButton').setAttribute('aria-expanded','false');const toc=$('toc');toc.replaceChildren();for(const item of b.toc){const btn=el('button',undefined,'ghost');btn.dataset.page=item.page;btn.append(el('span',item.title),el('small',String(item.page)));btn.onclick=()=>{setPage(item.page);toc.hidden=true;$('tocButton').setAttribute('aria-expanded','false')};toc.append(btn)}setPage(p)}
-function showWord(v){activeWord=v;$('wordTitle').textContent=v.word;$('zhuyin').textContent=v.zhuyin;$('meaning').textContent=v.meaning;if(!$('wordDialog').open)$('wordDialog').showModal()}
+function showWord(v){stopVoice();activeWord=v;$('wordTitle').textContent=v.word;$('zhuyin').textContent=v.zhuyin;$('meaning').textContent=v.meaning;if(!$('wordDialog').open)$('wordDialog').showModal()}
 function richParagraph(t,vs){const p=el('p');let cursor=0;while(cursor<t.length){let hits=vs.map(v=>({v,i:t.indexOf(v.word,cursor)})).filter(x=>x.i>=0).sort((a,b)=>a.i-b.i||b.v.word.length-a.v.word.length);if(!hits.length){p.append(document.createTextNode(t.slice(cursor)));break}const {v,i}=hits[0];p.append(document.createTextNode(t.slice(cursor,i)));const btn=el('button',v.word,'inline-word');btn.onclick=()=>showWord(v);p.append(btn);cursor=i+v.word.length}return p}
 
 const QUIZZES={"magic/10":{"title":"小小咒術師的閱讀挑戰","intro":"故事完成！來看看你記得多少吧。","questions":[{"q":"國字為什麼會消失？","options":["墨球不小心打開封印。","老師把書本藏起來。","小宇忘記帶課本。"],"correct":0,"explain":"墨球在書桌旁承認，自己不小心打開了封印。"},{"q":"墨球為什麼躲在書桌下？","options":["牠想睡覺。","牠怕自己不會認字，被大家笑。","牠在找食物。"],"correct":1,"explain":"墨球有很多字不認識，又怕被大家笑，所以躲起來了。"},{"q":"如果你遇到不認識的字，你會怎麼辦？","example":"例如：先看注音、查字典，或請家人和老師幫忙，再試著自己念一次。你的答案也可以不一樣。"}]},"mist/53":{"title":"小偵探推理挑戰","intro":"六個案件都解開了！試試你的觀察力。","questions":[{"q":"阿洛如何知道鐘樓並不是普通的故障？","options":["因為鐘樓看起來很古老。","手錶、掛鐘和烤箱計時器同時停止，但阿洛仍然會餓。","因為墨墨不喜歡鐘聲。"],"correct":1,"explain":"多種計時器一起停在六點，但人的生活仍在繼續，表示不只是單一時鐘故障。"},{"q":"森林裡的黑影看起來很可怕，為什麼阿洛沒有直接把它當成敵人？","options":["黑影曾提供線索，帶他們找到樹根牢籠。","所有黑影都一定是好人。","黑影和阿洛長得一模一樣。"],"correct":0,"explain":"黑影曾指出水晶的位置，也幫忙找到被困住的影子，不能只憑外表判斷。"},{"q":"黑板的預言真的發生了，為什麼仍不能完全相信灰色粉筆？","options":["灰色粉筆寫的字太小。","所有預言都一定不會發生。","預言只是可能結果，灰粉筆利用真消息混入錯誤指示。"],"correct":2,"explain":"真正的預言不等於必須服從的命令，灰粉筆混入假指示來取得信任。"},{"q":"阿洛用什麼證據確認列車上的時間沒有真的倒流？","options":["車廂秒針仍向前走，記憶碎片能讓窗外影像停止。","列車的座位是紅色的。","車票上有十三號月台。"],"correct":0,"explain":"車窗播放的是記憶影像，不是現實時間真的倒流。"},{"q":"阿洛怎麼判斷庭院裡的小晴是真的？","options":["她穿著紅色外套。","她記得海邊的約定，也能說出今天才發生的事。","她只會一直重複同一句話。"],"correct":1,"explain":"真正的小晴能記得約定，也能產生新的記憶；假影像只能重播舊內容。"},{"q":"最後一道藍線代表什麼？","options":["一枚藏起來的神奇水晶。","讓時間回到二十年前的命令。","共同確認與同意，不能只由一個人決定全鎮的時間。"],"correct":2,"explain":"程先生的行動影響所有鎮民，所以最後一道規則必須由大家共同確認。"}]}};
@@ -133,25 +133,48 @@ $('back').onclick=home;$('prev').onclick=()=>setPage(page-1);$('next').onclick=(
 function theme(){document.body.classList.toggle('day',store.theme==='day');$('theme').textContent=store.theme==='day'?'☀ 日間':'☾ 夜間'}$('theme').onclick=()=>{store.theme=store.theme==='day'?'night':'day';save();theme()};theme();
 let touch=null;$('pageStage').addEventListener('touchstart',e=>{touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});$('pageStage').addEventListener('touchend',e=>{if(!touch||!book)return;let dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)setPage(page+(dx<0?1:-1))},{passive:true});document.addEventListener('keydown',e=>{if(!book||$('wordDialog').open||['INPUT','TEXTAREA','BUTTON'].includes(document.activeElement?.tagName))return;if(e.key==='ArrowRight')setPage(page+1);if(e.key==='ArrowLeft')setPage(page-1)});
 
-const aiSamples=new Set(['mist/6','magic/3']);
-const aiButton=el('button','🎧 AI 配音 V2.4','ghost');
-aiButton.type='button';aiButton.hidden=true;
-document.querySelector('.read-tools').append(aiButton);
+
+const aiTracks=window.STORY_AUDIO||{};
+const aiButton=el('button','🎧 AI 故事朗讀','primary');
+const aiAuto=el('button','連續播放：關','ghost');
+aiButton.type=aiAuto.type='button';aiButton.hidden=aiAuto.hidden=true;
+aiAuto.setAttribute('aria-pressed','false');
+document.querySelector('.read-tools').append(aiButton,aiAuto);
 const aiAudio=document.createElement('audio');aiAudio.controls=true;aiAudio.preload='none';aiAudio.hidden=true;
-aiAudio.style.cssText='display:block;margin:8px auto 14px;width:min(100%,520px)';
+aiAudio.style.cssText='margin:8px auto 14px;width:min(100%,520px)';
+aiAudio.setAttribute('aria-label','AI 故事配音播放器');
 document.querySelector('.read-tools').after(aiAudio);
-function syncAiAudio(){
- aiButton.hidden=!book||!aiSamples.has(book.id+'/'+page);
- aiAudio.pause();aiAudio.hidden=true;aiAudio.removeAttribute('src');aiAudio.load();
+let autoStory=false,aiPlaying=false;
+function trackFor(p=page){return book?aiTracks[book.id+'/'+p]:undefined}
+function paintAuto(){
+ aiAuto.textContent='連續播放：'+(autoStory?'開':'關');
+ aiAuto.setAttribute('aria-pressed',String(autoStory));
 }
-aiButton.onclick=()=>{
- if(!book||!aiSamples.has(book.id+'/'+page))return;
+aiAuto.onclick=()=>{autoStory=!autoStory;paintAuto();$('voiceStatus').textContent=autoStory?'連續播放已開啟，點擊 AI 故事朗讀開始。':'連續播放已關閉。'};
+function syncAiAudio(){
+ aiButton.hidden=aiAuto.hidden=!trackFor();
+ aiAudio.pause();aiAudio.hidden=true;aiAudio.removeAttribute('src');aiAudio.load();
+ paintAuto();
+}
+function playAi(){
+ const track=trackFor();if(!track||currentQuiz())return;
  stopVoice();const run=voiceRun;
- aiAudio.src='books/'+book.id+'/audio/'+String(page).padStart(3,'0')+'.mp3?v=2.4';
+ aiPlaying=true;
+ aiAudio.src='books/'+book.id+'/audio/'+String(page).padStart(3,'0')+'.mp3?v='+encodeURIComponent(track);
  aiAudio.hidden=false;
  $('voiceStatus').textContent='載入 AI 配音…';
- aiAudio.play().then(()=>{if(run===voiceRun)$('voiceStatus').textContent='正在播放 AI 多角色配音';}).catch(()=>{if(run===voiceRun){$('voiceStatus').textContent='AI 配音尚未發布或無法播放，可先使用原本朗讀。';aiAudio.hidden=true;}});
-};
-aiAudio.addEventListener('ended',()=>{$('voiceStatus').textContent='AI 配音播放完畢'});
+ aiAudio.play().then(()=>{if(run===voiceRun)$('voiceStatus').textContent='正在播放 AI 多角色配音';}).catch(()=>{if(run===voiceRun){aiPlaying=false;$('voiceStatus').textContent='無法自動播放，請再按一次 AI 故事朗讀，或使用裝置朗讀。';}});
+}
+aiButton.onclick=playAi;
+aiAudio.addEventListener('ended',()=>{
+ if(!aiPlaying||!book)return;
+ aiPlaying=false;
+ if(autoStory&&page<book.pages.length&&trackFor(page+1)){setPage(page+1);playAi();return;}
+ if(autoStory&&book.id==='magic'&&page===9){setPage(10);$('voiceStatus').textContent='故事讀完了！開始閱讀挑戰吧。';return;}
+ $('voiceStatus').textContent=autoStory?'本段故事播放完畢，接下來請手動閱讀。':'AI 配音播放完畢';
+});
+aiAudio.addEventListener('play',()=>{if(book&&trackFor()&&aiAudio.getAttribute('src')){if('speechSynthesis'in window)speechSynthesis.cancel();aiPlaying=true;$('voiceStatus').textContent='正在播放 AI 多角色配音'}});
+aiAudio.addEventListener('pause',()=>{if(aiPlaying&&!aiAudio.ended)$('voiceStatus').textContent='AI 配音已暫停'});
+aiAudio.addEventListener('error',()=>{if(aiPlaying&&aiAudio.getAttribute('src')){aiPlaying=false;$('voiceStatus').textContent='音檔尚未發布或載入失敗，可以使用裝置朗讀。'}});
 
 function route(){const [id,p]=location.hash.slice(1).split('/'),b=books.find(b=>b.id===id);if(b)openBook(b,Number(p)||pos(b));else shelf()}window.addEventListener('hashchange',route);route();
