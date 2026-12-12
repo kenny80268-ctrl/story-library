@@ -44,17 +44,17 @@ function say(t,kind='story'){
   }
   next();
 }
-function shelf(){stopVoice();autoStory=false;book=null;document.body.classList.remove('reading');$('library').hidden=false;$('reader').hidden=true;$('count').textContent=`${books.length+1} 本故事`;const root=$('books');root.replaceChildren();for(const b of books){const card=el('article',undefined,'book'),img=el('img',undefined,'cover');img.src=path(b,1);img.alt=b.title+' 封面';const info=el('div',undefined,'book-info'),p=pos(b),started=!!store[b.id];info.append(el('span',b.genre,'genre'),el('h3',b.title),el('p',b.subtitle),el('p',b.description));const bar=el('div',undefined,'mini-progress'),fill=el('i');fill.style.width=(started?p/b.pages.length*100:0)+'%';bar.append(fill);info.append(bar,el('p',started?`上次停在 ${p} / ${b.pages.length} 頁`:`${b.pages.length} 頁 · 尚未開始`));const btn=el('button',started?'繼續閱讀 →':'打開故事 →','primary');btn.onclick=()=>openBook(b,p);info.append(btn);card.append(img,info);root.append(card)}appendInteractiveBook(root);window.scrollTo(0,0)}
+function shelf(){stopVoice();autoStory=false;book=null;document.body.classList.remove('reading');$('library').hidden=false;$('reader').hidden=true;$('count').textContent=`${books.filter(b=>b.id!=='magic').length+1} 本故事`;const root=$('books');root.replaceChildren();for(const b of books.filter(b=>b.id!=='magic')){const card=el('article',undefined,'book'),img=el('img',undefined,'cover');img.src=path(b,1);img.alt=b.title+' 封面';const info=el('div',undefined,'book-info'),p=pos(b),started=!!store[b.id];info.append(el('span',b.genre,'genre'),el('h3',b.title),el('p',b.subtitle),el('p',b.description));const bar=el('div',undefined,'mini-progress'),fill=el('i');fill.style.width=(started?p/b.pages.length*100:0)+'%';bar.append(fill);info.append(bar,el('p',started?`上次停在 ${p} / ${b.pages.length} 頁`:`${b.pages.length} 頁 · 尚未開始`));const btn=el('button',started?'繼續閱讀 →':'打開故事 →','primary');btn.onclick=()=>openBook(b,p);info.append(btn);card.append(img,info);root.append(card)}appendInteractiveBook(root);window.scrollTo(0,0)}
 function appendInteractiveBook(root){
  let progress=0;
  try{const data=JSON.parse(localStorage.getItem('guozi-s1-preview-v1')||'{}');progress=Math.max(0,Math.min(80,Math.trunc(Number(data?.page)||0)))}catch{}
  const card=el('article',undefined,'book'),img=el('img',undefined,'cover');
- img.src='books/magic/001.webp';img.alt='國字咒術師暫用封面';
+ img.src='books/guozi-s1/cover.webp';img.alt='國字咒術師第一季封面';
  const info=el('div',undefined,'book-info');
- info.append(el('span','RPG 互動冒險・文字版','genre'),el('h3','國字咒術師｜第一季完整版'),el('p','消失的神祕文字 · 8 章 · 80 頁'),el('p','17 個互動關卡、字詞解謎、咒術收藏。正式插畫及 AI 配音製作中。'));
+ info.append(el('span','RPG 全彩互動・AI 有聲版','genre'),el('h3','國字咒術師｜第一季完整版'),el('p','消失的神祕文字 · 8 章 · 80 頁'),el('p','17 個互動關卡、字詞解謎、咒術收藏。全彩插畫、AI 多角色配音與自動翻頁。'));
  const bar=el('div',undefined,'mini-progress'),fill=el('i');fill.style.width=progress/80*100+'%';bar.append(fill);
  info.append(bar,el('p',progress?'上次停在 '+progress+' / 80 頁':'80 頁 · 尚未開始'));
- const btn=el('button',progress?'繼續冒險 →':'開始互動冒險 →','primary');btn.onclick=()=>{location.href='guozi_s1_interactive.html'};info.append(btn);card.append(img,info);root.append(card);
+ const btn=el('button',progress?'繼續冒險 →':'開始互動冒險 →','primary');btn.onclick=()=>{location.href='guozi_s1_full_color.html'};info.append(btn);card.append(img,info);root.append(card);
 }
 window.addEventListener('pageshow',e=>{if(e.persisted&&!book)shelf()});
 function openBook(b,p){book=b;page=p;mode=!!store.textMode;document.body.classList.add('reading');$('library').hidden=true;$('reader').hidden=false;$('bookTitle').textContent=b.title;$('pageTotal').textContent=' / '+b.pages.length;$('pageNum').max=b.pages.length;$('pdf').href=`books/${b.id}/book.pdf`;$('toc').hidden=true;$('tocButton').setAttribute('aria-expanded','false');const toc=$('toc');toc.replaceChildren();for(const item of b.toc){const btn=el('button',undefined,'ghost');btn.dataset.page=item.page;btn.append(el('span',item.title),el('small',String(item.page)));btn.onclick=()=>{setPage(item.page);toc.hidden=true;$('tocButton').setAttribute('aria-expanded','false')};toc.append(btn)}setPage(p)}
