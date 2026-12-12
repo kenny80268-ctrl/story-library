@@ -1,0 +1,33 @@
+name: Star Crew • Season one narration
+on:
+  push:
+    branches: [book/starcrew-season-one]
+    paths: ['.github/workflows/starcrew-season-audio.yml','books/starcrew/story.js','tools/starcrew_audio.py']
+permissions:
+  contents: write
+concurrency:
+  group: starcrew-season-one-narration
+  cancel-in-progress: false
+jobs:
+  narrate:
+    if: github.ref == 'refs/heads/book/starcrew-season-one'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 tools/starcrew_audio.py --validate
+      - name: Narrate only pages 11 to 80
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: python3 tools/starcrew_audio.py
+      - run: python3 tools/starcrew_audio.py --check
+      - name: Save new Star Crew audio for this branch
+        if: always()
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- books/starcrew/audio
+          git diff --cached --quiet && exit 0
+          git commit -m "Narrate Star Crew chapters two to eight with Taiwan Mandarin voices"
+          git push origin HEAD:refs/heads/book/starcrew-season-one

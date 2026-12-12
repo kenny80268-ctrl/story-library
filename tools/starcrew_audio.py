@@ -1,4 +1,4 @@
-"""Synthesize the original Star Crew pilot using the existing Taiwan voice profiles."""
+"""Synthesize Star Crew season one using the existing Taiwan voice profiles."""
 import hashlib
 import json
 import os
@@ -22,7 +22,7 @@ out = book / "audio"
 manifest = out / "manifest.js"
 prefix = "window.STARCREW_AUDIO = "
 saved = json.loads(manifest.read_text().strip().removeprefix(prefix).rstrip(";")) if manifest.is_file() else {}
-assert len(data["pages"]) == 10
+assert len(data["pages"]) == 80
 
 def plan():
     for i, page in enumerate(data["pages"],1):
@@ -73,9 +73,13 @@ if __name__ == "__main__":
             continue
         if "--check" in sys.argv:
             sys.exit("Missing or outdated track "+number)
+        if int(number) <= 10:
+            sys.exit("Pilot source or audio changed unexpectedly. Stop at "+number)
         target.write_bytes(render(body))
+        saved[number]=digest
+        manifest.write_text(prefix + json.dumps(saved,indent=2)+";\n")
         print("Narrated page",number,target.stat().st_size,flush=True)
-        time.sleep(4)
+        time.sleep(2)
     if "--check" not in sys.argv:
         manifest.write_text(prefix + json.dumps(mapping,indent=2)+";\n")
-    print("10 MP3s verified")
+    print(len(tracks),"MP3s verified")
