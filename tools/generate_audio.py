@@ -15,8 +15,8 @@ samples = {("mist", 6): ["cat", "boy", "narrator", "boy"],
            ("magic", 3): ["cat", "boy"]}
 voices = {
     "narrator": ("zh-TW-HsiaoChenNeural", "-12%", "+0%"),
-    "boy": ("zh-CN-YunxiNeural", "-15%", "+0%"),
-    "cat": ("zh-TW-HsiaoYuNeural", "-7%", "+15%"),
+    "boy": ("zh-TW-HsiaoYuNeural", "-15%", "-8%"),
+    "cat": ("zh-TW-HsiaoYuNeural", "-7%", "+22%"),
 }
 def make_ssml(paragraphs, roles):
     out = ['<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="zh-TW">']
@@ -30,8 +30,6 @@ def make_ssml(paragraphs, roles):
             text = part[1:-1] if is_quote else part
             voice, rate, pitch = voices[role]
             spoken = f'<prosody rate="{rate}" pitch="{pitch}">{escape(text)}</prosody>'
-            if role == "boy":
-                spoken = f'<mstts:express-as role="Boy" style="chat">{spoken}</mstts:express-as>'
             out.append(f'<voice name="{voice}">{spoken}<break time="300ms"/></voice>')
     if next(role_iter, None) is not None:
         raise ValueError("Dialogue role map does not match the source.")
