@@ -134,7 +134,7 @@ function theme(){document.body.classList.toggle('day',store.theme==='day');$('th
 let touch=null;$('pageStage').addEventListener('touchstart',e=>{touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});$('pageStage').addEventListener('touchend',e=>{if(!touch||!book)return;let dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)setPage(page+(dx<0?1:-1))},{passive:true});document.addEventListener('keydown',e=>{if(!book||$('wordDialog').open||['INPUT','TEXTAREA','BUTTON'].includes(document.activeElement?.tagName))return;if(e.key==='ArrowRight')setPage(page+1);if(e.key==='ArrowLeft')setPage(page-1)});
 
 const aiSamples=new Set(['mist/6','magic/3']);
-const aiButton=el('button','🎧 AI 配音 V2.2','ghost');
+const aiButton=el('button','🎧 AI 配音 V2.3','ghost');
 aiButton.type='button';aiButton.hidden=true;
 document.querySelector('.read-tools').append(aiButton);
 const aiAudio=document.createElement('audio');aiAudio.controls=true;aiAudio.preload='none';aiAudio.hidden=true;
@@ -147,7 +147,7 @@ function syncAiAudio(){
 aiButton.onclick=()=>{
  if(!book||!aiSamples.has(book.id+'/'+page))return;
  stopVoice();const run=voiceRun;
- aiAudio.src='books/'+book.id+'/audio/'+String(page).padStart(3,'0')+'.mp3?v=2.2';
+ aiAudio.src='books/'+book.id+'/audio/'+String(page).padStart(3,'0')+'.mp3?v=2.3';
  aiAudio.hidden=false;
  $('voiceStatus').textContent='載入 AI 配音…';
  aiAudio.play().then(()=>{if(run===voiceRun)$('voiceStatus').textContent='正在播放 AI 多角色配音';}).catch(()=>{if(run===voiceRun){$('voiceStatus').textContent='AI 配音尚未發布或無法播放，可先使用原本朗讀。';aiAudio.hidden=true;}});
