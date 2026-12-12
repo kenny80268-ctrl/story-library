@@ -152,7 +152,9 @@ function paintAuto(){
 }
 aiAuto.onclick=()=>{autoStory=!autoStory;paintAuto();$('voiceStatus').textContent=autoStory?'連續播放已開啟，點擊 AI 故事朗讀開始。':'連續播放已關閉。'};
 function syncAiAudio(){
- aiButton.hidden=aiAuto.hidden=!trackFor();
+ const hasAi=!!trackFor();
+ aiButton.hidden=aiAuto.hidden=!hasAi;
+ $('speak').hidden=hasAi;
  aiAudio.pause();aiAudio.hidden=true;aiAudio.removeAttribute('src');aiAudio.load();
  paintAuto();
 }
