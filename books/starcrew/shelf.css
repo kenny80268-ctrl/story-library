@@ -1,0 +1,18 @@
+/* The Star Crew jacket is typeset separately from the landscape artwork. */
+#books .star-cover {
+  display:flex; position:relative; flex-direction:column; align-items:center;
+  justify-content:space-between; text-align:center; isolation:isolate;
+  background: radial-gradient(ellipse at 50% 70%,#197088 0,transparent 60%),
+              linear-gradient(150deg,#172d54,#091d3a 65%,#0d2341);
+  color:#fff1c8; overflow:hidden; container-type:inline-size;
+  border:1px solid #ffffff28; padding:4% 0 3%;
+}
+.star-cover img { position:absolute; inset:23% 0 auto; width:100%; height:67%; z-index:-1;
+  object-fit:cover; object-position:47% center; mask-image:linear-gradient(transparent,#000 15% 84%,transparent) }
+.star-cover small { letter-spacing:.21em; color:#ffd081; font-size:6cqw; font-weight:800; }
+.star-cover strong { font-size:14cqw; width:100%; line-height:1.2; position:absolute; top:14%; font-weight:900; text-shadow:0 2px 3px #080e22; }
+.star-cover span { font-size:10.5cqw; font-weight:800; color:#ffd892; letter-spacing:.05em }
+@media(min-width:651px) and (max-width:1040px) {
+  #books:has(.star-cover) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:380px) { #books .book:has(.star-cover) {gap:10px;padding:11px} }

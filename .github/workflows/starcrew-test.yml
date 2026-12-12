@@ -1,0 +1,33 @@
+name: Star Crew • Reading and repairs
+on:
+  push:
+    branches: [book/starcrew-01]
+    paths:
+      - '.github/workflows/starcrew-test.yml'
+      - 'tools/test_starcrew.py'
+      - 'starcrew.html'
+      - 'app.js'
+      - 'index.html'
+      - 'books/starcrew/reader.js'
+      - 'books/starcrew/mission.css'
+      - 'books/starcrew/shelf.css'
+      - 'books/starcrew/workbench.js'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check scripts and audio manifest
+        run: |
+          set -eu
+          for f in app.js books/starcrew/*.js; do node --check "$f"; done
+          python3 tools/starcrew_audio.py --check
+      - name: Test the shelf, ten tracks, three repairs and saved progress
+        run: python3 tools/test_starcrew.py
+      - name: Regression check the two existing readers
+        run: python3 tools/test_guozi_reader.py
