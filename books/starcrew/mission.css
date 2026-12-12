@@ -1,0 +1,109 @@
+/* Keep the original shelf's navigation and type controls. The illustrated
+   spread stays in one column on phones, with the bench below the story. */
+#aiAudio {display:block; margin: 0 auto 14px; width:min(100%,520px)}
+.read-tools .primary {padding:8px 14px;font-size:15px;min-height:40px}
+#autoRead[aria-pressed="true"] {color:var(--gold); border-color:var(--gold)}
+#readerBody {
+  --sea:#165465; --coral:#a83b19;
+  grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);
+  background:#fff7e6; color:#162945; gap:0; align-items:stretch;
+  border-radius:18px; box-shadow:0 12px 44px #0003; overflow:hidden;
+  min-height:0; max-width:1110px; margin-inline:auto;
+}
+#readerBody>.page-stage {
+  position:relative; background:#101e37; isolation:isolate;
+  background-image: radial-gradient(ellipse at 0 0,#264868, transparent 65%),radial-gradient(#c5ddff55 .7px, transparent .9px);
+  background-size:100% 100%, 26px 26px;
+}
+#readerBody #pageImage {width:100%; height:auto; max-height:none; object-fit:contain; border-radius:0; box-shadow:none; aspect-ratio:621 / 412}
+#readerBody .text-page {
+  align-self:center; background:none; box-shadow:none; color:inherit; border-radius:0;
+  padding:clamp(22px,2.5vw,38px); line-height:1.72; font-size:clamp(18px,1.55vw,21px);
+}
+#readerBody .text-page .ghost {background:#f6ead4; color:#244257; border:1px solid #d4bea1}
+#readerBody #folio {color:var(--sea); margin:0 0 6px; font-size:12px;letter-spacing:.14em}
+#readerBody .text-options {margin-bottom:16px}
+#readerBody h2 {font-family:'Noto Serif TC','Songti TC','PMingLiU',serif; line-height:1.26; font-weight:900; font-size:clamp(26px,2.25vw,36px); margin:0 0 16px}
+#readerBody p {margin:0 0 .6em}
+#readerBody #paragraphs>:last-child {margin-bottom:0}
+#readerBody .inline-word {font-weight:700;color:#016879; border-bottom-color:#158398}
+#readerBody .speaker {display:inline-block;vertical-align:middle; font-size:.7em; border-radius:6px; padding:1px 7px; background:#ffe0c2;color:#993619; margin-right:2px; font-weight:800;white-space:nowrap}
+#readerBody .bot .speaker {background:#c3eee8; color:#0c5861}
+#readerBody .gran .speaker {background:#e9ddfc; color:#653481}
+#readerBody .dialogue {font-weight:550}
+#readerBody .jump-task,#readerBody .again {font:inherit;font-size:16px; color:var(--sea); background:none; border:1px solid #99bcb7; padding:7px 13px; margin:6px 8px 0 0; border-radius:99px; font-weight:700}
+#readerBody .jump-task:hover,#readerBody .again:hover {background:#cee9e3}
+#readerBody .vocab {margin-top:18px}
+#readerBody.text-mode {display:block;max-width:820px}
+#readerBody.text-mode .page-stage {display:none}
+#readerBody.text-mode .text-page {line-height:1.88; font-size:var(--reading-size,22px); padding:clamp(18px,4vw,46px)}
+#readerBody.jacket {grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); margin-block:clamp(12px,3vh,24px)}
+#readerBody.jacket #folio {color:#9f481c;letter-spacing:.22em}
+#readerBody.jacket h2 {font-size:clamp(28px,3.2vw,48px)}
+#readerBody .facts {font-weight:700; font-size:15px; color:var(--sea);margin-block:16px}
+#readerBody .begin {font-size:17px; background:#113d58; color:#fff4d5; padding:12px 23px}
+#challenge {
+  max-width:740px; margin:24px auto 0; padding:clamp(14px,2vw,22px); scroll-margin-block:20px 96px;
+  background:var(--panel);border:1px solid var(--line);border-radius:18px; line-height:1.55;
+}
+.work-head,.work-options,.work-keys {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.work-head {justify-content:space-between}
+.work-head .eyebrow {margin:0;color:var(--gold)}
+.work-award {font-weight:700; font-size:14px; color:var(--gold)}
+#challenge h2 {font-size:23px;margin:6px 0 2px}
+#challenge .prompt {font-size:17px;margin:0 0 14px}
+#challenge svg {background-color:#0c2138; background-image:linear-gradient(#7daccc12 1px,transparent 1px),linear-gradient(90deg,#7daccc12 1px,transparent 1px);background-size:18px 18px; border-radius:12px;display:block;width:100%;max-width:510px;margin:auto; overflow:hidden}
+.work-keys {margin:14px auto 8px;justify-content:center}
+.work-keys button {flex:1 1 auto;min-width:0; padding:9px 12px;background:var(--surface);font-size:16px}
+.work-keys button[aria-pressed=true],.work-keys button:not(:disabled):hover {border-color:var(--gold);color:var(--gold)}
+.work-options {margin-top:10px}
+.work-options .quiet {font-size:13px}
+.work-options button {font-size:14px; padding:6px 12px;min-height:38px}
+.result,.help {background:var(--bg); border-left:3px solid var(--gold);padding:10px 14px; border-radius:6px; font-size:16px}
+.result.solved {color:#d1ffed; border-color:#32b494; background:#124a41}
+.day .result.solved {color:#155339; background:#cdf4dc}
+.help {margin:12px 0 0}
+#modal {max-width:min(94vw,530px)}
+#modal .dialog-inner {padding:22px}
+#modal h2 {font-size:22px; padding-right:44px; margin:5px 0 20px}
+#modal img {width:100%;height:auto;border-radius:12px;display:block}
+#modal .badge {display:flex;align-items:center;justify-content:space-between; gap:8px; width:100%;text-align:left;font:inherit;
+  font-weight:700; padding:12px; margin-top:8px; color:var(--ink); min-height:50px; border-radius:12px; background:var(--surface); border:1px solid var(--line)}
+#modal .badge small {font-weight:500;white-space:nowrap;color:var(--muted)}
+#modal .badge.earned {color:var(--gold);border-color:var(--gold)}
+.spin,.reverse {animation:rotatePart 4s infinite linear;transform-origin:0 0}
+.reverse {animation-direction:reverse}
+.moving-belt {animation:beltTravel 1s infinite linear}
+.send-right,.send-left {animation:postLetter 3s infinite linear}
+.send-left {animation-direction:reverse}
+@keyframes rotatePart {to {transform:rotate(360deg)}}
+@keyframes beltTravel {to {stroke-dashoffset:-42}}
+@keyframes postLetter {0% {transform:translateX(-50px)} 100% {transform:translateX(50px)}}
+@media(prefers-reduced-motion:reduce) {#challenge * {animation:none!important}}
+@media(max-width:880px) {
+  #readerBody,#readerBody.jacket {grid-template-columns:minmax(0,1fr);max-width:630px}
+  .read-tools {gap:6px}
+  .read-tools .ghost,.read-tools .primary {padding:8px 10px;min-height:39px}
+  #readerBody .text-page {padding:20px}
+  #challenge {max-width:630px}
+}
+@media(max-width:500px) {
+  #reader {padding-inline:10px}
+  .read-tools .ghost {font-size:13px}
+  .read-tools .primary {font-size:14px}
+  .nav,.page-counter {gap:4px}
+  #pageNum {width:40px;font-size:16px}
+  .nav-button {padding-inline:7px}
+  .bottom {padding-inline:6px}
+  #go {padding-inline:5px}
+  #readerBody .facts {font-size:14px}
+  .work-keys button {padding:8px;font-size:15px}
+  #readerBody .text-page {padding:17px}
+  .reader-title small {font-size:11px}
+  #modal .dialog-inner {padding:18px}
+}
+@media(max-width:359px) {
+  .nav {display:grid;grid-template-columns:1fr 1fr}
+  .page-counter {grid-row:1;grid-column:1 / -1}
+  #challenge .work-keys button {font-size:14px;padding-inline:7px}
+}

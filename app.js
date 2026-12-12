@@ -44,7 +44,35 @@ function say(t,kind='story'){
   }
   next();
 }
-function shelf(){stopVoice();autoStory=false;book=null;document.body.classList.remove('reading');$('library').hidden=false;$('reader').hidden=true;$('count').textContent=`${books.filter(b=>b.id!=='magic').length+1} 本故事`;const root=$('books');root.replaceChildren();for(const b of books.filter(b=>b.id!=='magic')){const card=el('article',undefined,'book'),img=el('img',undefined,'cover');img.src=path(b,1);img.alt=b.title+' 封面';const info=el('div',undefined,'book-info'),p=pos(b),started=!!store[b.id];info.append(el('span',b.genre,'genre'),el('h3',b.title),el('p',b.subtitle),el('p',b.description));const bar=el('div',undefined,'mini-progress'),fill=el('i');fill.style.width=(started?p/b.pages.length*100:0)+'%';bar.append(fill);info.append(bar,el('p',started?`上次停在 ${p} / ${b.pages.length} 頁`:`${b.pages.length} 頁 · 尚未開始`));const btn=el('button',started?'繼續閱讀 →':'打開故事 →','primary');btn.onclick=()=>openBook(b,p);info.append(btn);card.append(img,info);root.append(card)}appendInteractiveBook(root);window.scrollTo(0,0)}
+function shelf(){stopVoice();autoStory=false;book=null;document.body.classList.remove('reading');$('library').hidden=false;$('reader').hidden=true;$('count').textContent=`${books.filter(b=>b.id!=='magic').length+2} 本故事`;const root=$('books');root.replaceChildren();for(const b of books.filter(b=>b.id!=='magic')){const card=el('article',undefined,'book'),img=el('img',undefined,'cover');img.src=path(b,1);img.alt=b.title+' 封面';const info=el('div',undefined,'book-info'),p=pos(b),started=!!store[b.id];info.append(el('span',b.genre,'genre'),el('h3',b.title),el('p',b.subtitle),el('p',b.description));const bar=el('div',undefined,'mini-progress'),fill=el('i');fill.style.width=(started?p/b.pages.length*100:0)+'%';bar.append(fill);info.append(bar,el('p',started?`上次停在 ${p} / ${b.pages.length} 頁`:`${b.pages.length} 頁 · 尚未開始`));const btn=el('button',started?'繼續閱讀 →':'打開故事 →','primary');btn.onclick=()=>openBook(b,p);info.append(btn);card.append(img,info);root.append(card)}appendInteractiveBook(root);appendStarCrew(root);window.scrollTo(0,0)}
+
+function appendStarCrew(root) {
+  let progress = 0, badges = 0;
+  try {
+    const data = JSON.parse(localStorage.getItem('story-starcrew-01') || '{}');
+    progress = Math.min(10, Math.max(0, Math.trunc(Number(data.page) || 0)));
+    badges = ['belt', 'gears', 'beam'].filter(id => data.medals?.[id] === true).length;
+  } catch {}
+  const card = el('article', undefined, 'book');
+  const cover = el('div', undefined, 'cover star-cover');
+  const img = el('img');
+  img.src = 'books/starcrew/000.webp';
+  img.alt = '星際維修小隊的藍色鯨魚郵船';
+  cover.append(el('small','ORBITAL POST'), el('strong','星際維修小隊'), img, el('span','打嗝的鯨魚號'));
+  const info = el('div', undefined, 'book-info');
+  info.append(el('span','科幻冒險・AI 有聲版','genre'), el('h3','星際維修小隊'),
+    el('p','第一章試玩 · 打嗝的鯨魚號'),
+    el('p','鯨魚號打了一個嗝，吐出整船的信！幫阿澈和豆豆修好輸送帶，找回失蹤的第 24 封信。'));
+  const bar = el('div', undefined, 'mini-progress'), fill = el('i');
+  fill.style.width = progress * 10 + '%';
+  bar.append(fill);
+  const label = progress ? '上次停在 ' + progress + ' / 10 頁 · 徽章 ' + badges + '/3' : '10 頁 · 3 個維修任務';
+  const btn = el('button', progress ? '繼續任務 →' : '加入維修小隊 →', 'primary');
+  btn.onclick = () => { location.href = 'starcrew.html'; };
+  info.append(bar, el('p', label), btn);
+  card.append(cover, info);
+  root.append(card);
+}
 function appendInteractiveBook(root){
  let progress=0;
  try{const data=JSON.parse(localStorage.getItem('guozi-s1-preview-v1')||'{}');progress=Math.max(0,Math.min(80,Math.trunc(Number(data?.page)||0)))}catch{}

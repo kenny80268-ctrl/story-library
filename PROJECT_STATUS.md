@@ -1,5 +1,17 @@
 # 奇想故事館｜閱讀器進度
 
+## 星際維修小隊｜第一章試玩版
+
+2026-12-13 加入第三本故事 [〈打嗝的鯨魚號〉](starcrew.html)。目前只開放第一章，有完整結局。保留另外兩本書的閱讀方式和原始音檔。修改書架時保留三個入口，舊的 magic 試閱版仍隱藏。
+
+- 10 個故事頁、封面和集滿徽章後的合照。每頁一個可點選的重點詞，附注音和解釋。旁白、阿澈、豆豆及外婆共四個配音角色，10 段 MP3 共約 6 分 58 秒。
+- 第 4 頁挑選皮帶，第 6 頁試轉齒輪，第 8 頁操作電子眼。連播時在任務頁停下，按下一頁接續。可跳過或重玩，從「維修徽章」直接回到任務頁。
+- 書架與閱讀器從同一個瀏覽器的 story-starcrew-01 讀取進度、徽章、字級、文字模式及日夜設定。
+- 故事、角色及任務文字集中在 books/starcrew/story.js。reader.js 控制閱讀與朗讀，workbench.js 負責三個互動示意圖。插畫使用獨立 WebP 檔。000 是封面，001 至 010 為各頁，011 為合照。請直接讀小檔案，避免把圖檔或語音內容貼入對話。
+- 執行 `python3 tools/starcrew_audio.py --check` 可離線比對文字與音檔索引。重新配音會使用 Azure 語音額度，只有變更的段落需要合成。
+- Chrome 與 ChromeDriver 可搭配 `python3 tools/test_starcrew.py` 測試書架、六種寬度、音檔、闖關及進度還原。另有 `python3 tools/test_guozi_reader.py` 驗證先前兩本的閱讀操作。
+- [配音紀錄](https://github.com/kenny80268-ctrl/story-library/actions/runs/49004711747)。另見 [閱讀測試](https://github.com/kenny80268-ctrl/story-library/actions/runs/49005238976)。iPad Safari 實機播放尚未驗證。
+
 ## 2026-12-13　國字咒術師第一季
 
 以《霧鎮怪奇事件簿》為操作範本，僅更新《國字咒術師》全彩互動版。書架仍開啟 [原本的全彩故事網址](guozi_s1_full_color.html)。保留《霧鎮》的閱讀方式及第 4 頁起的 AI 配音。
