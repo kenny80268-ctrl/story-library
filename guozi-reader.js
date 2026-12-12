@@ -191,8 +191,17 @@ function showWord(v) {
   $('meaning').textContent = v.meaning;
   $('wordDialog').showModal();
 }
-$('wordSpeak').onclick = () => { if (activeWord) say(activeWord.word, 'word'); };
-$('wordDialog').onclose = stopVoice;
+// The dialog close event can arrive after a new page or a new MP3 has started.
+let wordRun = null;
+$('wordSpeak').onclick = () => {
+  if (!activeWord) return;
+  say(activeWord.word, 'word');
+  wordRun = voiceRun;
+};
+$('wordDialog').onclose = () => {
+  if (wordRun === voiceRun) stopVoice();
+  wordRun = null;
+};
 $('closeWord').onclick = () => $('wordDialog').close();
 for (const dialog of [$('wordDialog'), $('modal')]) {
   dialog.onclick = e => { if (e.target === dialog) dialog.close(); };

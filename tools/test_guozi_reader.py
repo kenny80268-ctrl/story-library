@@ -34,7 +34,7 @@ def test(base, session):
         while time.monotonic()<end:
             if js("return !!(" + code + ")"): return
             time.sleep(.1)
-        raise AssertionError("Timed out: "+code+"; status: "+str(js("return by('voiceStatus')?.textContent")))
+        raise AssertionError("Timed out: "+code+"; status: "+str(js("return [by('voiceStatus')?.textContent,a?.readyState,a?.error?.code,a?.hidden,a?.paused,a?.currentTime,a?.getAttribute('src')]")))
     def fit():
         expect("document.documentElement.scrollWidth <= innerWidth + 1")
         expect("by('next').getBoundingClientRect().right <= innerWidth + 1")
