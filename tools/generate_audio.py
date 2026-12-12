@@ -15,7 +15,7 @@ samples = {("mist", 6): ["cat", "boy", "narrator", "boy"],
            ("magic", 3): ["cat", "boy"]}
 voices = {
     "narrator": ("zh-TW-HsiaoChenNeural", "-6%", "+0%"),
-    "boy": ("zh-TW-YunJheNeural", "+4%", "+13%"),
+    "boy": ("zh-TW-YunJheNeural", "+7%", "+30%"),
     "cat": ("zh-TW-HsiaoYuNeural", "+9%", "+15%"),
 }
 def make_ssml(paragraphs, roles):
@@ -35,9 +35,7 @@ def make_ssml(paragraphs, roles):
     return "".join(out) + "</speak>"
 for (book_id, page), roles in samples.items():
     p = ROOT / "books" / book_id / "audio" / f"{page:03}.mp3"
-    if p.exists() and p.stat().st_size > 1024:
-        print(f"Already generated: {book_id}/{page}")
-        continue
+    # Manual auditions intentionally regenerate the two tracks after voice tuning.
     ssml = make_ssml(books[book_id]["pages"][page-1]["paragraphs"], roles)
     req = Request("https://eastasia.tts.speech.microsoft.com/cognitiveservices/v1",
         data=ssml.encode("utf-8"), method="POST", headers={
@@ -58,6 +56,8 @@ for (book_id, page), roles in samples.items():
     if len(audio) < 1024:
         sys.exit("Azure returned an unexpectedly small audio response.")
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_bytes(audio)
+    temp = p.with_suffix(".tmp")
+    temp.write_bytes(audio)
+    temp.replace(p)
     print(f"Generated {book_id}/{page}: {len(audio)} bytes")
     time.sleep(4)
