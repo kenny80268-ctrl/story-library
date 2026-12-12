@@ -1,0 +1,51 @@
+name: Verify Guozi reader on the isolated reader branch
+on:
+  push:
+    branches: [reader/guozi-mist]
+    paths:
+      - '.github/workflows/guozi-reader-check.yml'
+      - 'tools/build_guozi_reader.py'
+      - 'tools/test_guozi_reader.py'
+      - 'guozi-reader.js'
+      - 'guozi-reader.css'
+permissions:
+  contents: write
+jobs:
+  check:
+    if: github.ref == 'refs/heads/reader/guozi-mist'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reuse the original art, story, roles and audio
+        run: |
+          set -eu
+          node --check guozi-reader.js
+          python3 tools/build_guozi_reader.py
+          python3 tools/generate_guozi_s1_audio.py --validate
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, re, subprocess, json
+          name='guozi_s1_full_color.html'
+          old=subprocess.check_output(['git','show','HEAD:'+name])
+          new=Path(name).read_bytes()
+          for k in [b'bookdata',b'artdata',b'voiceroles']:
+              get=lambda html:re.search(b'id="'+k+b'">(.*?)</script>',html,re.S)[1]
+              assert get(old)==get(new)
+              print(k,hashlib.sha256(get(new)).hexdigest())
+          audio=Path('books/guozi-s1/audio')
+          tracks=json.loads((audio/'manifest.js').read_text().split('=',1)[1].strip().rstrip(';'))
+          assert len(tracks)==80
+          assert all((audio/f'{n:03}.mp3').stat().st_size>1024 and len(tracks[str(n)])==64 for n in range(1,81))
+          PY
+      - name: Exercise both readers and native MP3 playback in Chrome
+        run: python3 tools/test_guozi_reader.py
+      - name: Save the tested HTML on this branch only
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- guozi_s1_full_color.html
+          git diff --cached --quiet && exit 0
+          git commit -m "Use the tested Mist-style reader for Guozi with original content"
+          git push origin HEAD:refs/heads/reader/guozi-mist
