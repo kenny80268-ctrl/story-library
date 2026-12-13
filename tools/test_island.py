@@ -107,7 +107,8 @@ def test(base, session):
                 js(f"""document.querySelector('[data-key="{k}"]').click()""")
         else:
             js("document.querySelector('[data-pick=\"0\"]').click()")
-        expect("document.querySelector('#challenge .result.solved')")
+        assert js("return !!document.querySelector('#challenge .result.solved')"), (n, js("return by('challenge').innerText"))
+        assert str(n) in js("return "+key+".solved"), n
     expect("by('inventory').textContent.includes('24/24')")
     js("click('inventory');document.querySelector('[data-build]').click();document.querySelector('[data-build]').click();click('close')")
     expect(key+".levels[0]===2")

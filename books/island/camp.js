@@ -86,11 +86,11 @@ window.createIslandCamp = function ({data, state, save, go, el, button, $, missi
     row.append(button('看看我的營地',openBag),button('再玩一趟',startOver,'primary'));
     host.append(row,el('p','再玩一趟會保留結局收藏。想保留這次的背包和營地，可以從書架按「重新閱讀」。','quiet'));
   }
-  function reward(m,v,host) {
-    if(completed(m.page))return;
-    log.solved[m.page]=v;
-    sync(m.page);save();
-    mount(host,m.page);
+  function reward(n,v,host) {
+    if(completed(n))return;
+    log.solved[n]=v;
+    sync(n);save();
+    mount(host,n);
     const result=host.querySelector('.result');
     if(result) {result.tabIndex=-1;result.focus({preventScroll:true});}
   }
@@ -119,12 +119,12 @@ window.createIslandCamp = function ({data, state, save, go, el, button, $, missi
       keys.classList.add('paths');
       const order=[[1,0,2],[2,1,0],[0,2,1],[0,1,2]][n%4];
       for(const i of order){
-        const b=button(m.options[i][0],()=>reward(m,i,host));
+        const b=button(m.options[i][0],()=>reward(n,i,host));
         b.dataset.pick=i;
         b.append(el('small',trails[i]+' · '+supplies[i]+' +2'));
         keys.append(b);
       }
-      host.append(keys,el('small','每趟只能選一次，點選後就會記下來。改天也能開新旅程，試試別的選擇。','quiet'));
+      host.append(keys,el('small','這一題每趟只能選一次，點選後就會記下來。改天也能開新旅程，試試別的選擇。','quiet'));
       return;
     }
     const split=m.kind==='split', beam=m.kind==='beam';
@@ -153,7 +153,7 @@ window.createIslandCamp = function ({data, state, save, go, el, button, $, missi
       }
       paint();
       const code=beam||split?value.join(''):seq.join('');
-      if(code===m.answer){reward(m,true,host);return;}
+      if(code===m.answer){reward(n,true,host);return;}
       if(!beam&&(split?value.reduce((a,b)=>a+b,0)===5:seq.length===m.answer.length)){
         feedback.textContent=(split?'袋子裡的數量不太對。':'差一點！再看看順序。')+'下一次按鍵會從頭開始。';
         feedback.hidden=false;
