@@ -1,0 +1,59 @@
+"""Run from the full checkout after changing shipped assets. No third-party packages."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+TARGET = ROOT / 'offline-library.json'
+READERS = ('index.html', 'guozi_s1_full_color.html', 'starcrew.html', 'island.html')
+
+
+def assets():
+    # Only include dependencies of the current readers, never unpublished drafts.
+    paths = set(READERS)
+    for page in READERS:
+        with (ROOT / page).open(encoding='utf8') as f:
+            head = f.read(8192).split('</head>')[0]
+        for asset in re.findall(r'(?:href|src)="([^"?#]+)', head):
+            paths.add(asset)
+    paths.update(icon['src'] for icon in json.loads((ROOT / 'manifest.webmanifest').read_bytes())['icons'])
+    paths.update(('books/mist/book.pdf', 'books/guozi-s1/cover.webp',
+                  'books/starcrew/season/cover.webp', 'books/island/cover.webp'))
+    paths.update(f'books/mist/{n:03}.webp' for n in range(1,55))
+    paths.update(f'books/starcrew/{n:03}.webp' for n in range(12))
+    paths.update(f'books/starcrew/season/{n:03}.webp' for n in range(11,82))
+    paths.update(f'books/island/a{n}.webp' for n in range(1,6))
+    for book, first, last in (('mist',4,51), ('guozi-s1',1,80), ('starcrew',1,80), ('island',1,82)):
+        src = 'audio-catalog.js' if book == 'mist' else f'books/{book}/audio/manifest.js'
+        tracks = json.loads((ROOT / src).read_text().split('=',1)[1].strip().rstrip(';'))
+        for n in range(first,last+1):
+            if not tracks.get(f'mist/{n}' if book=='mist' else str(n)):
+                raise ValueError(f'Missing audio index for {book}, track {n}')
+            paths.add(f'books/{book}/audio/{n:03}.mp3')
+    return sorted(paths)
+
+
+def build():
+    files = {}
+    for path in assets():
+        data = (ROOT / path).read_bytes()
+        if not data or data.startswith(b'version https://git-lfs'):
+            raise ValueError('Incomplete asset: ' + path)
+        files[path] = [len(data), hashlib.sha256(data).hexdigest()]
+    sha = hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()
+    return {'format':1, 'version':sha, 'files':files}
+
+
+if __name__ == '__main__':
+    manifest = build()
+    content = json.dumps(manifest, separators=(',',':'))+'\n'
+    if '--check' in sys.argv:
+        if TARGET.read_text() != content:
+            sys.exit('Out of date: run python3 tools/build_offline.py')
+    else:
+        TARGET.write_text(content)
+    files = manifest['files']
+    print(len(files), 'assets,', sum(v[0] for v in files.values()), 'bytes,',
+          sum(k.endswith('.mp3') for k in files), 'audio tracks, revision', manifest['version'])
