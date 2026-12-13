@@ -49,7 +49,7 @@ def run(p,url):
     p.reload()
     assert p.input_value('#pageNum')=='6'
     p.locator('.read-tools button').filter(has_text='連續播放').click()
-    p.locator('.read-tools button').filter(has_text='AI 故事朗讀').click()
+    p.click('#audioPlay')
     p.wait_for_function("()=>document.querySelector('audio').currentTime>0")
     p.evaluate("document.querySelector('audio').playbackRate=12")
     p.wait_for_selector('#mistDesk[open]',timeout=30000)

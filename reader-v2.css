@@ -145,7 +145,6 @@ body.r-active.day {
 .r-active #pageNum {height:44px;font-size:16px;width:50px;background:var(--r-chip);color:var(--r-type);border-color:var(--r-stroke)}
 .r-active .r-dock #voiceStatus {font-size:13px;margin:4px auto 0;padding:0;min-height:0;text-align:center;color:var(--r-muted)}
 .r-active .r-dock #voiceStatus:empty {display:none}
-.r-hidden {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 .r-active .r-settings {
   width:min(94vw,420px);max-width:none;max-height:88dvh;overflow:auto;padding:18px;
   background:var(--r-surface);color:var(--r-type);border:1px solid var(--r-stroke);border-radius:20px;
@@ -206,4 +205,20 @@ body.r-active.day {
 @media(max-height:520px) and (orientation:landscape) {
   .r-active .r-dock {padding-block:5px}
   .r-active .r-dock #voiceStatus {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+/* Pin only the artwork. Children can always scroll to the last word card. */
+.r-active #reader .r-scene {position:sticky;top:10px;min-width:0;width:100%;align-self:start}
+.r-active #reader .r-scene .r-art {position:relative;top:0}
+.r-active #reader .r-scene #vocabBox {margin:0;padding:16px clamp(16px,2vw,26px) 20px;border-top:none}
+.r-active #reader .text-mode .r-scene,.r-active #reader .r-appendix .r-scene:has(.r-art[hidden]) {display:none}
+.r-active #reader .r-appendix .r-scene {position:static}
+.r-active #reader .r-paper :is(#pageTitle,#title) {font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.r-active.r-serif #reader .r-paper :is(#pageTitle,#title) {font-family:"Songti TC","Noto Serif TC","PMingLiU",serif}
+.r-active #reader .r-prose {font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.r-active.r-serif #reader .r-prose {font-family:"Songti TC","Noto Serif TC","PMingLiU",serif}
+@media(orientation:portrait),(max-width:720px) {
+  .r-active #reader .r-scene {position:relative;top:0}
+}
+@media(max-height:600px) {
+  .r-active #reader .r-scene {position:relative;top:0}
 }

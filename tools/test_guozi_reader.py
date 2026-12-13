@@ -51,7 +51,7 @@ def test(base, session):
     expect("by('chapter').textContent.includes('扉頁')")
     js("click('next')")
     wait("by('pageImage').naturalWidth > 0")
-    expect("by('pageNum').value==='1' && a.controls && a.hidden && by('speak').hidden")
+    expect("by('pageNum').value==='1' && !a.controls && by('speed').value==='1' && a.hidden && by('speak').hidden")
     buttons=js("return [...document.querySelectorAll('.read-tools button:not([hidden])')].map(b=>b.textContent)")
     assert all(text in buttons for text in reference), (reference,buttons)
     assert "連續播放：關" in buttons

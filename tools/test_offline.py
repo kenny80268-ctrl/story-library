@@ -125,13 +125,10 @@ def verify(ctx, server, url, restart=None):
         jump(4)
         print(book, page.input_value('#pageNum'), page.inner_text('.read-tools').splitlines())
         assert page.input_value('#pageNum')=='4'
-        if book=='mist':
-            page.locator('.read-tools button:visible').filter(has_text='AI 故事朗讀').first.click()
-        else:
-            page.click('#audioPlay')
+        page.click('#audioPlay')
         try:
             page.wait_for_function("()=>{const a=document.querySelector('audio');return !a.paused&&a.currentTime>0&&a.duration>0}")
-            page.evaluate("document.querySelector('audio').currentTime=1.5")
+            page.eval_on_selector('#audioSeek',"e=>{e.value=1.5;e.dispatchEvent(new Event('input'))}")
             page.wait_for_function("()=>document.querySelector('audio').currentTime>1.5")
         except Exception:
             print('Audio diagnostic',page.evaluate("()=>{const a=document.querySelector('audio');return [a.src,a.currentTime,a.error?.message,a.readyState,a.canPlayType('audio/mpeg'),document.getElementById('voiceStatus').textContent]}"))

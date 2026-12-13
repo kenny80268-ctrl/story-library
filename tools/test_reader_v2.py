@@ -1,6 +1,31 @@
 """Touch layouts, vocabulary, persistent settings and playback across all books."""
 from test_offline import ROOT, Handler, ThreadingHTTPServer, threading, partial, sync_playwright, which, sys
 
+import re
+from pathlib import Path
+
+class MediaHandler(Handler):
+    """Serve the byte ranges that GitHub Pages and the shelf worker support."""
+    def do_GET(self):
+        path=Path(self.translate_path(self.path))
+        if path.suffix!='.mp3' or not path.is_file():
+            return super().do_GET()
+        data=path.read_bytes()
+        req=re.fullmatch(r'bytes=(\d+)-(\d*)',self.headers.get('Range',''))
+        start,end=0,len(data)-1
+        if req:
+            start=int(req[1])
+            if req[2]:end=min(end,int(req[2]))
+            if start>end:return self.send_error(416)
+        self.send_response(206 if req else 200)
+        if req:self.send_header('Content-Range',f'bytes {start}-{end}/{len(data)}')
+        self.send_header('Content-Length',str(end-start+1))
+        self.send_header('Accept-Ranges','bytes')
+        self.send_header('Content-Type','audio/mpeg')
+        self.end_headers()
+        try:self.wfile.write(data[start:end+1])
+        except (BrokenPipeError,ConnectionResetError):pass
+
 def check(p,url):
     errors=[]
     p.on("pageerror",lambda e:(print("JavaScript error",e),errors.append(str(e))))
@@ -59,10 +84,13 @@ def check(p,url):
         assert '聽發音' in p.inner_text(panel) and any('ㄅ'<=c<='ㄩ' for c in p.inner_text(panel))
         p.click('#close' if book=='dino' else '#closeWord')
         p.click('#audioPlay')
+        p.wait_for_timeout(450)
+        print('Media status',p.evaluate("()=>{const a=document.querySelector('audio');return [a.readyState,a.playbackRate,a.currentTime,a.duration,a.error?.message,a.seekable.length]}"))
         p.wait_for_function("""()=>{const a=document.querySelector('audio');return a.currentTime>.22 && a.playbackRate===1.25}""")
         p.click('#audioPlay')
         assert p.evaluate("document.querySelector('audio').paused")
-        p.eval_on_selector('#audioSeek',"e=>{e.value=2;e.dispatchEvent(new Event('input'))}")
+        p.wait_for_function("()=>document.querySelector('audio').seekable.length>0 && document.querySelector('audio').seekable.end(0)>2")
+        p.eval_on_selector('#audioSeek' ,"e=>{e.value=2;e.dispatchEvent(new Event('input'))}")
         p.wait_for_function("()=>document.querySelector('audio').currentTime>1.85")
         size(320,670)
         p.click('#audioPlay')
@@ -82,7 +110,7 @@ def check(p,url):
 
 if __name__=='__main__':
     engine=sys.argv[1]
-    server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=ROOT))
+    server=ThreadingHTTPServer(('127.0.0.1',0),partial(MediaHandler,directory=ROOT))
     threading.Thread(target=server.serve_forever,daemon=True).start()
     with sync_playwright() as pw:
         opts=dict(executable_path=which('google-chrome') or which('chromium'),args=['--no-sandbox']) if engine=='chromium' else {}
