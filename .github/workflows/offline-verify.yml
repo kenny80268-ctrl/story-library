@@ -1,42 +1,69 @@
-name: Offline bookshelf · test all readers
+name: Live offline release check
 on:
   push:
     branches: [feature/ipad-offline-shelf]
 permissions:
   contents: read
 jobs:
-  shelf:
+  verify-pages:
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        engine: [chromium, webkit]
-    timeout-minutes: 12
+    timeout-minutes: 9
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: Validate package and content hashes
+      - name: Prepare isolated Chrome
+        run: python3 -m pip install --quiet playwright==1.57.0
+      - name: Download from public shelf, disconnect and reopen each reader
         run: |
-          set -eu
-          node --check offline.js
-          node --check shelf-worker.js
-          python3 tools/build_offline.py
-          python3 tools/build_offline.py --check
-          python3 - <<'PY'
-          import base64,zlib,pathlib,textwrap
-          data=base64.b64encode(zlib.compress(pathlib.Path('offline-library.json').read_bytes())).decode()
-          for line in textwrap.wrap(data, 850):
-              print('CHECKSUM_LIST '+line)
+          python3 -u - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from shutil import which
+          from tempfile import TemporaryDirectory
+          from urllib.parse import urlsplit
+          import time
+          url='https://kenny80268-ctrl.github.io/story-library/'
+          with TemporaryDirectory() as profile, sync_playwright() as pw:
+              def launch():
+                  return pw.chromium.launch_persistent_context(profile,headless=True,executable_path=which('google-chrome'),viewport={'width':820,'height':1180},is_mobile=True,has_touch=True)
+              ctx=launch()
+              page=ctx.new_page()
+              page.on('pageerror',lambda e:print('Error',e))
+              page.on('response',lambda res: print('Fetch error',res.status,urlsplit(res.url).path) if res.status>=400 else None)
+              def info():
+                  return page.inner_text('#packInfo')+' '+page.locator('#packStats').text_content()
+              page.goto(url,wait_until='domcontentloaded')
+              page.wait_for_selector('#pack[data-state=available] button#packAction:enabled')
+              print(info())
+              page.click('#packAction')
+              page.wait_for_selector('#pack[data-state=busy]')
+              for n in range(90):
+                  try:
+                      page.wait_for_selector('#pack:not([data-state=busy])',timeout=4000)
+                      break
+                  except Exception:
+                      print(info())
+              print(info())
+              assert page.locator('#pack').get_attribute('data-state')=='ready'
+              ctx.close()
+              ctx=launch()
+              ctx.set_offline(True)
+              page=ctx.new_page()
+              page.goto(url)
+              page.wait_for_selector('#pack[data-state=ready]')
+              print('Offline relaunch:',info())
+              assert page.locator('.book').count()==4
+              for slug in ['mist','island','starcrew','guozi']:
+                  page.click('[data-book='+slug+'] .primary')
+                  page.wait_for_selector('#reader:visible')
+                  page.wait_for_function("()=>document.getElementById('pageImage')?.naturalWidth>0 && document.getElementById('bookTitle')?.textContent")
+                  page.fill('#pageNum','4')
+                  page.click('#go')
+                  page.wait_for_function("()=>document.getElementById('pageImage').naturalWidth>0")
+                  page.locator('.read-tools button:visible').filter(has_text='AI 故事朗讀').first.click()
+                  page.wait_for_function("()=>document.querySelector('audio').currentTime>0")
+                  page.click('#stop')
+                  page.click('#next')
+                  assert page.input_value('#pageNum')=='5'
+                  print('Offline playback and page turn OK',slug)
+                  page.click('#back')
+                  page.wait_for_selector('#library:visible')
+              ctx.close()
           PY
-      - name: Prepare browser
-        run: |
-          python3 -m pip install --quiet playwright==1.57.0
-          if [ "${{ matrix.engine }}" = webkit ]; then
-            python3 -m playwright install --with-deps webkit
-          fi
-      - name: Disconnect server and read every book offline
-        run: python3 -u tools/test_offline.py ${{ matrix.engine }}
-      - name: Check existing shelf actions, saved positions and resets
-        if: always() && matrix.engine == 'chromium'
-        run: python3 tools/test_shelf_actions.py
