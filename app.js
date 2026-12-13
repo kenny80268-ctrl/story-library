@@ -134,6 +134,9 @@ function confirmReset(b, onConfirm) {
   dialog.showModal();
 }
 function appendBook(root, b) {
+  if(b.id==='mist') b={...b,genre:'懸疑推理・互動探案',subtitle:'阿洛與墨墨 · 六案合訂本 · 54 頁',
+    description:'鐘樓少響了一聲，黑貓在鏡子裡喊救命。動手轉鑰匙、追影子、聽廣播，替墨墨解開第七件委託。',
+    loss:'調查線索、隱藏篇和推理挑戰紀錄',start:'加入調查 →',resume:'繼續探案 →'};
   const card = el('article', undefined, 'book');
   card.dataset.book = b.id;
   const cover = el('img', undefined, 'cover');
@@ -172,12 +175,16 @@ function appendBook(root, b) {
     const n = Math.min(total, Math.max(0, Math.trunc(Number(b.url ? data.page : data[b.id]?.page) || 0)));
     const hasRecords = b.id === 'island' ?
       !!(Object.keys(data.adventure?.solved || {}).length || data.adventure?.endings?.length || data.adventure?.levels?.some(v=>v>0)) :
-      b.url ? Object.keys(data[b.records] || {}).length > 0 : quizKeys(data, b.id).length > 0;
+      b.url ? Object.keys(data[b.records] || {}).length > 0 : quizKeys(data, b.id).length > 0 || !!data[b.id]?.investigation?.clues?.length;
     const started = n > 0 || hasRecords;
     open.textContent = started ? b.resume : b.start;
     reset.disabled = !started;
     fill.style.width = n / total * 100 + '%';
     let text = n ? '上次停在 ' + n + ' / ' + total + ' 頁' : hasRecords ? '停在封面' : total + ' 頁 · 尚未開始';
+    if (b.id === 'mist') {
+      const found=window.mistCase?.count(data.mist)||0;
+      text=started ? text+' · 線索 '+found+'/18' : '18 個解謎任務 · 6 枚徽記 · 隱藏番外篇';
+    }
     if (b.id === 'dino') {
       const seen = Array.isArray(data.adventure?.seen) ? data.adventure.seen : [];
       const cards = data.adventure?.cards?.length || 0;
@@ -219,6 +226,7 @@ function appendBook(root, b) {
 }
 
 function shelf() {
+  window.mistCase?.leave();
   stopVoice();
   autoStory = false;
   book = null;
@@ -319,11 +327,16 @@ function syncQuizMode(){
 }
 
 function renderMode(){ $('textPage').hidden=!mode;$('readerBody').classList.toggle('text-mode',mode);$('viewMode').textContent=mode?'回到圖文頁':'文字模式';$('viewMode').setAttribute('aria-pressed',String(mode));store.textMode=mode;save();syncQuizMode()}
-function setPage(n){if(!book)return;stopVoice();n=Number(n);if(!Number.isFinite(n))n=page;page=Math.max(1,Math.min(book.pages.length,Math.trunc(n)));const d=book.pages[page-1],src=path(book,page),img=$('pageImage');img.src=src;img.alt=`${book.title} 第${page}頁：${d.title}`;img.classList.remove('turn');void img.offsetWidth;img.classList.add('turn');$('pageTitle').textContent=d.title;$('paragraphs').replaceChildren(...d.paragraphs.map(t=>richParagraph(t,d.vocab)));$('vocabWords').replaceChildren();$('vocabBox').hidden=!d.vocab.length;for(const v of d.vocab){const btn=el('button',v.word+'　'+v.zhuyin);btn.append(el('span',v.meaning));btn.onclick=()=>showWord(v);$('vocabWords').append(btn)}const part=book.toc.filter(t=>t.page<=page).at(-1);$('chapter').textContent=part?.title||d.title;$('pageNum').value=page;$('progressBar').style.width=page/book.pages.length*100+'%';$('prev').disabled=page===1;$('next').disabled=false;$('next').textContent=page===book.pages.length?'完成・回書架':'下一頁 →';for(const btn of $('toc').children)btn.classList.toggle('active',Number(btn.dataset.page)===part?.page);store[book.id]={page};store.lastBook=book.id;save();history.replaceState(null,'',`#${book.id}/${page}`);quizOriginal=false;if(currentQuiz())renderQuiz();renderMode();syncAiAudio();window.scrollTo(0,0);if(page<book.pages.length){const pre=new Image();pre.src=path(book,page+1)}}
+function setPage(n){if(!book)return;stopVoice();n=Number(n);if(!Number.isFinite(n))n=page;page=Math.max(1,Math.min(book.pages.length,Math.trunc(n)));const d=book.pages[page-1],src=path(book,page),img=$('pageImage');img.src=src;img.alt=`${book.title} 第${page}頁：${d.title}`;img.classList.remove('turn');void img.offsetWidth;img.classList.add('turn');$('pageTitle').textContent=d.title;$('paragraphs').replaceChildren(...d.paragraphs.map(t=>richParagraph(t,d.vocab)));$('vocabWords').replaceChildren();$('vocabBox').hidden=!d.vocab.length;for(const v of d.vocab){const btn=el('button',v.word+'　'+v.zhuyin);btn.append(el('span',v.meaning));btn.onclick=()=>showWord(v);$('vocabWords').append(btn)}const part=book.toc.filter(t=>t.page<=page).at(-1);$('chapter').textContent=part?.title||d.title;$('pageNum').value=page;$('progressBar').style.width=page/book.pages.length*100+'%';$('prev').disabled=page===1;$('next').disabled=false;$('next').textContent=page===book.pages.length?'完成・回書架':'下一頁 →';for(const btn of $('toc').children)btn.classList.toggle('active',Number(btn.dataset.page)===part?.page);store[book.id]={...store[book.id],page};store.lastBook=book.id;save();history.replaceState(null,'',`#${book.id}/${page}`);quizOriginal=false;if(currentQuiz())renderQuiz();renderMode();syncAiAudio();window.mistCase?.refresh();window.scrollTo(0,0);if(page<book.pages.length){const pre=new Image();pre.src=path(book,page+1)}}
 function home(){history.replaceState(null,'','#home');shelf()}
-$('back').onclick=home;$('prev').onclick=()=>setPage(page-1);$('next').onclick=()=>{if(page===book.pages.length)home();else setPage(page+1)};$('go').onclick=()=>setPage($('pageNum').value);$('pageNum').addEventListener('keydown',e=>{if(e.key==='Enter')setPage(e.target.value)});$('tocButton').onclick=()=>{$('toc').hidden=!$('toc').hidden;$('tocButton').setAttribute('aria-expanded',String(!$('toc').hidden))};$('viewMode').onclick=()=>{if(currentQuiz()){quizOriginal=!quizOriginal;syncQuizMode()}else{mode=!mode;renderMode()}};$('speak').onclick=()=>{const d=book.pages[page-1];const q=currentQuiz();say(q&&!quizOriginal?q.questions.map((x,i)=>'第'+(i+1)+'題。'+x.q+' '+(x.options||[]).map((v,j)=>String.fromCharCode(65+j)+'。'+v).join(' ')).join('\n'):d.paragraphs.join('\n'))};$('stop').onclick=stopVoice;$('selectedSpeak').onclick=()=>{const t=window.getSelection()?.toString().trim();if(t)say(t);else $('voiceStatus').textContent='先長按或拖曳選取想聽的文字。'};$('wordSpeak').onclick=()=>{if(activeWord)say(activeWord.word,'word')};$('closeWord').onclick=()=>{$('wordDialog').close();stopVoice()};$('wordDialog').addEventListener('click',e=>{if(e.target===$('wordDialog'))$('wordDialog').close()});$('larger').onclick=()=>{readingSize=Math.min(34,readingSize+2);document.documentElement.style.setProperty('--reading-size',readingSize+'px')};$('smaller').onclick=()=>{readingSize=Math.max(16,readingSize-2);document.documentElement.style.setProperty('--reading-size',readingSize+'px')};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else $('voiceStatus').textContent='此裝置可使用 Safari 加入主畫面，或橫向／直向閱讀。'}catch{$('voiceStatus').textContent='此瀏覽器目前不支援全螢幕。'}};
+function forward(listen=false){
+  if(window.mistCase?.intercept(listen))return;
+  if(page>=book.pages.length)home();
+  else {setPage(page+1);if(listen)playAi()}
+}
+$('back').onclick=home;$('prev').onclick=()=>setPage(page-1);$('next').onclick=()=>forward();$('go').onclick=()=>setPage($('pageNum').value);$('pageNum').addEventListener('keydown',e=>{if(e.key==='Enter')setPage(e.target.value)});$('tocButton').onclick=()=>{$('toc').hidden=!$('toc').hidden;$('tocButton').setAttribute('aria-expanded',String(!$('toc').hidden))};$('viewMode').onclick=()=>{if(currentQuiz()){quizOriginal=!quizOriginal;syncQuizMode()}else{mode=!mode;renderMode()}};$('speak').onclick=()=>{const d=book.pages[page-1];const q=currentQuiz();say(q&&!quizOriginal?q.questions.map((x,i)=>'第'+(i+1)+'題。'+x.q+' '+(x.options||[]).map((v,j)=>String.fromCharCode(65+j)+'。'+v).join(' ')).join('\n'):d.paragraphs.join('\n'))};$('stop').onclick=stopVoice;$('selectedSpeak').onclick=()=>{const t=window.getSelection()?.toString().trim();if(t)say(t);else $('voiceStatus').textContent='先長按或拖曳選取想聽的文字。'};$('wordSpeak').onclick=()=>{if(activeWord)say(activeWord.word,'word')};$('closeWord').onclick=()=>{$('wordDialog').close();stopVoice()};$('wordDialog').addEventListener('click',e=>{if(e.target===$('wordDialog'))$('wordDialog').close()});$('larger').onclick=()=>{readingSize=Math.min(34,readingSize+2);document.documentElement.style.setProperty('--reading-size',readingSize+'px')};$('smaller').onclick=()=>{readingSize=Math.max(16,readingSize-2);document.documentElement.style.setProperty('--reading-size',readingSize+'px')};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else $('voiceStatus').textContent='此裝置可使用 Safari 加入主畫面，或橫向／直向閱讀。'}catch{$('voiceStatus').textContent='此瀏覽器目前不支援全螢幕。'}};
 function theme(){document.body.classList.toggle('day',store.theme==='day');$('theme').textContent=store.theme==='day'?'☀ 日間':'☾ 夜間'}$('theme').onclick=()=>{store.theme=store.theme==='day'?'night':'day';save();theme()};theme();
-let touch=null;$('pageStage').addEventListener('touchstart',e=>{touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});$('pageStage').addEventListener('touchend',e=>{if(!touch||!book)return;let dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)setPage(page+(dx<0?1:-1))},{passive:true});document.addEventListener('keydown',e=>{if(!book||$('wordDialog').open||['INPUT','TEXTAREA','BUTTON'].includes(document.activeElement?.tagName))return;if(e.key==='ArrowRight')setPage(page+1);if(e.key==='ArrowLeft')setPage(page-1)});
+let touch=null;$('pageStage').addEventListener('touchstart',e=>{touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});$('pageStage').addEventListener('touchend',e=>{if(!touch||!book)return;let dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)dx<0?forward():setPage(page-1)},{passive:true});document.addEventListener('keydown',e=>{if(!book||document.querySelector('dialog[open]')||['INPUT','TEXTAREA','BUTTON'].includes(document.activeElement?.tagName))return;if(e.key==='ArrowRight'&&page<book.pages.length)forward();if(e.key==='ArrowLeft')setPage(page-1)});
 
 
 const aiTracks=window.STORY_AUDIO||{};
@@ -363,7 +376,7 @@ aiButton.onclick=playAi;
 aiAudio.addEventListener('ended',()=>{
  if(!aiPlaying||!book)return;
  aiPlaying=false;
- if(autoStory&&page<book.pages.length&&trackFor(page+1)){setPage(page+1);playAi();return;}
+ if(autoStory&&page<book.pages.length&&trackFor(page+1)){forward(true);return;}
  if(autoStory&&book.id==='magic'&&page===9){setPage(10);$('voiceStatus').textContent='故事讀完了！開始閱讀挑戰吧。';return;}
  $('voiceStatus').textContent=autoStory?'本段故事播放完畢，接下來請手動閱讀。':'AI 配音播放完畢';
 });

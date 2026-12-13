@@ -33,7 +33,7 @@ def run(p,url):
     p.click('#dress')
     check_layout()
     p.fill('#nickname','恐龍隊長')
-    assert p.locator('.wardrobe button:disabled').count()==8
+    assert p.locator('.wardrobe button:disabled').count()==9
     p.click('#saveHero')
     p.click('[data-book=dino] .primary')
     p.wait_for_selector('#reader[data-scene="0"]')
