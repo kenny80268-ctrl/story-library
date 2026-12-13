@@ -220,7 +220,7 @@ function apply() {
   for (const [control,on] of [[day,light],[night,!light],[serif,prefs.face==='serif'],[sans,prefs.face==='sans']])
     control.setAttribute('aria-pressed',String(on));
   speed.value=String(prefs.speed);
-  audio.defaultPlaybackRate=audio.playbackRate=prefs.speed;
+  if(audio.currentTime>0 && audio.readyState>=2)audio.playbackRate=prefs.speed;
 }
 function change(fields) {
   Object.assign(prefs,fields);
@@ -233,8 +233,14 @@ minus.onclick=()=>change({font:Math.max(16,prefs.font-2)});
 if($('theme'))$('theme').onclick=()=>change({theme:body.classList.contains('day')?'night':'day'});
 window.addEventListener('storage',e=>{if(e.key===prefsKey)load();});
 window.addEventListener('pageshow',e=>{if(e.persisted)load();});
-for(const event of ['loadstart','loadedmetadata','play']) audio.addEventListener(event,()=>{
-  if(audio.playbackRate!==prefs.speed) audio.playbackRate=prefs.speed;
+// Some media engines treat a rate change during MP3 decoding as an
+// immediate end of track. Apply once per new source, after playback begins.
+let speedPending=true;
+audio.addEventListener('loadstart',()=>{speedPending=true;});
+audio.addEventListener('timeupdate',()=>{
+  if(!speedPending || audio.paused || audio.currentTime<=0 || audio.readyState<2)return;
+  speedPending=false;
+  if(prefs.speed!==1 && audio.playbackRate!==prefs.speed)audio.playbackRate=prefs.speed;
 });
 load();
 
