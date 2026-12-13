@@ -1,0 +1,81 @@
+name: Check deployed detective edition and offline download in a clean browser
+on:
+  push:
+    branches: [book/mist-live]
+permissions:
+  contents: read
+jobs:
+  deployed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify release files against the offline index
+        run: |
+          python3 tools/build_offline.py --check
+          python3 tools/dino_audio.py --check
+          python3 -m pip install -q playwright==1.57.0
+      - name: Download from the published shelf, close Chrome, relaunch offline
+        run: |
+          python3 -u - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from tempfile import TemporaryDirectory
+          from shutil import which
+          import json,pathlib,time
+          base='https://kenny80268-ctrl.github.io/story-library/'
+          manifest=json.loads(pathlib.Path('offline-library.json').read_bytes())
+          with TemporaryDirectory() as profile,sync_playwright() as pw:
+              def launch():
+                  return pw.chromium.launch_persistent_context(profile,headless=True,executable_path=which('google-chrome'),args=['--no-sandbox'],viewport={'width':820,'height':1180},is_mobile=True,has_touch=True)
+              ctx=launch()
+              for i in range(12):
+                  r=ctx.request.get(base+'offline-library.json?release='+manifest['version'][:12]+'-'+str(i))
+                  if r.ok and r.json()==manifest: break
+                  time.sleep(8)
+              else: raise AssertionError(r.status)
+              print('Live index matches',manifest['version'])
+              p=ctx.new_page()
+              p.on('pageerror',lambda e:print('Page error',e))
+              p.goto(base+'?release='+manifest['version'][:12])
+              p.wait_for_selector('#passport')
+              assert p.locator('.book').count()==5
+              p.wait_for_selector('#pack[data-state=available] #packAction:enabled')
+              p.click('#packAction')
+              for i in range(70):
+                  p.wait_for_timeout(4000)
+                  state=p.get_attribute('#pack','data-state')
+                  if state!='busy':break
+                  if i%4==0: print(p.inner_text('#packStats'))
+              print('Live download:',p.inner_text('#packInfo'),p.inner_text('#packStats'))
+              assert state=='ready'
+              saved=p.evaluate("""async()=> {
+                 const cache=await caches.open('wonder-library-v1:'+new URL('./',location.href).href);
+                 return (await (await cache.match(new URL('__shelf__/current',location.href))).json()).version;
+              }""")
+              assert saved==manifest['version'],saved
+              ctx.close()
+              ctx=launch()
+              ctx.set_offline(True)
+              p=ctx.new_page()
+              p.goto(base)
+              p.wait_for_selector('#pack[data-state=ready]')
+
+              p.click('[data-book=mist] .primary')
+              p.wait_for_selector('#mistBar')
+              p.evaluate("()=>{document.getElementById('pageNum').value=7;document.getElementById('go').click()}")
+              p.locator('.read-tools button').filter(has_text='AI 故事朗讀').click()
+              p.wait_for_function('()=>document.querySelector("audio").currentTime>0')
+              p.click('#next')
+              for a in ('flip0','flip1','flip2','p1','p2','p0','continue'):
+                  p.click('[data-mc="'+a+'"]')
+              p.reload()
+              p.wait_for_selector('#mistBar')
+              assert p.input_value('#pageNum')=='8'
+              assert '1/18' in p.inner_text('#mistBar')
+              p.click('#back')
+              assert '1/18' in p.inner_text('[data-book=mist]')
+              print('Published version OK. Cold offline start, MP3, key puzzle and journal across reload')
+              ctx.close()
+          PY
