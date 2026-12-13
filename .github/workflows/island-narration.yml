@@ -1,0 +1,33 @@
+name: Island • 100 days of narration
+on:
+  push:
+    branches: [book/island-100]
+    paths: ['.github/workflows/island-narration.yml','books/island/story.js','tools/island_audio.py']
+permissions:
+  contents: write
+concurrency:
+  group: island-100-narration
+  cancel-in-progress: false
+jobs:
+  narrate:
+    if: github.ref == 'refs/heads/book/island-100'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 tools/island_audio.py --validate
+      - name: Narrate 79 pages and three endings
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: python3 tools/island_audio.py
+      - run: python3 tools/island_audio.py --check
+      - name: Save new Island audio for this branch
+        if: always()
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- books/island/audio
+          git diff --cached --quiet && exit 0
+          git commit -m "Narrate Island including alternate endings with Taiwan Mandarin voices"
+          git push origin HEAD:refs/heads/book/island-100
