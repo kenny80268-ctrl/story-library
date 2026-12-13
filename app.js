@@ -46,6 +46,14 @@ function say(t,kind='story'){
 }
 const interactiveBooks = [
   {
+    id: 'island', title: '無人島生存100天', genre: '海島探險・AI 有聲版',
+    subtitle: '海螺裡的約定 · 8 章 · 80 頁',
+    description: '一百天後，回家的船只剩一格行李。收集物資、建造營地，和小逗一起找回三種聲音。',
+    cover: 'books/island/cover.webp', url: 'island.html',
+    key: 'story-island-100-v1', records: 'adventure', loss: '背包、營地、任務和結局收藏',
+    start: '出發探險 →', resume: '繼續探險 →'
+  },
+  {
     id: 'guozi', title: '國字咒術師｜第一季完整版', genre: 'RPG 全彩互動・AI 有聲版',
     subtitle: '消失的神祕文字 · 8 章 · 80 頁',
     description: '17 個互動關卡、字詞解謎、咒術收藏。全彩插畫、AI 多角色配音與自動翻頁。',
@@ -76,7 +84,7 @@ function quizKeys(data, id) {
 function changeProgress(b, reset) {
   const data = readProgress(b.key);
   if (b.url) {
-    // Both standalone readers use page zero for the cover. Collections derive from answers.
+    // Standalone readers use page zero for the cover. Collections derive from answers.
     data.page = 0;
     if (b.id === 'guozi') data.chapterIntro = false;
     if (reset) data[b.records] = {};
@@ -154,12 +162,19 @@ function appendBook(root, b) {
     }
     const total = b.url ? 80 : b.pages.length;
     const n = Math.min(total, Math.max(0, Math.trunc(Number(b.url ? data.page : data[b.id]?.page) || 0)));
-    const hasRecords = b.url ? Object.keys(data[b.records] || {}).length > 0 : quizKeys(data, b.id).length > 0;
+    const hasRecords = b.id === 'island' ?
+      !!(Object.keys(data.adventure?.solved || {}).length || data.adventure?.endings?.length || data.adventure?.levels?.some(v=>v>0)) :
+      b.url ? Object.keys(data[b.records] || {}).length > 0 : quizKeys(data, b.id).length > 0;
     const started = n > 0 || hasRecords;
     open.textContent = started ? b.resume : b.start;
     reset.disabled = !started;
     fill.style.width = n / total * 100 + '%';
     let text = n ? '上次停在 ' + n + ' / ' + total + ' 頁' : hasRecords ? '停在封面' : total + ' 頁 · 尚未開始';
+    if (b.id === 'island') {
+      const done = Object.keys(data.adventure?.solved || {}).length;
+      text = started ? text + ' · 任務 ' + done + '/24 · 結局 ' + (data.adventure?.endings?.length || 0) + '/3'
+                     : '16 個選擇 · 8 道謎題 · 3 種結局';
+    }
     if (b.id === 'starcrew') {
       const badges = medalIds.filter(id => data.medals?.[id] === true).length;
       text = started ? text + ' · 徽章 ' + badges + '/17' : '17 個維修任務 · 多角色配音';

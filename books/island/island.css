@@ -1,0 +1,70 @@
+body:not(.day) {--bg:#091d27;--panel:#10303d;--line:#31505a;--surface:#17414a;--muted:#b4cbd1;--gold:#ffd17b;
+  background:radial-gradient(ellipse at 75% 0,#21535b80,transparent 57%),var(--bg)}
+#readerBody {--sea:#096862;background:#fff8e8;color:#183b43;max-width:1000px;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.11fr);border-radius:21px}
+#readerBody.jacket {grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr);max-width:870px}
+#readerBody .page-stage {align-self:stretch;display:grid;place-items:center;background:#103338}
+#plate {width:100%;aspect-ratio:1;position:relative;overflow:hidden;touch-action:pan-y pinch-zoom}
+#readerBody .page-stage #pageImage {
+  position:absolute;display:block;max-width:none;width:416%;height:416%;aspect-ratio:auto;object-fit:fill;
+  left:calc(-2% - var(--col) * 104%);top:calc(-2% - var(--row) * 104%);
+  animation:none;user-select:none;pointer-events:none
+}
+#readerBody.jacket #plate {aspect-ratio:2/3}
+#readerBody.jacket .page-stage #pageImage {width:100%;height:100%;left:0;top:0}
+#readerBody .text-page {padding:clamp(20px,2.4vw,36px);font-size:clamp(18px,1.47vw,21px);line-height:1.75}
+#readerBody .text-page h2 {color:#124848}
+#readerBody .text-page .speaker {vertical-align:2px;letter-spacing:1px;margin-right:3px}
+#readerBody .mi .speaker {color:#005c53;background:#bde8d8}
+#readerBody .bird .speaker {color:#264f82;background:#d1e6ff}
+#readerBody .begin {padding:13px 20px;background:#0d655e}
+#readerBody.text-mode {display:block}
+#readerBody.text-mode .page-stage {display:none}
+#readerBody.text-mode .text-page {font-size:var(--reading-size,22px)}
+#readerBody:fullscreen {max-width:100%;overflow:auto;align-content:center}
+#readerBody:fullscreen:not(.text-mode) #plate {max-width:96vh}
+#islandBar {display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:1000px;margin:0 auto 10px;font-size:14px}
+#islandDay {font-weight:750;color:var(--gold)}
+#weather {color:var(--muted)}
+#bag {margin-left:auto;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:9px 14px;border-radius:20px;
+  font-size:14px;min-height:40px;line-height:1.4;font-variant-numeric:tabular-nums}
+#inventory {color:#9df4dc}
+.day #inventory {color:#095a52}
+#challenge {max-width:850px;margin-top:18px;box-shadow:0 10px 34px #0002}
+#challenge .paths {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#challenge .work-keys button {white-space:normal}
+#challenge .paths button {display:flex;flex-direction:column;gap:5px;padding:15px 6px}
+#challenge .paths small {color:var(--muted);font-weight:500}
+.sequence {display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.sequence span {background:var(--surface);padding:10px 14px;min-width:50px;text-align:center;color:var(--gold);border:1px solid var(--line);border-radius:10px;font-size:17px;font-weight:700}
+.sequence .empty {border-style:dashed;color:var(--muted)}
+.camp-scene {display:flex;justify-content:space-evenly;align-items:flex-end;min-height:110px;padding-bottom:14px;border-radius:14px;
+  background:radial-gradient(circle at 79% 26%,#ffefae 0 6%,transparent 6.4%),radial-gradient(ellipse at 60% 120%,#3a9e71 0 37%,transparent 37.6%),
+  radial-gradient(ellipse at 10% 120%,#297c63 0 36%,transparent 36.5%),linear-gradient(#80dce5,#fff2bd 60%,#239caa 60%,#0e687e)}
+.camp-scene span {font-size:clamp(33px,8vw,51px);filter:drop-shadow(0 3px 2px #14382d40)}
+.stock {color:var(--gold);font-weight:700;font-size:16px;margin:14px 0 4px}
+#modal .project {border:1px solid var(--line)}
+#modal .project:disabled {opacity:.72}
+#modal .project:not(:disabled) {border-color:var(--gold)}
+#modal .project small {white-space:nowrap}
+#modal p.trail {margin:5px auto 9px;font-size:15px}
+#modal .badge {white-space:normal}
+#sailAgain h2 {font-size:23px}
+#toc button {justify-content:space-between;color:var(--ink);border:1px solid var(--line);background:var(--surface);padding:10px;border-radius:10px}
+#toc button.active {color:var(--gold);border-color:var(--gold)}
+@media(max-width:880px){
+  #readerBody,#readerBody.jacket {grid-template-columns:1fr;max-width:580px}
+  #islandBar,#challenge {max-width:580px}
+  #plate {max-width:440px}
+  #readerBody.jacket #plate {max-width:298px}
+  #readerBody:fullscreen {display:block}
+}
+@media(max-width:530px){
+  #challenge .paths {grid-template-columns:1fr}
+  #challenge .paths button {flex-direction:row;justify-content:space-between;text-align:left;padding:12px}
+  #islandBar {gap:5px;font-size:13px}
+  #bag {font-size:12px;padding:8px 9px}
+  #challenge .work-keys button {font-size:15px}
+  .sequence span {padding:9px 6px;font-size:15px}
+  #readerBody .text-page {padding:19px}
+}

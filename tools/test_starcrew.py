@@ -40,7 +40,7 @@ def test(base, session):
     }
     gates=[4,6,8,*moves.keys()]
     post("url",url=base+"/index.html")
-    expect("by('books').children.length===3 && by('count').textContent.includes('3')")
+    expect("by('books').children.length===4 && by('count').textContent.includes('4')")
     expect("by('books').textContent.includes('霧鎮') && by('books').textContent.includes('國字咒術師')")
     for width in [320,360,390,768,1024,1280]:
         viewport(width)
