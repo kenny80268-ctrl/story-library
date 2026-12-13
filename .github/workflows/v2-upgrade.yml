@@ -104,6 +104,7 @@ jobs:
                   p.evaluate("n=>{document.getElementById('pageNum').value=n;document.getElementById('go').click()}",n)
               for book,n in [('mist',6),('guozi',2),('island',1),('starcrew',1),('dino',1)]:
                   if book!='mist':p.click('[data-book='+book+'] .primary')
+                  p.wait_for_selector("body[data-reader="+book+"] .r-prose")
                   if book=='dino':p.click('#next')
                   else:jump(n)
                   p.wait_for_selector('.r-prose')
