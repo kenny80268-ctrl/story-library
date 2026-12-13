@@ -1,0 +1,29 @@
+name: Check offline shelf sources
+on:
+  push:
+    branches: [feature/ipad-offline-shelf]
+    paths: [.github/workflows/offline-inventory.yml]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Count audio and artwork for offline reading
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          root=pathlib.Path('.')
+          for b in ['mist','guozi-s1','starcrew','island']:
+            book=root/'books'/b
+            for ext in ['.webp','.mp3','.pdf']:
+              group=list(book.rglob('*'+ext))
+              print(b, ext, len(group), sum(p.stat().st_size for p in group), sorted(str(x) for x in group)[:2], sorted(str(x) for x in group)[-2:])
+          f=root/'guozi_s1_full_color.html'
+          print('Guozi',f.stat().st_size,re.findall(r'(?:src|href)="([^"]{1,128})"',f.read_text()[:2300]))
+          print('Pages settings', (root/'.nojekyll').exists())
+          PY
