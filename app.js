@@ -46,6 +46,14 @@ function say(t,kind='story'){
 }
 const interactiveBooks = [
   {
+    id: 'dino', title: '恐龍島：失落的實驗室', genre: '新書・恐龍養成冒險',
+    subtitle: '64 幕分支故事 · 多角色配音',
+    description: '一顆石頭打了個嗝，爸爸手機上跳出一封來自三千年前的信。選一顆蛋，帶著小恐龍去找失落的約定。',
+    cover: 'books/dino/cover.webp', url: 'dino.html', total: 64,
+    key: 'story-dino-v1', records: 'adventure', loss: '夥伴、圖鑑、謎題和結局收藏',
+    start: '選一顆蛋 →', resume: '繼續探索 →'
+  },
+  {
     id: 'island', title: '無人島生存100天', genre: '海島探險・AI 有聲版',
     subtitle: '海螺裡的約定 · 8 章 · 80 頁',
     description: '一百天後，回家的船只剩一格行李。收集物資、建造營地，和小逗一起找回三種聲音。',
@@ -160,7 +168,7 @@ function appendBook(root, b) {
       restart.disabled = reset.disabled = true;
       return;
     }
-    const total = b.url ? 80 : b.pages.length;
+    const total = b.url ? (b.total || 80) : b.pages.length;
     const n = Math.min(total, Math.max(0, Math.trunc(Number(b.url ? data.page : data[b.id]?.page) || 0)));
     const hasRecords = b.id === 'island' ?
       !!(Object.keys(data.adventure?.solved || {}).length || data.adventure?.endings?.length || data.adventure?.levels?.some(v=>v>0)) :
@@ -170,6 +178,13 @@ function appendBook(root, b) {
     reset.disabled = !started;
     fill.style.width = n / total * 100 + '%';
     let text = n ? '上次停在 ' + n + ' / ' + total + ' 頁' : hasRecords ? '停在封面' : total + ' 頁 · 尚未開始';
+    if (b.id === 'dino') {
+      const seen = Array.isArray(data.adventure?.seen) ? data.adventure.seen : [];
+      const cards = data.adventure?.cards?.length || 0;
+      const ends = [61,62,63,64].filter(p=>seen.includes(p)).length;
+      fill.style.width = 100 * seen.length / total + '%';
+      text = started ? (n?'第 '+n+' 幕':'停在封面')+' · 圖鑑 '+cards+'/30 · 結局 '+ends+'/4' : '3 位夥伴 · 30 張圖鑑 · 4 個結局';
+    }
     if (b.id === 'island') {
       const done = Object.keys(data.adventure?.solved || {}).length;
       text = started ? text + ' · 任務 ' + done + '/24 · 結局 ' + (data.adventure?.endings?.length || 0) + '/3'
@@ -194,7 +209,7 @@ function appendBook(root, b) {
     }
     if (!resetAll) return read();
     refresh();
-    label.textContent = '進度已重置 · ' + (b.url ? 80 : b.pages.length) + ' 頁';
+    label.textContent = '進度已重置 · ' + (b.url ? (b.total || 80) : b.pages.length) + ' 頁';
     open.focus({preventScroll:true});
   }
   open.onclick = read;
@@ -212,10 +227,12 @@ function shelf() {
   $('reader').hidden = true;
   const root = $('books');
   root.replaceChildren();
+  appendBook(root, interactiveBooks.find(b=>b.id==='dino'));
   for (const b of books.filter(b => b.id !== 'magic')) {
     appendBook(root, {...b, key: KEY, cover: path(b,1), loss: '閱讀挑戰的答案', start: '打開故事 →', resume: '繼續閱讀 →'});
   }
-  for (const b of interactiveBooks) appendBook(root, b);
+  for (const b of interactiveBooks) if(b.id!=='dino')appendBook(root, b);
+  window.dispatchEvent(new Event('shelf-ready'));
   $('count').textContent = root.children.length + ' 本故事';
   window.scrollTo(0,0);
 }

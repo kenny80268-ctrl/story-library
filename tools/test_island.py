@@ -31,7 +31,7 @@ def test(base, session):
         post("goog/cdp/execute",cmd="Emulation.setDeviceMetricsOverride",
              params={"width":width,"height":852,"deviceScaleFactor":1,"mobile":width<1100})
     post("url",url=base+"/index.html")
-    wait("by('books')?.children.length===4")
+    wait("by('books')?.children.length===5")
     card="document.querySelector('[data-book=island]')"
     js("localStorage.setItem('story-starcrew-01', JSON.stringify({page:11,medals:{belt:true}}))")
     js(card+".querySelector('.primary').click()")

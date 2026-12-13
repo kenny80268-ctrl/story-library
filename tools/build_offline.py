@@ -7,7 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'offline-library.json'
-READERS = ('index.html', 'guozi_s1_full_color.html', 'starcrew.html', 'island.html')
+READERS = ('index.html', 'guozi_s1_full_color.html', 'starcrew.html', 'island.html', 'dino.html')
 
 
 def assets():
@@ -25,7 +25,8 @@ def assets():
     paths.update(f'books/starcrew/{n:03}.webp' for n in range(12))
     paths.update(f'books/starcrew/season/{n:03}.webp' for n in range(11,82))
     paths.update(f'books/island/a{n}.webp' for n in range(1,6))
-    for book, first, last in (('mist',4,51), ('guozi-s1',1,80), ('starcrew',1,80), ('island',1,82)):
+    paths.update('books/dino/'+name+'.webp' for name in ('cover','a1','a2','a3','a4','z1','z2'))
+    for book, first, last in (('dino',1,64), ('mist',4,51), ('guozi-s1',1,80), ('starcrew',1,80), ('island',1,82)):
         src = 'audio-catalog.js' if book == 'mist' else f'books/{book}/audio/manifest.js'
         tracks = json.loads((ROOT / src).read_text().split('=',1)[1].strip().rstrip(';'))
         for n in range(first,last+1):
