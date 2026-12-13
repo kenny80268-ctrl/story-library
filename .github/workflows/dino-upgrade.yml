@@ -1,0 +1,112 @@
+name: Upgrade an installed 4-book shelf in a disposable test profile
+on:
+  push:
+    branches: [book/dinosaur-upgrade]
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          path: v5
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          path: v4
+          ref: 15b00079821666cb6d365012db0600b542460f1f
+      - name: Prepare and verify upgrade
+        run: |
+          set -eu
+          python3 v5/tools/build_offline.py
+          python3 -m pip install -q playwright==1.57.0 pillow
+          if ! fc-list :lang=zh-tw | grep -q .; then
+            sudo apt-get update -q > /dev/null
+            sudo apt-get install -y fonts-noto-cjk > /dev/null
+          fi
+          python3 -u - <<'PY'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from shutil import which
+          from functools import partial
+          import threading,sys,os
+          from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+          from playwright.sync_api import sync_playwright
+          from PIL import Image
+          import base64,io,textwrap
+          class H(SimpleHTTPRequestHandler):
+              def log_message(self,*a):pass
+              def end_headers(self):
+                  self.send_header('Cache-Control','no-store')
+                  super().end_headers()
+          
+          def shot(title):
+              p.wait_for_timeout(350)
+              img=Image.open(io.BytesIO(p.screenshot()))
+              img.thumbnail((545,696))
+              b=io.BytesIO()
+              img.convert('RGB').save(b,'JPEG',quality=63,optimize=True)
+              for part in textwrap.wrap(base64.b64encode(b.getvalue()).decode(),900):
+                  print('VIEW_'+title+' '+part)
+          
+          with TemporaryDirectory() as tmp, sync_playwright() as pw:
+              link=Path(tmp)/'story-library'
+              link.symlink_to(Path('v4').resolve(),target_is_directory=True)
+              http=ThreadingHTTPServer(('127.0.0.1',0),partial(H,directory=tmp))
+              threading.Thread(target=http.serve_forever,daemon=True).start()
+              url=f'http://127.0.0.1:{http.server_port}/story-library/'
+              b=pw.chromium.launch(executable_path=which('google-chrome'),args=['--no-sandbox'])
+              c=b.new_context(is_mobile=True,has_touch=True,viewport=dict(width=820,height=1050))
+              p=c.new_page()
+              p.on('pageerror',lambda e: print('Error',e))
+              p.set_default_timeout(95000)
+              p.goto(url)
+              def state(s):
+                  p.wait_for_selector('#pack[data-state="'+s+'"] #packAction:enabled')
+              state('available')
+              assert p.locator('.book').count()==4
+              p.evaluate("""()=>{
+                  localStorage.setItem('story-island-100-v1',JSON.stringify({page:35,adventure:{endings:[0,2]}}))
+                  localStorage.setItem('story-starcrew-01',JSON.stringify({page:75,medals:{belt:true,gears:true}}))
+              }""")
+              p.click('#packAction')
+              state('ready')
+              link.unlink()
+              link.symlink_to(Path('v5').resolve(),target_is_directory=True)
+              p.reload()
+              state('update')
+              print('OLD SHELF:',p.inner_text('#packInfo'))
+              p.click('#packAction')
+              p.wait_for_selector('#passport')
+              state('ready')
+              assert p.locator('.book').count()==5
+              assert '35 / 80' in p.inner_text('[data-book=island]')
+              assert '徽章 2/17' in p.inner_text('[data-book=starcrew]')
+              assert p.evaluate("JSON.parse(localStorage.getItem('story-explorer-v1')).earned.join(',')")=='0,0,2,2,0'
+              print('UPGRADE OK:',p.inner_text('#packInfo'))
+              http.shutdown()
+              http.server_close()
+              p.close()
+              p=c.new_page()
+              p.goto(url)
+              state('ready')
+              shot('home')
+              p.click('[data-book=dino] .primary')
+              p.wait_for_selector('#reader[data-scene="0"]')
+              shot('cover')
+              p.click('#next')
+              p.evaluate("()=>{let b=document.getElementById('next');for(let i=0;i<3;i++)b.click()}")
+              shot('choice')
+              p.click('[data-action=egg1]')
+              p.evaluate("()=>{let b=document.getElementById('next');for(let i=0;i<10;i++)b.click()}")
+              p.click('#map')
+              shot('map')
+              p.click('[data-action=zone1]')
+              p.click('#audioPlay')
+              p.wait_for_function('()=>document.querySelector("audio").currentTime>0')
+              print('DINO OFFLINE AFTER UPGRADE OK')
+              b.close()
+          PY
