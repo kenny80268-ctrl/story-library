@@ -1,0 +1,33 @@
+name: Dinosaur Island • 64 narrated scenes
+on:
+  push:
+    branches: [book/dinosaur-clock]
+    paths: ['.github/workflows/dino-narration.yml','books/dino/story.js','tools/dino_audio.py']
+permissions:
+  contents: write
+concurrency:
+  group: dinosaur-clock-narration
+  cancel-in-progress: false
+jobs:
+  narrate:
+    if: github.ref == 'refs/heads/book/dinosaur-clock'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 tools/dino_audio.py --validate
+      - name: Narrate all 64 scenes and branches
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: python3 tools/dino_audio.py
+      - run: python3 tools/dino_audio.py --check
+      - name: Save new Dinosaur Island audio for this branch
+        if: always()
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- books/dino/audio
+          git diff --cached --quiet && exit 0
+          git commit -m "Narrate Dinosaur Island including alternate endings with Taiwan Mandarin voices"
+          git push origin HEAD:refs/heads/book/dinosaur-clock
