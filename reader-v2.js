@@ -188,10 +188,24 @@ if (!dino) {
 for(const e of ['pause','play','ended','emptied','error','seeked']) audio.addEventListener(e,paintPlayer);
 for(const e of ['timeupdate','durationchange','loadedmetadata']) audio.addEventListener(e,clock);
 for(const control of [speed,seek])control.addEventListener('keydown',e=>e.stopPropagation());
+// Recalculate the safe area when the controls change. Write outside the
+// layout pass, so WebKit can finish resizing the viewport before the update.
+let frame;
 function measure() {
-  document.documentElement.style.setProperty('--r-bottom',dock.offsetHeight+'px');
+  if(frame)return;
+  frame=requestAnimationFrame(()=>{
+    frame=0;
+    if(!body.classList.contains('r-active'))return;
+    const style=document.documentElement.style;
+    const height=dock.offsetHeight+'px';
+    if(style.getPropertyValue('--r-bottom')!==height)style.setProperty('--r-bottom',height);
+  });
 }
-new ResizeObserver(measure).observe(dock);
+const sizeChanges=new MutationObserver(measure);
+sizeChanges.observe(status,{childList:true,characterData:true,subtree:true});
+sizeChanges.observe(dock,{attributes:true,attributeFilter:['hidden','aria-pressed'],subtree:true});
+window.addEventListener('resize',measure);
+document.fonts?.ready.then(measure);
 
 const baseFont = parseInt(document.documentElement.style.getPropertyValue(dino?'--scale':'--reading-size')) || 22;
 const defaults={theme:body.classList.contains('day')?'day':'night',font:baseFont,face:'sans',speed:1};
@@ -220,7 +234,7 @@ function apply() {
   for (const [control,on] of [[day,light],[night,!light],[serif,prefs.face==='serif'],[sans,prefs.face==='sans']])
     control.setAttribute('aria-pressed',String(on));
   speed.value=String(prefs.speed);
-  audio.defaultPlaybackRate=audio.playbackRate=prefs.speed;
+  if(audio.currentTime>0 && audio.readyState>=2)audio.playbackRate=prefs.speed;
 }
 function change(fields) {
   Object.assign(prefs,fields);
@@ -233,8 +247,14 @@ minus.onclick=()=>change({font:Math.max(16,prefs.font-2)});
 if($('theme'))$('theme').onclick=()=>change({theme:body.classList.contains('day')?'night':'day'});
 window.addEventListener('storage',e=>{if(e.key===prefsKey)load();});
 window.addEventListener('pageshow',e=>{if(e.persisted)load();});
-for(const event of ['loadstart','loadedmetadata','play']) audio.addEventListener(event,()=>{
-  if(audio.playbackRate!==prefs.speed) audio.playbackRate=prefs.speed;
+// Some media engines treat a rate change during MP3 decoding as an
+// immediate end of track. Apply once per new source, after playback begins.
+let speedPending=true;
+audio.addEventListener('loadstart',()=>{speedPending=true;});
+audio.addEventListener('timeupdate',()=>{
+  if(!speedPending || audio.paused || audio.currentTime<=0 || audio.readyState<2)return;
+  speedPending=false;
+  if(prefs.speed!==1 && audio.playbackRate!==prefs.speed)audio.playbackRate=prefs.speed;
 });
 load();
 

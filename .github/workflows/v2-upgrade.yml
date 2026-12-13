@@ -111,8 +111,10 @@ jobs:
                   def size(w,h):p.set_viewport_size(dict(width=w,height=h))
                   size(1024,768)
                   shot(book)
+                  if book=='mist':p.select_option('#speed','1.25')
+                  assert p.input_value('#speed')=='1.25'
                   p.click('#audioPlay')
-                  p.wait_for_function("()=>document.querySelector('audio').currentTime>0")
+                  p.wait_for_function("()=>document.querySelector('audio').currentTime>.2 && document.querySelector('audio').playbackRate===1.25")
                   p.click('#audioPlay')
                   p.eval_on_selector('#audioSeek', "el=>{el.value='2';el.dispatchEvent(new Event('input'))}")
                   p.wait_for_function("()=>document.querySelector('audio').currentTime>1.85")
