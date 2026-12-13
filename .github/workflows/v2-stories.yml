@@ -1,0 +1,20 @@
+name: Check all illustrated pages, quests, island endings, chapter transitions and medals
+on:
+  push:
+    branches: [reader/v2-stories]
+permissions:
+  contents: read
+jobs:
+  stories:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [guozi_reader, starcrew, island]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Read the story
+        run: python3 -u tools/test_${{ matrix.suite }}.py

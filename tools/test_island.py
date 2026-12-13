@@ -51,7 +51,7 @@ def test(base, session):
         fit()
         expect("!by('toc').hidden && !by('vocabBox').hidden")
         js("click('viewMode');click('tocButton')")
-    print("Four shelf cards, cover and reading controls at eight widths OK",flush=True)
+    print("Five shelf cards, cover and reading controls at eight widths OK",flush=True)
     viewport(390)
     js("jump(1);document.querySelector('.inline-word').click()")
     expect("by('wordDialog').open && by('meaning').textContent")
@@ -137,7 +137,7 @@ def test(base, session):
     js(card+".querySelector('.reset').click();click('cancelReset')")
     expect(key+".endings.length===3")
     js(card+".querySelector('.reset').click();click('confirmReset')")
-    expect("Object.keys("+key+").length===0 && JSON.parse(localStorage.getItem('story-island-100-v1')).day")
+    expect("Object.keys("+key+").length===0 && JSON.parse(localStorage.getItem('story-reading-v2')).theme==='day'")
     expect("JSON.parse(localStorage.getItem('story-starcrew-01')).medals.belt")
     print('Reread, cancellation, reset isolation and preference retention OK',flush=True)
 
