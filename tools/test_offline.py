@@ -115,16 +115,20 @@ def verify(ctx, server, url, restart=None):
         page.click('[data-book='+book+'] .primary')
         page.wait_for_selector('#reader:visible')
         page.wait_for_function("()=>document.getElementById('pageImage')?.naturalWidth>0 && document.getElementById('bookTitle')?.textContent")
+        page.wait_for_selector(".r-prose")
+        if book=='mist':
+            page.click('#settings')
+            page.click('#useDay')
+            page.click('#larger')
+            page.click('#closePrefs')
+        assert page.evaluate("document.body.classList.contains('day') && getComputedStyle(document.querySelector('.r-prose')).fontSize==='24px'")
         jump(4)
         print(book, page.input_value('#pageNum'), page.inner_text('.read-tools').splitlines())
         assert page.input_value('#pageNum')=='4'
-        if book=='mist':
-            page.locator('.read-tools button:visible').filter(has_text='AI 故事朗讀').first.click()
-        else:
-            page.click('#audioPlay')
+        page.click('#audioPlay')
         try:
             page.wait_for_function("()=>{const a=document.querySelector('audio');return !a.paused&&a.currentTime>0&&a.duration>0}")
-            page.evaluate("document.querySelector('audio').currentTime=1.5")
+            page.eval_on_selector('#audioSeek',"e=>{e.value=1.5;e.dispatchEvent(new Event('input'))}")
             page.wait_for_function("()=>document.querySelector('audio').currentTime>1.5")
         except Exception:
             print('Audio diagnostic',page.evaluate("()=>{const a=document.querySelector('audio');return [a.src,a.currentTime,a.error?.message,a.readyState,a.canPlayType('audio/mpeg'),document.getElementById('voiceStatus').textContent]}"))
@@ -185,10 +189,12 @@ def verify(ctx, server, url, restart=None):
     transfer=page.evaluate("""()=>'STORY1-'+btoa(encodeURIComponent(JSON.stringify({
         'story-library-v1':JSON.parse(localStorage.getItem('story-library-v1')),
         'story-dino-v1':JSON.parse(localStorage.getItem('story-dino-v1')),
+        'story-reading-v2':JSON.parse(localStorage.getItem('story-reading-v2')),
         'story-explorer-v1':{...JSON.parse(localStorage.getItem('story-explorer-v1')),name:'小藍'}
     })))""")
     page.fill('#packCode',transfer)
     page.click('#packApply')
+    assert '全館閱讀設定' in page.inner_text('#packMoveStatus')
     assert '第 6 幕' in page.inner_text('#packMoveStatus') and '冒險家' in page.inner_text('#packMoveStatus')
     page.click('#packApply')
     page.wait_for_function("()=>document.getElementById('heroName')?.textContent==='小藍'")

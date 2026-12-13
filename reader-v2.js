@@ -39,10 +39,8 @@ if (dino) {
   equipment.append($('pal'), $('album'));
   head.append($('map'), $('settings'));
   one('.bar').remove();
-  head.after(equipment);
 } else {
   for (const id of ['characters','inventory']) if ($(id)) equipment.append($(id));
-  head.after(equipment);
 }
 const dialog = node('dialog','r-settings');
 dialog.id = 'readingPrefs';
@@ -58,7 +56,14 @@ head.insertBefore(equipment, dino ? $('map') : $('tocButton'));
 settings.textContent = 'Aa';
 settings.setAttribute('aria-label','閱讀設定');
 settings.setAttribute('aria-haspopup','dialog');
+// Capture selected prose before the settings dialog moves focus.
+let passage='';
+settings.addEventListener('pointerdown',()=>{
+  const selection=window.getSelection();
+  passage=selection && article.contains(selection.anchorNode) ? selection.toString().trim() : '';
+});
 settings.onclick = () => dialog.showModal();
+dialog.addEventListener('close',()=>{passage='';});
 const group = (...items) => {
   const line = node('div','r-row');
   line.append(...items);
@@ -169,7 +174,6 @@ function paintPlayer() {
   play.replaceChildren(node('span','r-play-icon',paused?'▶':'Ⅱ'),title);
   play.setAttribute('aria-label',title+' · AI 故事朗讀');
   play.title=title+' · AI 故事朗讀';
-  if (paused) play.append(node('span','r-hidden','AI 故事朗讀'));
   clock();
 }
 if (!dino) {
@@ -181,7 +185,7 @@ if (!dino) {
     } else start();
   };
 }
-for(const e of ['pause','play','ended','emptied','error']) audio.addEventListener(e,paintPlayer);
+for(const e of ['pause','play','ended','emptied','error','seeked']) audio.addEventListener(e,paintPlayer);
 for(const e of ['timeupdate','durationchange','loadedmetadata']) audio.addEventListener(e,clock);
 for(const control of [speed,seek])control.addEventListener('keydown',e=>e.stopPropagation());
 function measure() {
@@ -229,7 +233,9 @@ minus.onclick=()=>change({font:Math.max(16,prefs.font-2)});
 if($('theme'))$('theme').onclick=()=>change({theme:body.classList.contains('day')?'night':'day'});
 window.addEventListener('storage',e=>{if(e.key===prefsKey)load();});
 window.addEventListener('pageshow',e=>{if(e.persisted)load();});
-audio.addEventListener('loadstart',()=>{audio.playbackRate=prefs.speed;});
+for(const event of ['loadstart','loadedmetadata','play']) audio.addEventListener(event,()=>{
+  if(audio.playbackRate!==prefs.speed) audio.playbackRate=prefs.speed;
+});
 load();
 
 // Entries follow each page's quoted phrases. Empty slots are written clues,
@@ -258,6 +264,10 @@ const dinoCast={kid:'阿澄',bird:'快快',gran:'織籃婆婆',young:'九歲爸�
 function dialogue(n) {
   const names=speakers(n);
   let i=0;
+  if(dino) {
+    dinoCast.gran=n===3?'神祕訊息':'織籃婆婆';
+    dinoCast.bird=n===14?'郵差':'快快';
+  }
   for(const p of story.querySelectorAll('p')) {
     if (dino && dinoCast[p.dataset.who]) p.prepend(node('span','speaker',dinoCast[p.dataset.who]));
     if (names.length) {
@@ -285,11 +295,37 @@ function dialogue(n) {
       /小逗|以安|男孩|叔叔|老師/.test(name)?'blue':'rose';
   }
 }
-function showVocabulary(){
-  if(dino) return;
+// Place the word card below the illustration on wide displays and after the
+// story on narrow ones. Keep word buttons outside the swipe area.
+const scene=node('div','r-scene');
+stage.before(scene);
+scene.append(stage);
+if (dino) {
+  const box=node('section','vocab'), words=node('div');
+  box.id='vocabBox';
+  words.id='vocabWords';
+  box.append(node('h3',null,'✧ 字詞小助手'),words);
+  $('extras').before(box);
+}
+const wide=matchMedia('(min-width: 721px) and (orientation: landscape)');
+function placeVocabulary() {
   const box=$('vocabBox');
-  box.hidden=!number() || !$('vocabWords').childElementCount;
-  one('.text-options').hidden=true;
+  if (wide.matches && !spread.classList.contains('text-mode')) scene.append(box);
+  else if(dino) $('extras').before(box);
+  else article.append(box);
+}
+wide.addEventListener('change',placeVocabulary);
+function showVocabulary() {
+  if(dino) {
+    const key=one('#extras [data-action=word]');
+    if(key) {
+      const [term,sound]=window.DINO.pages[number()-1].vocab;
+      key.textContent=term+'　'+sound;
+      $('vocabWords').replaceChildren(key);
+    }
+  } else one('.text-options').hidden=true;
+  $('vocabBox').hidden=!number() || !$('vocabWords').childElementCount;
+  placeVocabulary();
 }
 
 // The original printed spreads are 983 x 1390. Show just their illustration
@@ -349,7 +385,11 @@ function render() {
   if(dino) {
     counter.textContent=n?'第 '+n+' 幕  /  64':'共 64 幕';
     mode.hidden=!n;
-    if(!n)spread.classList.remove('text-mode');
+    if(!n){
+      spread.classList.remove('text-mode');
+      mode.setAttribute('aria-pressed','false');
+      mode.textContent='文字模式';
+    }
   }
   dialogue(n);
   showVocabulary();
@@ -363,6 +403,6 @@ function home() {
   if(dialog.open)dialog.close();
   document.documentElement.style.removeProperty('--r-bottom');
 }
-window.ReaderUI={render,home};
+window.ReaderUI={render,home,selection:()=>passage};
 render();
 })();
