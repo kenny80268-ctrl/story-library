@@ -48,6 +48,11 @@ def verify(ctx, server, url):
         assert page.evaluate('document.getElementById("packDialog").scrollWidth<=document.getElementById("packDialog").clientWidth+1'),w
         page.click('#packClose')
     page.set_viewport_size({'width':820,'height':1180})
+    if 'SCREEN_CHECK' in __import__('os').environ:
+        import base64, textwrap
+        snap=page.screenshot(type='jpeg',quality=55,clip={'x':0,'y':0,'width':820,'height':610})
+        for row in textwrap.wrap(base64.b64encode(snap).decode(),900):
+            print('SHELF_PREVIEW '+row)
     page.click('#packAction')
     try:
         page.wait_for_function("()=>document.getElementById('packBar').value>120000",timeout=20000)
@@ -58,6 +63,7 @@ def verify(ctx, server, url):
         status('resume')
         print('Download resumed after reload')
         page.click('#packAction')
+        page.wait_for_function("()=>document.getElementById('pack').dataset.state==='busy'")
         page.wait_for_function("()=>document.getElementById('pack').dataset.state!=='busy'",timeout=150000)
         stats()
         status('ready')
@@ -85,7 +91,7 @@ def verify(ctx, server, url):
     status('ready')
     assert page.locator('.book').count()==4
     assert '13 /' in page.inner_text('[data-book=mist]')
-    page.wait_for_function("()=>[...document.querySelectorAll('img')].every(i=>i.naturalWidth>0)")
+    page.wait_for_function("()=>[...document.querySelectorAll('.book .cover, .top img')].every(i=>i.naturalWidth>0)")
     # Read all bytes using normal reader URLs, including the PDF and all alternate endings.
     verified=page.evaluate("""async()=>{
       const cache=await caches.open('wonder-library-v1:'+new URL('./',location.href).href);
