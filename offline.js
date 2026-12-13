@@ -102,6 +102,13 @@
       for (const field of ['quizzes','answers','medals','adventure','mist']) {
         if(field in v && (!v[field] || typeof v[field]!=='object' || Array.isArray(v[field]))) throw Error();
       }
+      if(isMist && v.mist?.investigation!==undefined){
+        const rec=v.mist.investigation;
+        if(!rec||!Array.isArray(rec.clues)||rec.clues.length>18||
+          rec.clues.some(x=>!Number.isInteger(x)||x<1||x>54)||
+          !Number.isInteger(rec.through)||rec.through<1||rec.through>54||
+          (rec.letter!=null&&![0,1,2].includes(rec.letter)))throw Error();
+      }
       if(key==='story-dino-v1' && v.adventure) {
         for(const prop of ['seen','cards','trail','solved','fed']){
           const arr=v.adventure[prop];

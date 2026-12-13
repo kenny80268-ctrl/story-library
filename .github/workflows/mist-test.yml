@@ -1,0 +1,51 @@
+name: Foggy Town · test 18 detective puzzles and offline library
+on:
+  push:
+    branches: [book/mist-detectives]
+permissions:
+  contents: read
+jobs:
+  shelf:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate package and content hashes
+        run: |
+          set -eu
+          for x in books/mist/cases.js app.js adventurer.js offline.js; do node --check "$x"; done
+          python3 tools/dino_audio.py --check
+          git ls-files -s books/mist/cases.* app.js index.html adventurer.js offline.js
+          node --check offline.js
+          node --check shelf-worker.js
+          python3 tools/build_offline.py
+          python3 tools/build_offline.py --check
+          python3 - <<'PY'
+          import base64,zlib,pathlib,textwrap
+          data=base64.b64encode(zlib.compress(pathlib.Path('offline-library.json').read_bytes())).decode()
+          for line in textwrap.wrap(data, 850):
+              print('CHECKSUM_LIST '+line)
+          PY
+      - name: Prepare browser
+        run: |
+          python3 -m pip install --quiet playwright==1.57.0
+          if [ "${{ matrix.engine }}" = webkit ]; then
+            python3 -m playwright install --with-deps webkit
+          fi
+      - name: Verify all investigations and bonus story
+        run: python3 -u tools/test_mist.py ${{ matrix.engine }}
+      - name: Adventure, all branches and five book rewards
+        run: python3 -u tools/test_dino.py ${{ matrix.engine }}
+      - name: Disconnect server
+        if: always()
+        #  and read every book offline
+        run: python3 -u tools/test_offline.py ${{ matrix.engine }}
+      - name: Check existing shelf actions, saved positions and resets
+        if: always() && matrix.engine == 'chromium'
+        run: python3 tools/test_shelf_actions.py

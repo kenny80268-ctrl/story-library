@@ -133,6 +133,13 @@ def verify(ctx, server, url, restart=None):
         page.click('#next')
         assert page.input_value('#pageNum')=='5'
         if book=='mist':
+            page.click('#next')
+            for name in ('p0','p2','p3','check','continue'):
+                page.click('[data-mc="'+name+'"]')
+            assert page.input_value('#pageNum')=='6'
+            page.reload()
+            page.wait_for_selector('#mistBar:visible')
+            assert '1/18' in page.inner_text('#mistBar')
             jump(53)
             page.locator('.quiz-option').first.click()
             assert page.locator('.quiz-option[aria-pressed=true]').count()==1
@@ -176,6 +183,7 @@ def verify(ctx, server, url, restart=None):
     page.click('#packApply')
     assert '無效' in page.inner_text('#packMoveStatus')
     transfer=page.evaluate("""()=>'STORY1-'+btoa(encodeURIComponent(JSON.stringify({
+        'story-library-v1':JSON.parse(localStorage.getItem('story-library-v1')),
         'story-dino-v1':JSON.parse(localStorage.getItem('story-dino-v1')),
         'story-explorer-v1':{...JSON.parse(localStorage.getItem('story-explorer-v1')),name:'小藍'}
     })))""")
@@ -186,6 +194,7 @@ def verify(ctx, server, url, restart=None):
     page.wait_for_function("()=>document.getElementById('heroName')?.textContent==='小藍'")
     status('ready')
     page.click('#moveProgress')
+    assert '1/18' in page.inner_text('[data-book=mist]')
     code=page.evaluate("'STORY1-'+btoa(encodeURIComponent(JSON.stringify({'story-library-v1':{mist:{page:21}}})))")
     page.fill('#packCode',code)
     page.click('#packApply')
