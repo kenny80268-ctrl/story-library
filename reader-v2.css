@@ -1,0 +1,209 @@
+/* Shared reader. Keep game surfaces, sheets and the shelves in their native themes. */
+html:has(.r-active) {scroll-padding-bottom:calc(var(--r-bottom,100px) + 16px)}
+body.r-active {
+  --r-tint:#f2bc6c; --r-deep:#925019; --r-sky:#152944; --r-bg:#0c1728;
+  --r-page:#1b2a40; --r-type:#f4eee1; --r-accent:var(--r-tint); --r-surface:#182539;
+  --r-muted:#b8c6db; --r-stroke:#ffffff26; --r-chip:#ffffff09;
+  --r-width:1140px;
+  background:radial-gradient(1050px 620px at 35% 0,var(--r-sky),transparent),var(--r-bg);
+  color:var(--r-type);
+  padding:max(4px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(var(--r-bottom,116px) + 24px) max(14px,env(safe-area-inset-left));
+  margin:0; min-height:100dvh;
+  -webkit-text-size-adjust:100%;
+}
+body.r-active[data-reader=guozi] {--r-sky:#352958;--r-tint:#c9b3ff;--r-deep:#6c49a8;--r-page:#24243e}
+body.r-active[data-reader=starcrew] {--r-sky:#193758;--r-tint:#8ad5ff;--r-deep:#135e94;--r-page:#162942}
+body.r-active[data-reader=island] {--r-sky:#174849;--r-tint:#75dfcb;--r-deep:#076c66;--r-page:#153438}
+body.r-active[data-reader=dino] {--r-sky:#154739;--r-tint:#9ee4a0;--r-deep:#227047;--r-page:#173332}
+body.r-active.day {
+  color-scheme:light; --r-bg:#f1eddf; --r-page:#fffaf0; --r-type:#233044; --r-muted:#526578;
+  --r-accent:var(--r-deep); --r-surface:#fffdf6; --r-stroke:#293a4929; --r-chip:#192e4407;
+  background:linear-gradient(165deg,#fffcf4,var(--r-bg) 640px);
+}
+.r-active .top,.r-active .text-options,.r-source,.r-equipment:empty {display:none!important}
+.r-active :is(.r-header,.r-dock,.r-settings) :is(button,a,select,.r-auto) {
+  display:inline-flex; align-items:center; justify-content:center; flex:none; line-height:1.3;
+  border:1px solid var(--r-stroke); background:var(--r-chip); color:var(--r-type);
+  font:650 15px/1.35 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  padding:7px 13px; min-width:44px; min-height:44px; border-radius:13px; white-space:nowrap;
+  box-shadow:none; cursor:pointer;
+}
+.r-active :is(.r-header,.r-dock,.r-settings) :is(button,a,select):hover {border-color:var(--r-accent)}
+.r-active [hidden] {display:none!important}
+.r-active:not([data-reader=dino]) #reader,.r-header {
+  width:100%; max-width:var(--r-width); margin:0 auto; padding:0;
+}
+.r-active .r-header {display:flex; flex-wrap:wrap; gap:9px; align-items:center; padding:12px 0 17px}
+.r-header :is(.reader-title,.brand) {flex:1;min-width:0;display:block;text-align:left;margin:0 6px;letter-spacing:.02em;font-size:19px}
+.r-header :is(.reader-title b,.brand,#bookTitle) {font-weight:800;line-height:1.3}
+.r-header :is(.reader-title,.brand) small {display:block;color:var(--r-muted);font-size:13px;letter-spacing:0;margin-top:3px}
+.r-active .r-header #settings {font:700 21px/1 Georgia,serif;letter-spacing:-1px;padding:5px 12px}
+.r-equipment:not(:empty) {display:flex;align-items:center;gap:7px}
+.r-active .r-equipment button {background:transparent;color:var(--r-accent);font-size:14px}
+.r-active #reader .r-book,.r-active #reader.r-book {
+  display:grid; width:100%; margin:0 auto; max-width:var(--r-width); min-height:0;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.06fr); align-items:center; gap:0;
+  color:var(--r-type); border-radius:22px; background:var(--r-page); isolation:isolate;
+  overflow:visible; box-shadow:0 14px 48px #06112b21,0 0 0 1px var(--r-stroke);
+}
+.r-active #reader .r-book.text-mode,.r-active #reader.r-book.text-mode,
+.r-active #reader .r-book.r-appendix {display:block;max-width:810px}
+.r-active #reader .r-book.text-mode .r-art,.r-active #reader.r-book.text-mode .r-art,
+.r-active #reader .r-appendix:has(.r-paper:not([hidden])) .r-art {display:none}
+.r-active #reader .r-art {
+  display:grid; place-items:center; width:100%; min-width:0; overflow:hidden; border-radius:20px;
+  position:sticky; align-self:start; top:10px; background:transparent; margin:0;
+}
+.r-active #reader .r-art :is(#plate,#picture) {width:100%;max-width:min(100%,69dvh);margin:auto;height:auto;border-radius:17px}
+.r-active #reader .r-art :is(#picture.front,.front),.r-active #reader .jacket #plate {max-width:min(100%,43dvh);height:auto}
+.r-active[data-reader=starcrew] #reader #readerBody #pageImage,
+.r-active[data-reader=guozi] #reader #readerBody #pageImage {
+  width:100%; height:auto; max-height:68dvh; border-radius:14px; object-fit:contain; box-shadow:none;
+}
+.r-crop {width:100%;position:relative;overflow:hidden;max-width:min(100%,68dvh);border-radius:15px}
+.r-active #reader .r-crop #pageImage {
+  display:block;position:absolute;max-width:none;max-height:none;height:auto;border-radius:0;animation:none;box-shadow:none;
+}
+.r-active .r-appendix #pageStage {position:static}
+.r-active .r-appendix .r-crop{max-width:100%}
+.r-active #reader .r-paper {
+  min-width:0;width:100%;max-width:none;align-self:center;box-shadow:none;border:none;
+  border-radius:20px; background:none; color:var(--r-type); padding:clamp(20px,2.45vw,34px);
+  line-height:1.72; font-size:var(--reading-size,22px); overflow-wrap:anywhere;
+}
+.r-active #reader .r-paper :is(#folio,.chapter) {display:flex;color:var(--r-accent);font-size:14px;letter-spacing:.07em;margin:0 0 8px}
+.r-active #reader .r-paper :is(#pageTitle,#title) {
+  color:var(--r-type);font-size:clamp(25px,1.29em,40px);font-weight:800;line-height:1.38;
+  text-wrap:balance;letter-spacing:.015em;margin:0 0 .58em;
+}
+.r-active #reader .r-prose,.r-sample {font-size:var(--reading-size,22px);line-height:1.77;letter-spacing:.018em}
+.r-serif :is(.r-prose,.r-sample) {font-family:"Songti TC","Noto Serif TC","PMingLiU",serif}
+.r-active #reader .r-prose p {
+  font-size:inherit; line-height:inherit; color:inherit; background:none; border:0;
+  padding:0; margin:0 0 .65em; white-space:pre-wrap; line-break:strict; font-weight:450;
+}
+.r-active #reader .r-prose p:last-child {margin-bottom:0}
+.r-active #reader .r-prose :is(.facts,small) {font-size:15px;color:var(--r-accent)}
+.r-active #reader .r-prose .speaker {
+  display:inline-block; white-space:nowrap; vertical-align:.13em; line-height:1.5; margin:0 .15em 0 .08em;
+  border-radius:7px; padding:.06em .46em; font-size:max(14px,.71em);font-weight:750;letter-spacing:.03em;
+  color:#803e12;background:#ffdebc;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;
+}
+.r-active #reader .r-prose .speaker[data-color=mint] {color:#06594b;background:#b8ebdc}
+.r-active #reader .r-prose .speaker[data-color=blue] {color:#184d77;background:#c9e5ff}
+.r-active #reader .r-prose .speaker[data-color=violet] {color:#583384;background:#e8ddff}
+.r-active #reader .r-prose .speaker[data-color=rose] {color:#79294c;background:#ffdce5}
+.r-active #reader .r-prose button.inline-word {
+  display:inline;background:none;border:0;border-radius:0;border-bottom:2px dotted currentColor;
+  min-height:0;min-width:0;padding:0 1px;color:var(--r-accent);font:inherit;font-weight:700;white-space:normal;
+}
+.r-active #reader .r-prose :is(.jump-task,.again,.r-link) {
+  background:var(--r-chip); color:var(--r-accent); border:1px solid var(--r-stroke);
+  min-height:44px;font-size:16px;white-space:normal;
+}
+.r-link {width:100%;margin-bottom:6px}
+.r-active #reader #vocabBox {margin:18px 0 0;padding:12px 0 0;border-top:1px solid var(--r-stroke)}
+.r-active #reader #vocabBox h3 {font-size:14px;color:var(--r-muted);margin:0 0 5px}
+.r-active #reader #vocabWords {display:flex;flex-wrap:wrap;gap:7px}
+.r-active #reader #vocabWords button {
+  width:auto; min-height:44px; font-size:16px; padding:8px 13px;line-height:1.5;
+  color:var(--r-accent);border:1px solid var(--r-stroke);background:var(--r-chip);margin:0;
+}
+.r-active #reader #vocabWords button span {display:none}
+.r-active #reader #task {font-size:17px}
+.r-active[data-reader=dino].day :is(#task,#extras) :is(.note,small,span:not(.tile)){color:#305a53}
+.r-active :is(#challenge,#task,#interactiveQuiz) {scroll-margin-bottom:24px}
+
+/* A single fixed dock. Its measured height also reserves the reading space above. */
+.r-active .r-dock {
+  position:fixed;bottom:0;inset-inline:0;z-index:8; border-radius:0; margin:0;
+  width:100%; max-width:none; background:var(--r-surface); color:var(--r-type);
+  border:none; border-top:1px solid var(--r-stroke); box-shadow:0 -8px 32px #06132a15;
+  padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+.r-active .r-dock .progress-track {margin:0;height:3px;position:absolute;inset:0 0 auto;background:transparent}
+.r-active .r-dock #progressBar {background:var(--r-accent)}
+.r-active .r-nav,.r-center,.r-transport,.r-timeline {display:flex;align-items:center;justify-content:center;gap:8px}
+.r-active .r-nav {max-width:var(--r-width);margin:auto;justify-content:space-between}
+.r-active .r-dock :is(#deck,.read-tools) {display:flex;flex-flow:column;align-items:stretch;margin:0;gap:0;padding:0}
+.r-active .r-dock :is(#audioPlay,#next,.r-auto[aria-pressed=true],.r-auto:has(:checked)),
+.r-active .r-settings button[aria-pressed=true] {background:var(--r-accent);color:var(--r-bg);border-color:transparent}
+.r-active.day .r-dock :is(#audioPlay,#next,.r-auto[aria-pressed=true],.r-auto:has(:checked)),
+.r-active.day .r-settings button[aria-pressed=true] {color:white}
+.r-active .r-dock :is(#prev,#next) {font-size:16px;min-width:98px}
+.r-active .r-dock #stop {font-size:15px}
+.r-play-icon {font-size:12px;padding-right:6px}
+.r-seek {min-width:50px;flex:1;margin:0;height:29px;accent-color:var(--r-accent);cursor:pointer}
+.r-time,.r-position {font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--r-muted)}
+.r-active .r-dock #autoRead {font-size:0;min-width:76px}
+.r-active #autoRead::before {font:650 15px/1.3 system-ui,sans-serif;content:"連播"}
+.r-active #autoRead[aria-pressed=true]::before {content:"✓ 連播"}
+.r-active .r-dock #auto {width:18px;height:18px;margin:0 6px 0 0;accent-color:var(--r-deep)}
+.r-active .r-dock #speed {padding:5px 7px;font:600 15px system-ui,sans-serif}
+.r-active .r-dock #speed option {background:var(--r-surface)}
+.r-active .page-counter,.r-active .r-position {margin-left:10px;font-size:15px;white-space:nowrap}
+.r-active #pageNum {height:44px;font-size:16px;width:50px;background:var(--r-chip);color:var(--r-type);border-color:var(--r-stroke)}
+.r-active .r-dock #voiceStatus {font-size:13px;margin:4px auto 0;padding:0;min-height:0;text-align:center;color:var(--r-muted)}
+.r-active .r-dock #voiceStatus:empty {display:none}
+.r-hidden {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.r-active .r-settings {
+  width:min(94vw,420px);max-width:none;max-height:88dvh;overflow:auto;padding:18px;
+  background:var(--r-surface);color:var(--r-type);border:1px solid var(--r-stroke);border-radius:20px;
+}
+.r-settings::backdrop {background:#061328a8}
+.r-row {display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.r-row:last-child {margin-bottom:0}
+.r-row h2,.r-row strong {margin:0 auto 0 0}
+.r-row h2 {font-size:21px}
+.r-row output {min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+.r-sample {border-radius:14px;background:var(--r-page);text-align:center;padding:12px;margin:0 0 14px}
+.r-note {line-height:1.7;font-size:14px;color:var(--r-muted);margin:12px 0;padding:12px 0;border-block:1px solid var(--r-stroke)}
+@media(orientation:portrait),(max-width:720px){
+  .r-active #reader .r-book,.r-active #reader.r-book {grid-template-columns:minmax(0,1fr);max-width:820px}
+  .r-active #reader .r-art {position:relative;top:0}
+  .r-active #reader .r-art :is(#picture,#plate) {max-width:min(100%,43dvh)}
+  .r-active #reader .r-art #picture.front,.r-active #reader .jacket #plate {max-width:min(100%,30dvh)}
+  .r-active[data-reader=guozi] #reader #readerBody #pageImage,
+  .r-active[data-reader=starcrew] #reader #readerBody #pageImage {max-height:43dvh}
+  .r-active .r-crop {max-width:min(100%,62dvh)}
+  .r-active #reader .r-paper {padding:clamp(17px,4vw,32px)}
+}
+@media(max-width:820px) {
+  .r-active .r-header,.r-active .r-equipment,.r-active .r-transport,.r-active .r-center {gap:5px}
+  .r-active :is(.r-dock,.r-header) :is(button,a,.r-auto) {padding:6px 9px;font-size:14px}
+  .r-active .r-dock :is(#prev,#next) {min-width:76px;font-size:14px}
+  .r-active .r-dock #autoRead {min-width:62px}
+  .r-active .page-counter,.r-active .r-position {margin-left:3px}
+}
+@media(max-width:680px) {
+  body.r-active {padding-inline:max(9px,env(safe-area-inset-left)) max(9px,env(safe-area-inset-right))}
+  .r-active .r-header {padding:6px 0 11px}
+  .r-header :is(.reader-title,.brand) {margin:0 2px;text-align:center;font-size:16px}
+  .r-header :is(.reader-title,.brand) small {font-size:11px}
+  .r-active .r-equipment {order:5;width:100%;justify-content:center}
+  .r-header .reader-title b {font-size:15px}
+  .r-active .r-header :is(#settings,#tocButton,#back) {padding-inline:6px}
+  .r-active .r-dock {padding:8px 6px max(6px,env(safe-area-inset-bottom))}
+  .r-active .r-nav {display:grid;grid-template-columns:1fr auto 1fr;gap:5px}
+  .r-active .r-center {display:contents}
+  .r-active .r-dock :is(#deck,.read-tools),.r-active .r-dock #speak {grid-row:1;grid-column:1/-1;justify-self:center}
+  .r-active .r-dock :is(#prev,#next,.page-counter,.r-position) {grid-row:2;margin:0;justify-self:center}
+  .r-active .r-dock #prev {grid-column:1;justify-self:start}
+  .r-active .r-dock #next {grid-column:3;justify-self:end}
+  .r-active .r-dock :is(.page-counter,.r-position) {grid-column:2;font-size:13px;gap:3px}
+  .r-active .r-dock :is(#prev,#next,#go,#speak) {padding-inline:6px;min-width:44px;font-size:14px}
+  .r-active .r-dock #pageNum {width:44px;padding-inline:1px}
+  .r-active .r-dock .r-transport:has(#audioPlay[hidden]) {display:none}
+  .r-active .r-dock.r-silent #speak:not([hidden]) {margin-right:48px}
+  .r-active .r-dock.r-silent:has(#speak:not([hidden])) .r-transport {display:flex;margin-left:144px}
+  .r-active .r-dock #voiceStatus {font-size:12px;line-height:1.3}
+  .r-active .r-dock #autoRead::before {font-size:14px}
+}
+@media(max-width:360px){
+  .r-active .r-dock :is(#prev,#next,#go) {font-size:12px;padding-inline:4px}
+  .r-active .r-dock :is(.page-counter,.r-position) {font-size:12px}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .r-active .r-dock {padding-block:5px}
+  .r-active .r-dock #voiceStatus {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}

@@ -5,13 +5,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="奇想故事館">
-<script src="catalog.js" defer></script><script src="audio-catalog.js?v=3.0" defer></script><script src="app.js?v=6.1" defer></script>
+<script src="catalog.js" defer></script><script src="audio-catalog.js?v=3.0" defer></script><script src="app.js?v=7" defer></script>
 <link rel="stylesheet" href="offline.css?v=1">
-<script defer src="offline.js?v=3"></script>
+<script defer src="offline.js?v=4"></script>
 <link rel="stylesheet" href="adventurer.css?v=1">
 <link rel="stylesheet" href="books/mist/cases.css?v=1">
 <script defer src="books/mist/cases.js?v=1"></script>
 <script defer src="adventurer.js?v=2"></script>
+<link rel="stylesheet" href="reader-v2.css?v=2">
+<script defer src="reader-v2.js?v=2"></script>
 </head><body>
 <header class="top"><a class="brand" href="#home" aria-label="回到書架"><img class="logo" alt="" width="43" height="43" src="icons/story-180.png"><span>奇想故事館<small>THE STORY LIBRARY</small></span></a><button id="theme" class="ghost" aria-label="切換閱讀色調">☾ 夜間</button></header>
 <main id="library"><section class="shelf"><div class="sectionhead"><div><p class="eyebrow">MY COLLECTION</p><h2>我的故事書架</h2></div><span id="count" class="quiet"></span></div>
@@ -78,7 +80,7 @@
   <div class="journal-head"><h2 id="journalTitle"></h2><button class="ghost" id="journalClose" aria-label="關閉">✕</button></div>
   <div id="journalBody"></div>
 </dialog>
-<div id="books" class="books"></div></section><section class="hint"><span>✦</span><div><b>小小閱讀探險家</b><p>遇到不認識的字，可以打開文字模式、點擊重點詞語或選取文字朗讀。每本書都會記住你上次停留的頁面。</p></div></section></main>
+<div id="books" class="books"></div></section><section class="hint"><span>✦</span><div><b>小小閱讀探險家</b><p>點故事裡有底線的詞，看看注音、聽聽發音。用「Aa」調整全館字級和日夜模式，換本書也會記得。</p></div></section></main>
 <dialog id="resetDialog" aria-labelledby="resetTitle resetBook" aria-describedby="resetLoss resetKept">
   <div class="dialog-inner">
     <h2 id="resetTitle">確定要重置進度嗎？</h2>

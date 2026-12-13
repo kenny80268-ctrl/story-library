@@ -338,6 +338,7 @@ function render() {
   renderMode();
   syncControls();
   save();
+  window.ReaderUI?.render();
 }
 function go(n, opener = false, resume = false) {
   resetAudio();
@@ -431,3 +432,13 @@ theme();
 size(0);
 render();
 })();
+
+// Also support the original self-contained art archive without repacking it.
+if (!document.querySelector('script[src^="reader-v2.js"]')) {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'reader-v2.css?v=2';
+  const reader = document.createElement('script');
+  reader.src = 'reader-v2.js?v=2';
+  document.head.append(link, reader);
+}

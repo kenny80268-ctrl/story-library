@@ -280,6 +280,7 @@ function render() {
   $('stop').hidden = !page;
 
   save();
+  window.ReaderUI?.render();
 }
 function go(n, resume=false) {
   resetAudio();

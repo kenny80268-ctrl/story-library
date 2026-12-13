@@ -277,7 +277,14 @@ function render(){
   $('zone').textContent=p?chapter(page):'恐龍島　／　時空冒險';
   $('counter').textContent=p?'第 '+String(page).padStart(2,'0')+' 幕':'共 64 幕';
   $('lines').replaceChildren(...(p?p.lines.map(([who,t])=>{
-    const line=make('p',t.replaceAll('「「','「『').replaceAll('」」','』」').replace(/『([^」]+)」/g,'『$1』').replace('「去還一隻恐龍」','『去還一隻恐龍』'));line.dataset.who=who;return line;
+    const line=make('p',t.replaceAll('「「','「『').replaceAll('」」','』」').replace(/『([^」]+)」/g,'『$1』').replace('「去還一隻恐龍」','『去還一隻恐龍』'));
+    line.dataset.who=who;
+    const term=p.vocab[0], pos=line.textContent.indexOf(term);
+    if(term && pos>=0){
+      const content=line.textContent;
+      line.replaceChildren(content.slice(0,pos),button(term,()=>word(p.vocab),'inline-word'),content.slice(pos+term.length));
+    }
+    return line;
   }):[make('p','爸爸出差帶回的襪子，半夜打了個嗝。裡頭躺著一顆石頭，還有一封遲到三千年的信。'),make('p','選一顆蛋，帶著小恐龍找回爸爸忘記的約定。')]));
   pic($('picture'),page);
   $('picture').setAttribute('aria-label','放大插圖 · '+(p?.title||'恐龍島封面'));
@@ -301,6 +308,7 @@ function render(){
     const src='books/dino/audio/'+String(page).padStart(3,'0')+'.mp3?v='+(window.DINO_AUDIO?.[page]||'').slice(0,12);
     if(voice.getAttribute('src')!==src)voice.src=src;
   }else{voice.removeAttribute('src');voice.load()}
+  window.ReaderUI?.render();
 }
 let seq=0;
 function pause(){seq++;voice.pause();window.speechSynthesis?.cancel()}
@@ -333,7 +341,7 @@ $('picture').ontouchend=e=>{
 };
 $('picture').onclick=()=>{if(Date.now()-swiped>400)popup($('title').textContent,tile(page))};
 document.addEventListener('keydown',e=>{
-  if(sheet.open||['INPUT','AUDIO'].includes(e.target.tagName)||e.metaKey||e.altKey||e.ctrlKey)return;
+  if(document.querySelector('dialog[open]')||['INPUT','AUDIO','SELECT'].includes(e.target.tagName)||e.metaKey||e.altKey||e.ctrlKey)return;
   if(e.key==='ArrowRight')next();
   if(e.key==='ArrowLeft')previous();
 });

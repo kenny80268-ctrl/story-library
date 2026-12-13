@@ -314,6 +314,7 @@ function render() {
   $('stop').hidden = !page;
   updateCount();
   save();
+  window.ReaderUI?.render();
 }
 function go(n, resume=false) {
   resetAudio();
