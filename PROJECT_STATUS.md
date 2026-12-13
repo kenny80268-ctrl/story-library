@@ -1,5 +1,10 @@
 # 奇想故事館｜閱讀器進度
 
+## 2026-12-13　書架的重新閱讀與重置進度
+
+- 三本書皆可「重新閱讀」，回到封面並保留答題、收藏和徽章。「重置進度」需先核對書名並按「確認重置」，只清除目前瀏覽器中該書的進度與闖關紀錄，保留閱讀設定。
+- [Chrome 測試](https://github.com/kenny80268-ctrl/story-library/actions/runs/49052579599)通過。涵蓋 8 種畫面寬度、續讀、回封面、取消、單本重置、其他書存檔與重新整理。可在專案根目錄執行 `python3 tools/test_shelf_actions.py` 重測。
+
 ## 星際維修小隊｜第一季・消失的星際郵路
 
 2026-12-13 [開始閱讀](starcrew.html) · 8 章 80 頁 · 17 個互動任務 · 約 45 分鐘多角色配音。
@@ -18,7 +23,7 @@
 | 八　向日葵的生日 | 71–80 | 74 避開碎石、78 反向節奏 |
 
 - 書架與閱讀器繼續使用同一瀏覽器的 `story-starcrew-01`，保留原頁碼、徽章、字級、文字模式與日夜設定。首章集滿三枚可見入隊合照，集滿 17 枚可見向日葵勳章。
-- `books/starcrew/story.js` 定義章名、逐頁台詞、注音與任務。閱讀器由 `reader.js` 控制，`workbench.js` 負責第一章和共用維修臺，`repairs.js` 負責其餘七章。書架入口位於 `app.js` 的 appendStarCrew。
+- `books/starcrew/story.js` 定義章名、逐頁台詞、注音與任務。閱讀器由 `reader.js` 控制，`workbench.js` 負責第一章和共用維修臺，`repairs.js` 負責其餘七章。書架入口位於 `app.js` 的 `interactiveBooks` 和 `appendBook`。
 - `books/starcrew/000.webp` 是橫式書封，001 至 010 為第一章，011 為入隊合照。子目錄 `season/` 內有直式書架封面 cover.webp、011 至 080 內頁和 081 勳章圖。兩個 011 的用途不同。
 - `python3 tools/starcrew_audio.py --validate` 檢查四個角色與語音稿。`--check` 離線比對配音稿摘要和 MP3 格式。未加參數會呼叫 Azure 產生缺少或異動的音檔，會使用語音額度。第一章有保護檢查。日常閱讀直接播放儲存的 MP3。
 - Chrome 與 ChromeDriver 可執行 `python3 tools/test_starcrew.py` 檢查書架、六種寬度、試玩版存檔、80 張內頁插畫與詞語、17 個任務、所有 MP3 加速連播及進度還原。`python3 tools/test_guozi_reader.py` 另驗證原有兩本書。實體 iPad Safari 仍待驗證。

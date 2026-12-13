@@ -13,3 +13,42 @@
 .hero-preview small{font-size:12px;color:#d1dbea;line-height:1.45}
 @media(max-width:650px){.hero.hero-featured{grid-template-columns:1fr;gap:0}.hero-featured .hero-content{padding:25px 25px 10px}.hero-featured h1{font-size:clamp(32px,8vw,44px)}.hero-preview{padding:16px 20px 24px;gap:7px}.hero-preview img{height:230px;max-width:100%}}
 @media(prefers-reduced-motion:reduce){.hero-preview:hover img{transform:none}}
+
+/* Keep the cover and blurb together, with room for three touch targets below. */
+.books {grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.books .book {
+  display:grid;
+  grid-template-columns:minmax(0,38%) minmax(0,1fr);
+  grid-template-rows:1fr auto auto;
+  gap:16px;
+}
+.book .cover {width:100%;align-self:center}
+.book[data-book="starcrew"] .cover {aspect-ratio:2/3;object-fit:contain}
+.book-info h3 {text-wrap:balance;line-height:1.35}
+.book-progress,.book-actions {grid-column:1/-1;min-width:0}
+.book-progress p {margin:0 0 8px;font-size:14px;color:var(--muted);line-height:1.45}
+.book-actions {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.book-actions .primary {padding:8px 4px;white-space:normal;text-wrap:balance;line-height:1.35}
+.book-action {flex-direction:column;gap:4px;padding:7px 8px;font-size:13px;line-height:1.2;min-width:64px}
+.book-action svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.book-action.reread svg {color:var(--gold)}
+.book-action.reset {color:var(--muted)}
+.book-action.reset:not(:disabled):is(:hover,:focus-visible) {color:#ffb5a9;border-color:currentColor}
+.day .book-action.reset:not(:disabled):is(:hover,:focus-visible) {color:#9d3026}
+.book-actions button:disabled {opacity:.56;background:transparent}
+#resetDialog h2 {font-size:23px;margin:0 0 10px;line-height:1.35}
+#resetBook {color:var(--gold);line-height:1.5}
+#resetLoss {margin:16px 0 6px}
+#resetKept {color:var(--muted);font-size:14px;margin:0 0 22px}
+.reset-actions {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.reset-actions button {padding:12px 6px}
+#confirmReset {background:#a8312f;color:white}
+#cancelReset:focus-visible {outline-color:var(--gold)}
+@media(max-width:650px){.books{grid-template-columns:1fr}}
+@media(max-width:360px){
+  .books .book {gap:12px}
+  .book-actions {gap:6px}
+  .book-action {padding-inline:4px}
+  .book-actions .primary {font-size:14px}
+  #resetDialog .dialog-inner {padding:20px}
+}

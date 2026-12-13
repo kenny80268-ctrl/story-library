@@ -44,45 +44,165 @@ function say(t,kind='story'){
   }
   next();
 }
-function shelf(){stopVoice();autoStory=false;book=null;document.body.classList.remove('reading');$('library').hidden=false;$('reader').hidden=true;$('count').textContent=`${books.filter(b=>b.id!=='magic').length+2} 本故事`;const root=$('books');root.replaceChildren();for(const b of books.filter(b=>b.id!=='magic')){const card=el('article',undefined,'book'),img=el('img',undefined,'cover');img.src=path(b,1);img.alt=b.title+' 封面';const info=el('div',undefined,'book-info'),p=pos(b),started=!!store[b.id];info.append(el('span',b.genre,'genre'),el('h3',b.title),el('p',b.subtitle),el('p',b.description));const bar=el('div',undefined,'mini-progress'),fill=el('i');fill.style.width=(started?p/b.pages.length*100:0)+'%';bar.append(fill);info.append(bar,el('p',started?`上次停在 ${p} / ${b.pages.length} 頁`:`${b.pages.length} 頁 · 尚未開始`));const btn=el('button',started?'繼續閱讀 →':'打開故事 →','primary');btn.onclick=()=>openBook(b,p);info.append(btn);card.append(img,info);root.append(card)}appendInteractiveBook(root);appendStarCrew(root);window.scrollTo(0,0)}
+const interactiveBooks = [
+  {
+    id: 'guozi', title: '國字咒術師｜第一季完整版', genre: 'RPG 全彩互動・AI 有聲版',
+    subtitle: '消失的神祕文字 · 8 章 · 80 頁',
+    description: '17 個互動關卡、字詞解謎、咒術收藏。全彩插畫、AI 多角色配音與自動翻頁。',
+    cover: 'books/guozi-s1/cover.webp', url: 'guozi_s1_full_color.html',
+    key: 'guozi-s1-preview-v1', records: 'answers', loss: '答題紀錄和咒術收藏',
+    start: '開始互動冒險 →', resume: '繼續冒險 →'
+  },
+  {
+    id: 'starcrew', title: '星際維修小隊｜第一季', genre: '科幻冒險・AI 有聲版',
+    subtitle: '消失的星際郵路 · 8 章 · 80 頁',
+    description: '星星一顆顆熄滅，誰還在寄信？和阿澈、豆豆駕駛鯨魚號，解開星際郵路的祕密。',
+    cover: 'books/starcrew/season/cover.webp', url: 'starcrew.html',
+    key: 'story-starcrew-01', records: 'medals', loss: '任務紀錄和維修徽章',
+    start: '加入維修小隊 →', resume: '繼續任務 →'
+  }
+];
+const medalIds = ['belt','gears','beam','pulse','mirror','power','solar','pipe','water','heat','clock','balance','sort','loop','stamp','route','song'];
 
-function appendStarCrew(root) {
-  let progress = 0, badges = 0;
-  try {
-    const data = JSON.parse(localStorage.getItem('story-starcrew-01') || '{}');
-    progress = Math.min(80, Math.max(0, Math.trunc(Number(data.page) || 0)));
-    badges = ['belt','gears','beam','pulse','mirror','power','solar','pipe','water','heat','clock','balance','sort','loop','stamp','route','song'].filter(id => data.medals?.[id] === true).length;
-  } catch {}
-  const card = el('article', undefined, 'book');
-  const cover = el('img',undefined,'cover');
-  cover.src = 'books/starcrew/season/cover.webp';
-  cover.alt = '星際維修小隊・消失的星際郵路';
-  cover.style.objectFit = 'contain';
-  cover.style.aspectRatio = '2 / 3';
-  const info = el('div', undefined, 'book-info');
-  info.append(el('span','科幻冒險・AI 有聲版','genre'), el('h3','星際維修小隊｜第一季'),
-    el('p','消失的星際郵路 · 8 章 · 80 頁'),
-    el('p','星星一顆顆熄滅，誰還在寄信？和阿澈、豆豆駕駛鯨魚號，解開星際郵路的祕密。'));
-  const bar = el('div', undefined, 'mini-progress'), fill = el('i');
-  fill.style.width = progress / 80 * 100 + '%';
-  bar.append(fill);
-  const label = progress ? '上次停在 ' + progress + ' / 80 頁 · 徽章 ' + badges + '/17' : '17 個維修任務 · 多角色配音';
-  const btn = el('button', progress ? '繼續任務 →' : '加入維修小隊 →', 'primary');
-  btn.onclick = () => { location.href = 'starcrew.html'; };
-  info.append(bar, el('p', label), btn);
-  card.append(cover, info);
-  root.append(card);
+// Read again at the time of the action. Never overwrite an unreadable save with defaults.
+function readProgress(key) {
+  const data = JSON.parse(localStorage.getItem(key) ?? '{}');
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid book save');
+  return data;
 }
-function appendInteractiveBook(root){
- let progress=0;
- try{const data=JSON.parse(localStorage.getItem('guozi-s1-preview-v1')||'{}');progress=Math.max(0,Math.min(80,Math.trunc(Number(data?.page)||0)))}catch{}
- const card=el('article',undefined,'book'),img=el('img',undefined,'cover');
- img.src='books/guozi-s1/cover.webp';img.alt='國字咒術師第一季封面';
- const info=el('div',undefined,'book-info');
- info.append(el('span','RPG 全彩互動・AI 有聲版','genre'),el('h3','國字咒術師｜第一季完整版'),el('p','消失的神祕文字 · 8 章 · 80 頁'),el('p','17 個互動關卡、字詞解謎、咒術收藏。全彩插畫、AI 多角色配音與自動翻頁。'));
- const bar=el('div',undefined,'mini-progress'),fill=el('i');fill.style.width=progress/80*100+'%';bar.append(fill);
- info.append(bar,el('p',progress?'上次停在 '+progress+' / 80 頁':'80 頁 · 尚未開始'));
- const btn=el('button',progress?'繼續冒險 →':'開始互動冒險 →','primary');btn.onclick=()=>{location.href='guozi_s1_full_color.html'};info.append(btn);card.append(img,info);root.append(card);
+function quizKeys(data, id) {
+  return Object.keys(data.quizzes || {}).filter(k => k.startsWith(id + '/'));
+}
+function changeProgress(b, reset) {
+  const data = readProgress(b.key);
+  if (b.url) {
+    // Both standalone readers use page zero for the cover. Collections derive from answers.
+    data.page = 0;
+    if (b.id === 'guozi') data.chapterIntro = false;
+    if (reset) data[b.records] = {};
+  } else if (reset) {
+    // The original reader shares storage with other stories and reading preferences.
+    delete data[b.id];
+    if (data.lastBook === b.id) delete data.lastBook;
+    for (const key of quizKeys(data, b.id)) delete data.quizzes[key];
+  } else {
+    data[b.id] = { ...data[b.id], page: 1 };
+  }
+  localStorage.setItem(b.key, JSON.stringify(data));
+  if (b.key === KEY) store = data;
+}
+function actionButton(kind, label, hint) {
+  const button = el('button', undefined, 'ghost book-action ' + kind);
+  button.type = 'button';
+  button.title = hint;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const stroke = document.createElementNS(svg.namespaceURI, 'path');
+  stroke.setAttribute('d', kind === 'reread'
+    ? 'M3 4v6h6 M3.5 10a9 9 0 1 1 1 7'
+    : 'M3 6h18 M9 6V3h6v3 M5 6l1.2 14a1 1 0 0 0 1 1h9.6a1 1 0 0 0 1-1L19 6 M10 10v7 M14 10v7');
+  svg.append(stroke);
+  button.append(svg, el('span', label));
+  return button;
+}
+function confirmReset(b, onConfirm) {
+  const dialog = $('resetDialog');
+  $('resetBook').textContent = '《' + b.title + '》';
+  $('resetLoss').textContent = '這會清除這本書的閱讀進度、' + b.loss + '，清除後無法復原。';
+  $('cancelReset').onclick = () => dialog.close();
+  $('confirmReset').onclick = () => {
+    dialog.close();
+    onConfirm();
+  };
+  dialog.showModal();
+}
+function appendBook(root, b) {
+  const card = el('article', undefined, 'book');
+  card.dataset.book = b.id;
+  const cover = el('img', undefined, 'cover');
+  cover.src = b.cover;
+  cover.alt = b.title + ' 封面';
+  const info = el('div', undefined, 'book-info');
+  const title = el('h3', b.title);
+  title.id = 'title-' + b.id;
+  card.setAttribute('aria-labelledby', title.id);
+  info.append(el('span', b.genre, 'genre'), title, el('p', b.subtitle), el('p', b.description));
+  const progress = el('div', undefined, 'book-progress');
+  const bar = el('div', undefined, 'mini-progress'), fill = el('i');
+  bar.append(fill);
+  const label = el('p');
+  label.setAttribute('role', 'status');
+  progress.append(label, bar);
+  const actions = el('div', undefined, 'book-actions');
+  const open = el('button', undefined, 'primary');
+  const restart = actionButton('reread', '重新閱讀', '回到封面，保留' + b.loss);
+  const reset = actionButton('reset', '重置進度', '清除這本書的進度、' + b.loss);
+  reset.setAttribute('aria-haspopup', 'dialog');
+  actions.append(open, restart, reset);
+  card.append(cover, info, progress, actions);
+  root.append(card);
+
+  function refresh() {
+    let data;
+    try { data = readProgress(b.key); }
+    catch {
+      label.textContent = '無法讀取存檔，請檢查瀏覽器設定。';
+      open.textContent = b.start;
+      restart.disabled = reset.disabled = true;
+      return;
+    }
+    const total = b.url ? 80 : b.pages.length;
+    const n = Math.min(total, Math.max(0, Math.trunc(Number(b.url ? data.page : data[b.id]?.page) || 0)));
+    const hasRecords = b.url ? Object.keys(data[b.records] || {}).length > 0 : quizKeys(data, b.id).length > 0;
+    const started = n > 0 || hasRecords;
+    open.textContent = started ? b.resume : b.start;
+    reset.disabled = !started;
+    fill.style.width = n / total * 100 + '%';
+    let text = n ? '上次停在 ' + n + ' / ' + total + ' 頁' : hasRecords ? '停在封面' : total + ' 頁 · 尚未開始';
+    if (b.id === 'starcrew') {
+      const badges = medalIds.filter(id => data.medals?.[id] === true).length;
+      text = started ? text + ' · 徽章 ' + badges + '/17' : '17 個維修任務 · 多角色配音';
+    }
+    if (!n && hasRecords && b.id === 'guozi') text += ' · 已保留答題紀錄和收藏';
+    label.textContent = text;
+  }
+  function read() {
+    if (b.url) location.href = b.url;
+    else { store = getStore(); openBook(b, pos(b)); }
+  }
+  function change(resetAll) {
+    try { changeProgress(b, resetAll); }
+    catch {
+      label.textContent = '無法更新存檔，原有進度未變更。';
+      return;
+    }
+    if (!resetAll) return read();
+    refresh();
+    label.textContent = '進度已重置 · ' + (b.url ? 80 : b.pages.length) + ' 頁';
+    open.focus({preventScroll:true});
+  }
+  open.onclick = read;
+  restart.onclick = () => change(false);
+  reset.onclick = () => confirmReset(b, () => change(true));
+  refresh();
+}
+
+function shelf() {
+  stopVoice();
+  autoStory = false;
+  book = null;
+  document.body.classList.remove('reading');
+  $('library').hidden = false;
+  $('reader').hidden = true;
+  const root = $('books');
+  root.replaceChildren();
+  for (const b of books.filter(b => b.id !== 'magic')) {
+    appendBook(root, {...b, key: KEY, cover: path(b,1), loss: '閱讀挑戰的答案', start: '打開故事 →', resume: '繼續閱讀 →'});
+  }
+  for (const b of interactiveBooks) appendBook(root, b);
+  $('count').textContent = root.children.length + ' 本故事';
+  window.scrollTo(0,0);
 }
 window.addEventListener('pageshow',e=>{if(e.persisted&&!book)shelf()});
 function openBook(b,p){book=b;page=p;mode=!!store.textMode;document.body.classList.add('reading');$('library').hidden=true;$('reader').hidden=false;$('bookTitle').textContent=b.title;$('pageTotal').textContent=' / '+b.pages.length;$('pageNum').max=b.pages.length;$('pdf').href=`books/${b.id}/book.pdf`;$('toc').hidden=true;$('tocButton').setAttribute('aria-expanded','false');const toc=$('toc');toc.replaceChildren();for(const item of b.toc){const btn=el('button',undefined,'ghost');btn.dataset.page=item.page;btn.append(el('span',item.title),el('small',String(item.page)));btn.onclick=()=>{setPage(item.page);toc.hidden=true;$('tocButton').setAttribute('aria-expanded','false')};toc.append(btn)}setPage(p)}
