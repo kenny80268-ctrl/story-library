@@ -1,6 +1,68 @@
-<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101b30"><title>奇想故事館｜我的冒險書架</title><link rel="stylesheet" href="style.css?v=1.5"><script src="catalog.js" defer></script><script src="audio-catalog.js?v=3.0" defer></script><script src="app.js?v=5.4" defer></script></head><body>
-<header class="top"><a class="brand" href="#home" aria-label="回到書架"><span class="logo">✧</span><span>奇想故事館<small>THE STORY LIBRARY</small></span></a><button id="theme" class="ghost" aria-label="切換閱讀色調">☾ 夜間</button></header>
-<main id="library"><section class="shelf"><div class="sectionhead"><div><p class="eyebrow">MY COLLECTION</p><h2>我的故事書架</h2></div><span id="count" class="quiet"></span></div><div id="books" class="books"></div></section><section class="hint"><span>✦</span><div><b>小小閱讀探險家</b><p>遇到不認識的字，可以打開文字模式、點擊重點詞語或選取文字朗讀。每本書都會記住你上次停留的頁面。</p></div></section></main>
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101b30"><title>奇想故事館｜我的冒險書架</title><link rel="stylesheet" href="style.css?v=1.5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/story-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/story-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="奇想故事館">
+<script src="catalog.js" defer></script><script src="audio-catalog.js?v=3.0" defer></script><script src="app.js?v=5.4" defer></script>
+<link rel="stylesheet" href="offline.css?v=1">
+<script defer src="offline.js?v=1"></script>
+</head><body>
+<header class="top"><a class="brand" href="#home" aria-label="回到書架"><img class="logo" alt="" width="43" height="43" src="icons/story-180.png"><span>奇想故事館<small>THE STORY LIBRARY</small></span></a><button id="theme" class="ghost" aria-label="切換閱讀色調">☾ 夜間</button></header>
+<main id="library"><section class="shelf"><div class="sectionhead"><div><p class="eyebrow">MY COLLECTION</p><h2>我的故事書架</h2></div><span id="count" class="quiet"></span></div>
+<section id="pack" aria-labelledby="packTitle" hidden>
+  <div class="pack-row">
+    <div class="pack-copy">
+      <h3 id="packTitle">離線書架</h3>
+      <p id="packInfo" role="status">正在檢查這台裝置…</p>
+    </div>
+    <button id="packAction" type="button" class="primary" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+      <span>下載全部書籍</span>
+    </button>
+  </div>
+  <div id="packMeter" hidden>
+    <progress id="packBar" value="0" max="1" aria-label="離線書籍下載進度"></progress>
+    <span id="packStats"></span>
+  </div>
+  <div class="pack-links">
+    <button id="packHelp" aria-haspopup="dialog" type="button">iPad 使用說明</button>
+    <button id="moveProgress" aria-haspopup="dialog" type="button">搬移閱讀進度</button>
+    <button id="packRemove" aria-haspopup="dialog" type="button" hidden>移除下載</button>
+  </div>
+  <dialog id="packDialog" aria-labelledby="packHeading">
+    <div class="dialog-inner">
+      <button type="button" id="packClose" class="ghost close" aria-label="關閉">×</button>
+      <h2 id="packHeading"></h2>
+      <div id="packGuide" hidden>
+        <ol>
+          <li>用 Safari 開啟書架。點「分享」→「加入主畫面」，若看到「打開為網頁 App」請開啟，再點「加入」。</li>
+          <li>從主畫面點開「奇想故事館」，連上 Wi-Fi，按「下載全部書籍」。請保持書架開啟，等到顯示「已可離線閱讀」。</li>
+          <li>打開飛航模式並關閉 Wi-Fi，重新開啟故事館，試著換書、翻頁和播放配音。</li>
+        </ol>
+        <p>Safari 和主畫面 App 可能各自保存資料。請在常用的那一邊下載。想帶走原有存檔可用「搬移閱讀進度」。</p>
+        <p>已下載的 AI 故事朗讀可離線使用，個別字詞發音需裝置有中文語音。空間不足或清除網站資料可能使下載和存檔消失。</p>
+      </div>
+      <div id="packMove" hidden>
+        <p>在原本的書架複製進度，再從主畫面打開故事館，進入「搬移閱讀進度」貼上。這是一次性複製，兩邊不會自動同步。</p>
+        <button id="packCopy" class="primary" type="button">複製這裡的進度</button>
+        <p><label for="packCode">進度碼會包含答題內容，請只貼在自己的書架。</label></p>
+        <textarea id="packCode" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在這裡長按，貼上進度碼"></textarea>
+        <p id="packMoveStatus" role="status"></p>
+        <button id="packApply" class="ghost" type="button">查看要匯入的進度</button>
+      </div>
+      <div id="packDelete" hidden>
+        <p>這會移除目前書架下載的故事、圖片和配音。閱讀進度、收藏和設定都會保留。下次離線前需要再下載。</p>
+        <div class="reset-actions">
+          <button class="ghost" id="keepPack" type="button">取消</button>
+          <button class="primary" id="deletePack" type="button">確認移除</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</section>
+<div id="books" class="books"></div></section><section class="hint"><span>✦</span><div><b>小小閱讀探險家</b><p>遇到不認識的字，可以打開文字模式、點擊重點詞語或選取文字朗讀。每本書都會記住你上次停留的頁面。</p></div></section></main>
 <dialog id="resetDialog" aria-labelledby="resetTitle resetBook" aria-describedby="resetLoss resetKept">
   <div class="dialog-inner">
     <h2 id="resetTitle">確定要重置進度嗎？</h2>

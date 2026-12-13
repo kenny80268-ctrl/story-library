@@ -1,0 +1,42 @@
+name: Offline bookshelf · test all readers
+on:
+  push:
+    branches: [feature/ipad-offline-shelf]
+permissions:
+  contents: read
+jobs:
+  shelf:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate package and content hashes
+        run: |
+          set -eu
+          node --check offline.js
+          node --check shelf-worker.js
+          python3 tools/build_offline.py
+          python3 tools/build_offline.py --check
+          python3 - <<'PY'
+          import base64,zlib,pathlib,textwrap
+          data=base64.b64encode(zlib.compress(pathlib.Path('offline-library.json').read_bytes())).decode()
+          for line in textwrap.wrap(data, 850):
+              print('CHECKSUM_LIST '+line)
+          PY
+      - name: Prepare browser
+        run: |
+          python3 -m pip install --quiet playwright==1.57.0
+          if [ "${{ matrix.engine }}" = webkit ]; then
+            python3 -m playwright install --with-deps webkit
+          fi
+      - name: Disconnect server and read every book offline
+        run: python3 -u tools/test_offline.py ${{ matrix.engine }}
+      - name: Check existing shelf actions, saved positions and resets
+        if: matrix.engine == 'chromium'
+        run: python3 tools/test_shelf_actions.py
