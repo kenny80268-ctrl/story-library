@@ -50,3 +50,6 @@ jobs:
       - name: Check existing shelf actions, saved positions and resets
         if: always() && matrix.engine == 'chromium'
         run: python3 tools/test_shelf_actions.py
+      - name: Check typography, voice, vocabulary, shared settings, orientation and navigation
+        if: always()
+        run: python3 -u tools/test_reader_v2.py ${{ matrix.engine }}
