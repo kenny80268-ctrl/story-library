@@ -10,6 +10,12 @@
 3. Settings → Pages → Build and deployment → Source: Deploy from a branch → main / (root) → Save。
 4. 等 GitHub Pages 顯示網址後，在 iPad Safari 開啟；可透過分享 → 加入主畫面（視 iPadOS 版本而定）。
 
+## 從書架重新開始
+
+- **重新閱讀**會回到該書封面，保留答題紀錄、咒術收藏和維修徽章。
+- **重置進度**會先顯示書名。按「確認重置」才會清掉這本書的閱讀與闖關紀錄，其他書和閱讀設定會保留。尚無紀錄時按鈕會呈現灰色。
+- 在有 Chrome 和 ChromeDriver 的環境下，可執行 `python3 tools/test_shelf_actions.py`。測試使用獨立的本機瀏覽器設定檔。
+
 ## 內容與功能
 - 《霧鎮怪奇事件簿》共 54 頁。
 - 《國字咒術師》第一季共 8 章、80 頁。
