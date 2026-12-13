@@ -57,7 +57,8 @@
   // Safari and an installed web app may have different storage. Only the four
   // book keys are admitted, and a transfer never removes a save at the source.
   const books = new Map([['story-library-v1','霧鎮怪奇事件簿'],['guozi-s1-preview-v1','國字咒術師'],
-    ['story-starcrew-01','星際維修小隊'],['story-island-100-v1','無人島生存100天']]);
+    ['story-starcrew-01','星際維修小隊'],['story-island-100-v1','無人島生存100天'],
+    ['story-dino-v1','恐龍島'],['story-explorer-v1','冒險家護照']]);
   const prefix='STORY1-';
   let preview=null;
   function clearPreview() {
@@ -97,12 +98,19 @@
       if(!books.has(key) || !v || typeof v!=='object' || Array.isArray(v)) throw Error();
       const isMist=key==='story-library-v1';
       const n=(isMist?v.mist?.page:v.page)??0;
-      if(!Number.isInteger(n) || n<0 || n>(isMist?54:80)) throw Error();
+      if(!Number.isInteger(n) || n<0 || n>(isMist?54:key==='story-dino-v1'?64:80)) throw Error();
       for (const field of ['quizzes','answers','medals','adventure','mist']) {
         if(field in v && (!v[field] || typeof v[field]!=='object' || Array.isArray(v[field]))) throw Error();
       }
+      if(key==='story-dino-v1' && v.adventure) {
+        for(const prop of ['seen','cards','trail','solved','fed']){
+          const arr=v.adventure[prop];
+          if(arr!==undefined && (!Array.isArray(arr) || arr.length>180 || arr.some(i=>!Number.isInteger(i)||i<0||i>64))) throw Error();
+        }
+      }
+      if(key==='story-explorer-v1' && (typeof v.name!=='string'||v.name.length>48))throw Error();
       const old=localStorage.getItem(key);
-      const description=books.get(key)+' · '+(n?'第 '+n+' 頁':'封面')+(old?'（取代原紀錄）':'');
+      const description=books.get(key)+' · '+(key==='story-explorer-v1'?'角色與成就':n?'第 '+n+(key==='story-dino-v1'?' 幕':' 頁'):'封面')+(old?'（取代原紀錄）':'');
       rows.push({key,old,value:JSON.stringify(v),description});
     }
     return rows;
@@ -142,7 +150,7 @@
       if(!res.ok) throw Error();
       const m=await res.json();
       if(m.format!==1 || !/^[a-f0-9]{64}$/.test(m.version) ||
-        !['index.html','island.html','starcrew.html','guozi_s1_full_color.html','offline.js'].every(p=>m.files[p]) ||
+        !['index.html','dino.html','adventurer.js','island.html','starcrew.html','guozi_s1_full_color.html','offline.js'].every(p=>m.files[p]) ||
         !list(m).every(([p,[size,hash]])=>/^[a-zA-Z0-9_./-]+$/.test(p) && !p.includes('..') &&
         !p.startsWith('/') && type[p.split('.').pop()] && Number.isSafeInteger(size) && size>0 &&
         /^[a-f0-9]{64}$/.test(hash))) throw Error();
@@ -176,7 +184,7 @@
   function render() {
     by('packMeter').hidden=true;
     if(complete && current.version===plan?.version) {
-      button('ready','檢查更新','已可離線閱讀 · 4 本書、插圖與配音都在這台裝置。','sync',checking);
+      button('ready','檢查更新','已可離線閱讀 · 5 本書、插圖與配音都在這台裝置。','sync',checking);
     } else if(!plan) {
       if(checking) button('checking','檢查中','正在取得書籍清單…','sync',true);
       else button('error','重新檢查','無法取得書籍清單。請連上網路再試一次。','sync');
@@ -190,7 +198,7 @@
         meter(total-sum(rest),total,saved);
       } else {
         const hint=onPad && !standalone?'建議先加入主畫面，從圖示開啟再下載。':'建議使用 Wi-Fi 下載。';
-        button('available','下載全部書籍','4 本書含插圖與配音，約 '+mb(total)+'。'+hint,'get',checking);
+        button('available','下載全部書籍','5 本書含插圖與配音，約 '+mb(total)+'。'+hint,'get',checking);
       }
     }
   }
@@ -305,7 +313,7 @@
     if(!plan || (complete && current.version===plan.version)) {
       await inspect();
       if(pack.dataset.state==='ready') info.textContent=navigator.onLine && lastCheckOk
-        ?'已可離線閱讀 · 4 本書都已是最新版本。':'已可離線閱讀 · 暫時無法連線檢查更新。';
+        ?'已可離線閱讀 · 5 本書都已是最新版本。':'已可離線閱讀 · 暫時無法連線檢查更新。';
       return;
     }
     if(!navigator.onLine) {info.textContent='請先連上網路再下載。';return}

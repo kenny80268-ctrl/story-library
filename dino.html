@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b292d">
+<title>恐龍島：失落的實驗室｜奇想故事館</title>
+<link rel="icon" href="icons/story-192.png">
+<link rel="apple-touch-icon" href="icons/story-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="books/dino/dino.css?v=1">
+<script defer src="books/dino/story.js?v=1"></script>
+<script defer src="books/dino/field.js?v=1"></script>
+<script defer src="books/dino/audio/manifest.js?v=1"></script>
+<script defer src="books/dino/reader.js?v=1"></script>
+</head>
+<body>
+<header>
+<a href="index.html#home" id="back">‹ 書架</a>
+<div class="brand">恐龍島<small>失落的實驗室</small></div>
+<div class="bar">
+<button id="map" aria-haspopup="dialog">地圖</button>
+<button id="pal" aria-haspopup="dialog">夥伴</button>
+<button id="album" aria-haspopup="dialog">圖鑑</button>
+<button id="settings" aria-label="閱讀設定" aria-haspopup="dialog">大小</button>
+</div>
+</header>
+<p id="saveAlert" role="alert" hidden></p>
+<main id="reader">
+<div id="art">
+<button id="picture" aria-label="放大插圖"></button>
+<button id="found" hidden></button>
+</div>
+<article>
+<div class="chapter"><span id="zone"></span><span id="counter"></span></div>
+<h1 id="title" tabindex="-1"></h1>
+<div id="lines"></div>
+<div id="task"></div>
+<div id="extras"></div>
+</article>
+</main>
+<footer>
+<nav><button id="prev">‹ 上一頁</button><button id="audioPlay">▶ 朗讀</button><button id="next" class="gold">下一頁 ›</button></nav>
+<div id="deck">
+<audio id="voice" controls preload="none" aria-label="本頁配音"></audio>
+<button id="stop" aria-label="停止朗讀">停止</button>
+<label><input type="checkbox" id="auto">連播</label>
+</div>
+<div id="voiceStatus" role="status"></div>
+</footer>
+<dialog id="sheet" aria-labelledby="heading"><div class="cap"><h2 id="heading"></h2><button id="close" aria-label="關閉">✕</button></div><div id="panel"></div></dialog>
+</body></html>

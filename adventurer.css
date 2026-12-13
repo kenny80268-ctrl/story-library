@@ -1,0 +1,47 @@
+#passport,.journal-head,.prize,.mission>div{display:flex;align-items:center;gap:12px}
+#passport{margin-bottom:22px;background:linear-gradient(120deg,#20606036,transparent),var(--panel);border:1px solid var(--line);padding:14px 18px;border-radius:19px}
+.suit{width:72px;aspect-ratio:1;overflow:hidden;border-radius:25%}
+.suit svg{width:100%;display:block}
+.identity{flex:1;min-width:0;overflow-wrap:anywhere}
+#heroName{font-size:18px;margin-right:12px}
+#level,.earned b,.prize b{color:var(--gold)}
+#level,#xp{font-size:14px}
+#xp,.fine,.mission p{color:var(--muted)}
+#passport .mini-progress{height:6px;margin:8px 0 4px}
+#achieve{color:var(--gold)}
+#journal{max-width:min(94vw,590px);max-height:90dvh;overscroll-behavior:contain}
+.journal-head{position:sticky;z-index:1;top:0;background:var(--panel);padding:14px 20px;border-bottom:1px solid var(--line);justify-content:space-between}
+.journal-head h2{font-size:21px;margin:0}
+#journalBody{padding:16px 20px 22px;line-height:1.55}
+.prize{padding:10px 0 14px}
+.prize .suit{width:82px;flex-shrink:0}
+.mission{background:var(--surface);padding:11px 14px;border:1px solid var(--line);border-radius:13px;margin-bottom:9px}
+.mission>div{justify-content:space-between}
+.mission p,.fine{font-size:14px;margin:5px 0 0}
+.earned{border-color:var(--gold)}
+#nickname{width:100%;min-width:0;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+.wardrobe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.wardrobe button{font-size:14px;flex-direction:column;white-space:normal;gap:4px;padding:6px 2px}
+.wardrobe .suit{width:min(100%,54px)}
+.wardrobe button[aria-pressed=true]{border:2px solid var(--gold);color:var(--gold);background:var(--surface)}
+.wardrobe button:disabled{opacity:.62}
+#journal h3{margin:12px 0 7px;font-size:16px}
+#saveHero{width:100%;margin-top:18px}
+.book[data-book=dino]{background:linear-gradient(105deg,#219e7530,transparent),var(--panel);border-color:#4f968a}
+.book[data-book=dino] .cover{object-fit:contain;aspect-ratio:2/3}
+.book[data-book=dino] .genre{color:#80eac2}
+.day .book[data-book=dino] .genre{color:#11675c}
+@media(min-width:651px){
+ .books .book[data-book=dino]{grid-column:1/-1;grid-template-columns:clamp(150px,20%,194px) 1fr;gap:14px 26px}
+ .book[data-book=dino] .cover{grid-row:1/4}
+ .book[data-book=dino] .book-progress,.book[data-book=dino] .book-actions{grid-column:2}
+ .book[data-book=dino] h3{font-size:clamp(23px,3.4vw,33px)}
+ .book[data-book=dino] .book-info p{font-size:16px}
+}
+@media(max-width:650px){
+ #passport{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:12px}
+ #level{display:block}
+ #passport .ghost{padding-inline:8px}
+ #portrait .suit{width:65px}
+ #journalBody{padding:12px}
+}

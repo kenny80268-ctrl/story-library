@@ -40,13 +40,13 @@ def run(base, session):
         raise AssertionError((code, js('return [location.pathname, document.body.innerText.slice(0,240)]')))
 
     def saves():
-        return js("return Object.fromEntries(Object.keys(localStorage).map(k=>[k,JSON.parse(localStorage.getItem(k))]))")
+        return js("return Object.fromEntries(Object.keys(localStorage).filter(k=>k!=='story-explorer-v1').map(k=>[k,JSON.parse(localStorage.getItem(k))]))")
 
     def press(book, button):
         js('select(arguments[0],arguments[1]).click()', book, button)
 
     def shelf():
-        wait("by('books')?.childElementCount===4 && !by('library').hidden")
+        wait("by('books')?.childElementCount===5 && !by('library').hidden")
 
     def to_shelf():
         js("by('back').click()")

@@ -87,7 +87,7 @@ def verify(ctx, server, url, restart=None):
     observe(page)
     page.goto(url)
     status('ready')
-    assert page.locator('.book').count()==4
+    assert page.locator('.book').count()==5
     assert '13 /' in page.inner_text('[data-book=mist]')
     page.wait_for_function("()=>[...document.querySelectorAll('.book .cover, .top img')].every(i=>i.naturalWidth>0)")
     # Read all bytes using normal reader URLs, including the PDF and all alternate endings.
@@ -110,7 +110,7 @@ def verify(ctx, server, url, restart=None):
       return [count,audio]
     }""")
     print('Offline integrity & byte ranges OK',verified)
-    assert verified[1]==290
+    assert verified[1]==354
     for book in ('mist','island','starcrew','guozi'):
         page.click('[data-book='+book+'] .primary')
         page.wait_for_selector('#reader:visible')
@@ -156,11 +156,36 @@ def verify(ctx, server, url, restart=None):
         page.click('#back')
         page.wait_for_selector('#library:visible')
         print(book,'offline illustration / audio playback / seek / activity / shelf OK')
+    page.click('[data-book=dino] .primary')
+    page.wait_for_selector('#reader[data-scene="0"]')
+    page.click('#next')
+    page.click('#audioPlay')
+    page.wait_for_function("()=>document.getElementById('voice').currentTime>0")
+    page.evaluate("document.getElementById('voice').currentTime=1.5")
+    page.wait_for_function("()=>document.getElementById('voice').currentTime>1.5")
+    page.click('#stop')
+    for i in range(3): page.click('#next')
+    page.click('[data-action=egg1]')
+    page.reload()
+    page.wait_for_selector('#reader[data-scene="6"]')
+    page.click('#back')
+    print('Dino audio, seek, egg choice and offline reload OK')
     status('ready')
     page.click('#moveProgress')
     page.fill('#packCode','incorrect')
     page.click('#packApply')
     assert '無效' in page.inner_text('#packMoveStatus')
+    transfer=page.evaluate("""()=>'STORY1-'+btoa(encodeURIComponent(JSON.stringify({
+        'story-dino-v1':JSON.parse(localStorage.getItem('story-dino-v1')),
+        'story-explorer-v1':{...JSON.parse(localStorage.getItem('story-explorer-v1')),name:'小藍'}
+    })))""")
+    page.fill('#packCode',transfer)
+    page.click('#packApply')
+    assert '第 6 幕' in page.inner_text('#packMoveStatus') and '冒險家' in page.inner_text('#packMoveStatus')
+    page.click('#packApply')
+    page.wait_for_function("()=>document.getElementById('heroName')?.textContent==='小藍'")
+    status('ready')
+    page.click('#moveProgress')
     code=page.evaluate("'STORY1-'+btoa(encodeURIComponent(JSON.stringify({'story-library-v1':{mist:{page:21}}})))")
     page.fill('#packCode',code)
     page.click('#packApply')
