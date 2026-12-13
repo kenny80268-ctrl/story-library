@@ -58,7 +58,7 @@
   // book keys are admitted, and a transfer never removes a save at the source.
   const books = new Map([['story-library-v1','霧鎮怪奇事件簿'],['guozi-s1-preview-v1','國字咒術師'],
     ['story-starcrew-01','星際維修小隊'],['story-island-100-v1','無人島生存100天'],
-    ['story-dino-v1','恐龍島'],['story-explorer-v1','冒險家護照']]);
+    ['story-dino-v1','恐龍島'],['story-explorer-v1','冒險家護照'],['story-reading-v2','全館閱讀設定']]);
   const prefix='STORY1-';
   let preview=null;
   function clearPreview() {
@@ -96,6 +96,9 @@
     const rows=[];
     for(const [key,v] of Object.entries(data)) {
       if(!books.has(key) || !v || typeof v!=='object' || Array.isArray(v)) throw Error();
+      if(key==='story-reading-v2' && (!['night','day'].includes(v.theme) ||
+          !Number.isInteger(v.font) || v.font<16 || v.font>34 ||
+          ![0.75,1,1.25,1.5].includes(v.speed) || !['sans','serif'].includes(v.face))) throw Error();
       const isMist=key==='story-library-v1';
       const n=(isMist?v.mist?.page:v.page)??0;
       if(!Number.isInteger(n) || n<0 || n>(isMist?54:key==='story-dino-v1'?64:80)) throw Error();
@@ -117,7 +120,7 @@
       }
       if(key==='story-explorer-v1' && (typeof v.name!=='string'||v.name.length>48))throw Error();
       const old=localStorage.getItem(key);
-      const description=books.get(key)+' · '+(key==='story-explorer-v1'?'角色與成就':n?'第 '+n+(key==='story-dino-v1'?' 幕':' 頁'):'封面')+(old?'（取代原紀錄）':'');
+      const description=books.get(key)+' · '+(key==='story-reading-v2'?v.font+' px ／ '+v.speed+'×':key==='story-explorer-v1'?'角色與成就':n?'第 '+n+(key==='story-dino-v1'?' 幕':' 頁'):'封面')+(old?'（取代原紀錄）':'');
       rows.push({key,old,value:JSON.stringify(v),description});
     }
     return rows;

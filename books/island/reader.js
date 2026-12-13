@@ -186,7 +186,7 @@ function pageText() {
 }
 $('speak').onclick = () => say(pageText());
 $('selectedSpeak').onclick = () => {
-  const selection = window.getSelection()?.toString().trim();
+  const selection = window.ReaderUI?.selection() || window.getSelection()?.toString().trim();
   if (selection) say(selection);
   else status.textContent = '先長按或拖曳選取想聽的文字。';
 };
@@ -280,6 +280,7 @@ function render() {
   $('stop').hidden = !page;
 
   save();
+  window.ReaderUI?.render();
 }
 function go(n, resume=false) {
   resetAudio();
