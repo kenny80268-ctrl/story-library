@@ -24,7 +24,7 @@ class Handler(SimpleHTTPRequestHandler):
         try: super().copyfile(src,dst)
         except (BrokenPipeError,ConnectionResetError): pass
 
-def verify(ctx, server, url):
+def verify(ctx, server, url, restart=None):
     page=ctx.new_page()
     errors=[]
     def observe(p):
@@ -48,11 +48,6 @@ def verify(ctx, server, url):
         assert page.evaluate('document.getElementById("packDialog").scrollWidth<=document.getElementById("packDialog").clientWidth+1'),w
         page.click('#packClose')
     page.set_viewport_size({'width':820,'height':1180})
-    if 'SCREEN_CHECK' in __import__('os').environ:
-        import base64, textwrap
-        snap=page.screenshot(type='jpeg',quality=55,clip={'x':0,'y':0,'width':820,'height':610})
-        for row in textwrap.wrap(base64.b64encode(snap).decode(),900):
-            print('SHELF_PREVIEW '+row)
     page.click('#packAction')
     try:
         page.wait_for_function("()=>document.getElementById('packBar').value>120000",timeout=20000)
@@ -84,6 +79,9 @@ def verify(ctx, server, url):
     server.shutdown()
     server.server_close()
     page.close()
+    if restart:
+        ctx=restart()
+        print('Browser restarted with the same on-disk profile')
     print('HTTP server offline. Opening new tab with no HTTP cache.')
     page=ctx.new_page()
     observe(page)
@@ -116,8 +114,14 @@ def verify(ctx, server, url):
     for book in ('mist','island','starcrew','guozi'):
         page.click('[data-book='+book+'] .primary')
         page.wait_for_selector('#reader:visible')
+        page.wait_for_function("()=>document.getElementById('pageImage')?.naturalWidth>0 && document.getElementById('bookTitle')?.textContent")
         jump(4)
-        page.locator('.read-tools button:visible').filter(has_text='AI 故事朗讀').first.click()
+        print(book, page.input_value('#pageNum'), page.inner_text('.read-tools').splitlines())
+        assert page.input_value('#pageNum')=='4'
+        if book=='mist':
+            page.locator('.read-tools button:visible').filter(has_text='AI 故事朗讀').first.click()
+        else:
+            page.click('#audioPlay')
         try:
             page.wait_for_function("()=>{const a=document.querySelector('audio');return !a.paused&&a.currentTime>0&&a.duration>0}")
             page.evaluate("document.querySelector('audio').currentTime=1.5")
@@ -176,7 +180,7 @@ def verify(ctx, server, url):
     print('Import preview, invalid input, cancel and remove without losing saves OK')
 
 def main(engine):
-    with TemporaryDirectory() as tmp, sync_playwright() as pw:
+    with TemporaryDirectory() as tmp, TemporaryDirectory() as profile, sync_playwright() as pw:
         (Path(tmp)/'story-library').symlink_to(ROOT,target_is_directory=True)
         server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=tmp))
         threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -184,13 +188,24 @@ def main(engine):
         opts={}
         if engine=='chromium':
             opts.update(executable_path=which('google-chrome') or which('chromium'),args=['--no-sandbox'])
-        browser=getattr(pw,engine).launch(headless=True,**opts)
-        ctx=browser.new_context(has_touch=True,is_mobile=True,viewport={'width':820,'height':1180})
+        settings=dict(has_touch=True,is_mobile=True,viewport={'width':820,'height':1180})
+        browser=None
+        ctx=None
+        def restart():
+            nonlocal ctx
+            if ctx: ctx.close()
+            ctx=pw.chromium.launch_persistent_context(profile,headless=True,**opts,**settings)
+            return ctx
         try:
-            verify(ctx,server,url)
+            if engine=='chromium':
+                verify(restart(),server,url,restart)
+            else:
+                browser=getattr(pw,engine).launch(headless=True,**opts)
+                ctx=browser.new_context(**settings)
+                verify(ctx,server,url)
         finally:
-            ctx.close()
-            browser.close()
+            if ctx: ctx.close()
+            if browser: browser.close()
             server.shutdown()
             server.server_close()
 

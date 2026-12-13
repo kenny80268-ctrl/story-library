@@ -36,7 +36,7 @@ jobs:
             python3 -m playwright install --with-deps webkit
           fi
       - name: Disconnect server and read every book offline
-        run: SCREEN_CHECK=1 python3 -u tools/test_offline.py ${{ matrix.engine }}
+        run: python3 -u tools/test_offline.py ${{ matrix.engine }}
       - name: Check existing shelf actions, saved positions and resets
-        if: matrix.engine == 'chromium'
+        if: always() && matrix.engine == 'chromium'
         run: python3 tools/test_shelf_actions.py
