@@ -1,4 +1,4 @@
-"""Check the three shelf cards against the real readers in a temporary Chrome profile."""
+"""Check the shelf cards against the real readers in a temporary Chrome profile."""
 import json
 from http.server import ThreadingHTTPServer
 from shutil import which
@@ -46,7 +46,7 @@ def run(base, session):
         js('select(arguments[0],arguments[1]).click()', book, button)
 
     def shelf():
-        wait("by('books')?.childElementCount===3 && !by('library').hidden")
+        wait("by('books')?.childElementCount===4 && !by('library').hidden")
 
     def to_shelf():
         js("by('back').click()")

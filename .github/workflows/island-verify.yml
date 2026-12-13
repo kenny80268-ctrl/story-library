@@ -1,0 +1,24 @@
+name: Island reader and shelf verification
+on:
+  push:
+    branches: [book/island-100]
+    paths-ignore: ['books/island/audio/**','.github/workflows/island-narration.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify scripts, 82 recordings and cover
+        run: |
+          set -eu
+          for f in app.js books/island/*.js; do node --check "$f"; done
+          python3 tools/island_audio.py --check
+      - name: Check island missions and all endings in Chrome
+        run: python3 tools/test_island.py
+      - name: Check other three shelf cards and saved progress
+        run: python3 tools/test_shelf_actions.py
