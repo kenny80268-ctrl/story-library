@@ -61,7 +61,7 @@ dialog.append(group('mc-head',group('mc-names',eyebrow,heading),close),body);
 document.body.append(dialog);
 const bar=group('mc-bar');bar.id='mistBar';bar.hidden=true;
 $('readerBody').before(bar);
-let active=null,audio,run=0;
+let audio,run=0,bonusVoice=null;
 const inMist=()=>book?.id==='mist';
 const completed=()=>cluesFor(store.mist);
 const has=n=>completed().includes(n);
@@ -88,11 +88,10 @@ function show(tag,title,...items){
  stopVoice();eyebrow.textContent=tag;heading.textContent=title;body.replaceChildren(...items);
  if(!dialog.open)dialog.showModal();dialog.scrollTop=0;close.focus({preventScroll:true});
 }
-function leave(){run++;active=null;bar.hidden=true;if(dialog.open)dialog.close()}
+function leave(){run++;bar.hidden=true;if(dialog.open)dialog.close()}
 function goto(n,listen=false){
  dialog.close();setPage(n);if(listen&&trackFor(n))playAi()
 }
-const chapterIndex=n=>Math.floor(pagesInBook.indexOf(n)/3);
 const complete=i=>pagesInBook.slice(i*3,i*3+3).every(has);
 const awards=()=>chapters.filter((_,i)=>complete(i)).length;
 function refresh(){
@@ -118,10 +117,10 @@ function welcome(){
   row(control('ledger','打開線索簿',notebook),control('begin','去鐘樓 →',()=>goto(4),'mc-gold')));
 }
 function notebook(){
- active=null;
+ 
  const total=completed().length,seal=row(...chapters.map((_,i)=>stamp(i,complete(i))));
  seal.classList.add('mc-badges');
- show('阿洛的偵探手記　／　徽記 '+awards()+' · 6','已收集 '+total+' / 18 條線索',seal,
+ show('阿洛的偵探手記　／　徽記 '+awards()+' / 6','已收集 '+total+' / 18 條線索',seal,
   hint('每案解開 3 個謎題就能蓋章。點任務可原地補解，關閉就能回到剛才讀的地方。'));
  if(total===18&&reached()>=51)body.append(row(control('bonus','開啟隱藏篇 · 墨墨的第七件委託',bonus,'mc-gold')));
  else body.append(hint('解開 18 關可獲得冒險家「墨墨」頭像。集齊後讀到第 51 頁，再來拆信。'));
@@ -156,7 +155,7 @@ function start(i,fromBook,listen){
  const help=control('help','墨墨提示',()=>{output.textContent='墨墨　'+tip});
  const bottom=row(help,control('restart','重來',()=>start(i,fromBook,listen)),
    control('later',fromBook?'回線索簿':'稍後再解 ›',back));
- const id=++run;active=n;
+ const id=++run;
  dialog.dataset.case=n;
  show('案件 '+two(z+1)+'　／　'+chapters[z]+'　·　'+(i%3+1)+'/3',title,make('p',question,'mc-question'),stage,output,bottom);
  function finish(){
@@ -196,7 +195,12 @@ function intercept(listen){
  if(!inMist()||!pagesInBook.includes(page)||has(page))return false;
  start(pagesInBook.indexOf(page),false,listen);return true;
 }
-dialog.addEventListener('close',()=>{if(!dialog.open){active=null;run++;refresh()}});
+dialog.addEventListener('close',()=>{
+ if(dialog.open)return;
+ // Only cancel the narration started by this dialog, never the next page's MP3.
+ if(bonusVoice!==null&&bonusVoice===voiceRun)stopVoice();
+ bonusVoice=null;refresh()
+});
 
 // All coordinates, shapes and captions in the diagrams below are fixed book artwork.
 function pick(key,text,fn,selected=false){
@@ -246,7 +250,7 @@ const puzzles={
   const grid=group('mc-grid');
   names.forEach((v,i)=>{
    const b=pick('p'+i,v,()=>{s.values=s.values.includes(i)?s.values.filter(x=>x!==i):s.values.concat(i);
-    s.info=i===1?'咕嚕嚕……聲音更大了。':'指針停在六點，一動也不動。';draw()},s.values.includes(i));
+    s.info=i===1?'咕嚕嚕……墨墨也餓了。':'指針停在六點，一動也不動。';draw()},s.values.includes(i));
    const image=i===1?'<g transform="translate(17 2)">'+cat+'</g>'+textAt(53,79,'咕嚕…'):
     (i===0?'<rect x="38" y="0" width="26" height="86" rx="6" fill="#986743"/>':i===3?'<rect x="10" y="10" width="80" height="67" rx="10" fill="#398078"/>':'')+dial(50,43,0,true);
    b.prepend(svg(image,'','0 0 100 86'));grid.append(b)
@@ -396,7 +400,7 @@ const puzzles={
  48({stage,s,draw,finish,feedback}){
   const quotes=['程先生說：「我想把時間撥回去。我以為只要小晴能回來就好。」','守鐘人說：「改掉一分鐘，可能連其他人花了二十年存下來的記憶都會變。」','外婆說：「今天的事，明天我也想記得。請讓我們自己選。」'];
   stage.append(row(...['研究員','守護者','居民'].map((v,i)=>pick('call'+i,(s.opened.includes(i)?'✓ ':'')+v,()=>{
-    tap(s,i);s.selected=i;s.info=quotes[i];draw()
+    tap(s,i);s.selected=i;draw()
   },s.selected===i))));
   if(s.selected!==null)stage.append(make('p',quotes[s.selected],'mc-quote'));
   s.info='已聽取 '+s.opened.length+' / 3 方意見';
@@ -433,7 +437,9 @@ function bonus(){
    (n===1?[58,112,171,236].map(x=>'<g transform="translate('+x+' 112) rotate(-12)"><ellipse rx="13" ry="6" fill="#8b4835"/><ellipse cy="10" rx="13" ry="6" fill="#a76543"/></g>').join(''):'<g transform="translate('+(n===0?27:137)+' 44) scale(1.15)">'+cat+'</g>')+
    (n===0?'<g transform="translate(143 32) rotate(-8)"><rect width="88" height="59" rx="3" fill="#f6edcf"/><path d="M2 3L44 35L85 3" stroke="#ae8152" stroke-width="3" fill="none"/><circle cx="44" cy="33" r="9" fill="#ab5140"/></g>':'');
   show('隱藏篇　／　墨墨的第七件委託　'+(n+1)+' · 4',title,svg(art,'海邊的回憶','0 0 360 136'),...lines.map(t=>make('p',t,'mc-fiction')));
-  const nav=row(control('readBonus','聽這一頁',()=>say(lines.join('。'),'story')));
+  const nav=row(control('readBonus','聽這一頁',()=>{
+   say(lines.join('\n'),'story');bonusVoice=voiceRun;
+  }),control('stopBonus','停止朗讀',()=>{stopVoice();bonusVoice=null}));
   if(n)nav.append(control('previous','上一頁',()=>showPage(n-1)));
   if(n===1){
    let next=0;const grid=group('mc-badges'),count=hint('依辦案順序蓋章　0 / 6');

@@ -74,6 +74,18 @@ def run(p,url):
     act('book')
     check([320,375,768,820,1180])
     assert p.locator('.mc-badges .lit').count()==6
+    # Keep device voices deterministic on runners without a Chinese voice.
+    p.evaluate("""()=>{window.__voiceTest={calls:0,stops:0};
+        Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+          getVoices:()=>[],speak:()=>window.__voiceTest.calls++,cancel:()=>window.__voiceTest.stops++
+        }});
+        Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class {}});
+    }""")
+    act('bonus readBonus stopBonus readBonus')
+    assert p.evaluate('window.__voiceTest.calls')==2
+    old=p.evaluate('window.__voiceTest.stops')
+    act('close')
+    p.wait_for_function('old=>window.__voiceTest.stops>old',arg=old)
     act('bonus more')
     check([320,820])
     act('seal3 seal0 seal1 seal2 seal3 seal4 seal5 more keep0 keep1 keep2 end')
