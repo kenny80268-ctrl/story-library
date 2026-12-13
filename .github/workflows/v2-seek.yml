@@ -1,0 +1,20 @@
+name: Tablet player and shared reading preferences
+on:
+  push:
+    branches: [reader/v2-seek]
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: |
+          set -eu
+          python3 -m pip install -q playwright==1.57.0
+          python3 -m playwright install --with-deps webkit >/dev/null
+      - name: Read all five books
+        run: python3 -u tools/test_reader_v2.py webkit
