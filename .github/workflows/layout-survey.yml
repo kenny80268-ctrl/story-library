@@ -1,0 +1,47 @@
+name: Inspect the printed page formats, reading order and existing dialogue markup
+on:
+  push:
+    branches: [reader/unified-v2]
+    paths: [.github/workflows/layout-survey.yml]
+permissions:
+  contents: read
+jobs:
+  samples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m pip -q install pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          import json,io,textwrap,base64,pathlib
+          s=pathlib.Path('guozi_s1_full_color.html').read_text()
+          print('HEAD',s[:1100])
+          def block(key):return json.loads(s.split('id="'+key+'">',1)[1].split('</script>')[0])
+          d=block('bookdata')
+          v=block('voiceroles')
+          print('ROLES',str(v)[:800])
+          print('SAMPLE',str(d['chapters'][0]['pages'][2])[:1000])
+          def export(name,f):
+              b=io.BytesIO()
+              f.convert('RGB').save(b,'JPEG',quality=68,optimize=True)
+              for l in textwrap.wrap(base64.b64encode(b.getvalue()).decode(),850): print('VIEW_'+name+' '+l)
+          for j in range(2):
+              thumb=Image.new('RGB',(1080,690),'#182633')
+              for k in range(27):
+                  n=1+j*27+k
+                  img=Image.open('books/mist/%03d.webp'%n)
+                  if n in [4,5,6,7,8]:
+                      print(n,img.size)
+                      x=img.copy()
+                      x.thumbnail((435,620))
+                      export('p'+str(n),x)
+                  img.thumbnail((117,170))
+                  xy=(k%9*120,k//9*230)
+                  thumb.paste(img,xy)
+                  ImageDraw.Draw(thumb).text((xy[0]+42,xy[1]+175),str(n))
+              export('sheet'+str(j),thumb)
+          PY
