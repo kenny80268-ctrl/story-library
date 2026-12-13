@@ -188,10 +188,24 @@ if (!dino) {
 for(const e of ['pause','play','ended','emptied','error','seeked']) audio.addEventListener(e,paintPlayer);
 for(const e of ['timeupdate','durationchange','loadedmetadata']) audio.addEventListener(e,clock);
 for(const control of [speed,seek])control.addEventListener('keydown',e=>e.stopPropagation());
+// Recalculate the safe area when the controls change. Write outside the
+// layout pass, so WebKit can finish resizing the viewport before the update.
+let frame;
 function measure() {
-  document.documentElement.style.setProperty('--r-bottom',dock.offsetHeight+'px');
+  if(frame)return;
+  frame=requestAnimationFrame(()=>{
+    frame=0;
+    if(!body.classList.contains('r-active'))return;
+    const style=document.documentElement.style;
+    const height=dock.offsetHeight+'px';
+    if(style.getPropertyValue('--r-bottom')!==height)style.setProperty('--r-bottom',height);
+  });
 }
-new ResizeObserver(measure).observe(dock);
+const sizeChanges=new MutationObserver(measure);
+sizeChanges.observe(status,{childList:true,characterData:true,subtree:true});
+sizeChanges.observe(dock,{attributes:true,attributeFilter:['hidden','aria-pressed'],subtree:true});
+window.addEventListener('resize',measure);
+document.fonts?.ready.then(measure);
 
 const baseFont = parseInt(document.documentElement.style.getPropertyValue(dino?'--scale':'--reading-size')) || 22;
 const defaults={theme:body.classList.contains('day')?'day':'night',font:baseFont,face:'sans',speed:1};
