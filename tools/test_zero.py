@@ -73,7 +73,7 @@ def check(p, url):
                 assert '半個手掌' in p.inner_text('#modal')
                 p.click('[data-visit="return"]')
                 assert '長浪' in p.inner_text('.z-tray')
-                p.locator('.z-choices .ghost').click()
+                p.get_by_role('button',name='重排',exact=True).click()
             for k in answers[n]:
                 p.click('[data-answer="'+k+'"]')
             assert p.is_visible('#challenge .solved'),n
@@ -93,6 +93,7 @@ def check(p, url):
     play(100)
     assert sorted(save()['rail']['ends'])==[0,1,2]
     p.click('#inventory')
+    assert '一長兩短' in p.inner_text('#modal [data-visit="19"]')
     p.click('.z-tabs button:nth-child(4)')
     p.click('[data-visit=final2]')
     assert p.inner_text('#pageTitle')=='第零號廣播站'

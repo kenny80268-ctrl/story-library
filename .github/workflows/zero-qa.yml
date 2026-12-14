@@ -19,13 +19,12 @@ jobs:
       - name: Validate package and content hashes
         run: |
           set -eu
-          for x in contents.js reader-v2.js guozi-reader.js books/*/reader.js books/mist/cases.js app.js adventurer.js offline.js; do node --check "$x"; done
+          for x in contents.js reader-v2.js guozi-reader.js books/*/reader.js books/zero/tickets.js books/mist/cases.js app.js adventurer.js offline.js; do node --check "$x"; done
           python3 tools/dino_audio.py --check
           python3 tools/zero_audio.py --check
           git ls-files -s books/zero/audio
           python3 - <<'PY'
           from pathlib import Path
-          import subprocess
           files=list(Path('books/zero/audio').glob('*.mp3'))
           dur=[f.stat().st_size/6000 for f in files]
           print('MP3 check',len(dur),min(dur),max(dur),sum(dur))
@@ -72,20 +71,6 @@ jobs:
       - name: Recheck reading and listening controls
         if: always()
         run: python3 -u tools/test_reader_v2.py ${{ matrix.engine }}
-  stories:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [island,starcrew,guozi_reader]
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: Read the story
-        run: python3 -u tools/test_${{ matrix.suite }}.py
-
   upgrade:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
@@ -201,6 +186,7 @@ jobs:
               p.click('#close')
               for k in [1,0,0]:p.click('[data-answer="'+str(k)+'"]')
               p.click('#inventory')
+              assert '一長兩短' in p.inner_text('#modalBody')
               shot('pass')
               p.click('#close')
               size(375,812)

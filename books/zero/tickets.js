@@ -50,8 +50,9 @@ const unlocked=()=>keys.every(k=>solved.includes(k));
 const rec=state.rail={solved,ends,paths,pick:prev.pick===1?1:prev.pick===2&&unlocked()?2:0};
 let here=0;
 function stamp(arr,k){if(!arr.includes(k)){arr.push(k);save()}}
-function ride(n){return n<=10?6:7+Number(n>20)+Number(n>40)+Number(n>60)+Number(n>80)}
-const mark=n=>'第 '+ride(n)+' 趟　·　'+pages[n-1].time;
+function ride(n){return n<=8?6:7+Number(n>20)+Number(n>40)+Number(n>60)+Number(n>80)}
+const trip=n=>n<10&&!state.visited?.includes(10)?'海線列車':'第 '+ride(n)+' 趟';
+const mark=n=>trip(n)+'　·　'+pages[n-1].time;
 const modal=$('modal'), content=$('modalBody');
 $('close').onclick=()=>modal.close();
 function sheet(title){
@@ -93,7 +94,7 @@ function journal(tab='線索'){
     content.append(el('p','已找到 '+solved.length+' / 30 條線索。點車票回到當時的那一頁。'));
     for(const n of nums.filter(seen)){
       const tile=link((solved.includes(n)?'✓ ':'')+'第 '+n+' 頁　'+clues[n][1],()=>show(n),n);
-      if(solved.includes(n))tile.append(el('span',clues[n][4]));
+      if(solved.includes(n))tile.append(el('span',clues[n][5]));
       content.append(tile);
     }
     if(!nums.some(seen))content.append(el('p','第一張車票藏在第 4 頁。','z-note'));
@@ -104,7 +105,7 @@ function journal(tab='線索'){
       if(!ids.length)continue;
       const slot=el('section',null,'z-stub');
       slot.append(el('b','07:'+t));
-      for(const n of ids)slot.append(link('第 '+ride(n)+' 趟　'+n+' 頁 · '+(n===100?'校園廣播':pages[n-1].title),()=>show(n),n));
+      for(const n of ids)slot.append(link(trip(n)+'　'+n+' 頁 · '+(n===100?'校園廣播':pages[n-1].title),()=>show(n),n));
       content.append(slot);
     }
     if(!here&&!state.visited?.length)content.append(el('p','從第 1 頁出發，讀過的時間就會留在這裡。'));
