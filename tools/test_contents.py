@@ -41,7 +41,7 @@ def check(p, base):
                 .filter(b=>b.getClientRects().length && (b.scrollWidth>b.clientWidth+2 || b.getBoundingClientRect().right>innerWidth+1 || b.getBoundingClientRect().left< -1 || b.matches('summary,button') && b.getBoundingClientRect().height<43))
                 .map(b=>[b.tagName,b.className,b.textContent.slice(0,16),b.clientWidth,b.scrollWidth,b.clientHeight])""")
             assert not issues,(w,h,issues[:4])
-    for book,pages,tasks,chapter_count in [('mist',54,19,8),('guozi',80,17,8),('island',80,24,8),('starcrew',80,17,8)]:
+    for book,pages,tasks,chapter_count in [('mist',54,19,8),('guozi',80,17,8),('island',80,24,8),('starcrew',80,17,8),('zero',100,35,10)]:
         print('Reading',book)
         display(book)
         opened(1 if book=='mist' else 0)

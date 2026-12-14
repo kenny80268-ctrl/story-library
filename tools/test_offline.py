@@ -87,7 +87,7 @@ def verify(ctx, server, url, restart=None):
     observe(page)
     page.goto(url)
     status('ready')
-    assert page.locator('.book').count()==5
+    assert page.locator('.book').count()==6
     assert '13 /' in page.inner_text('[data-book=mist]')
     page.wait_for_function("()=>[...document.querySelectorAll('.book .cover, .top img')].every(i=>i.naturalWidth>0)")
     # Read all bytes using normal reader URLs, including the PDF and all alternate endings.
@@ -110,8 +110,8 @@ def verify(ctx, server, url, restart=None):
       return [count,audio]
     }""")
     print('Offline integrity & byte ranges OK',verified)
-    assert verified[1]==354
-    for book in ('mist','island','starcrew','guozi'):
+    assert verified[1]==456
+    for book in ('mist','island','starcrew','guozi','zero'):
         page.click('[data-book='+book+'] .primary')
         page.wait_for_selector('#reader:visible')
         page.wait_for_function("()=>document.getElementById('pageImage')?.naturalWidth>0 && document.getElementById('bookTitle')?.textContent")
@@ -152,6 +152,13 @@ def verify(ctx, server, url, restart=None):
             page.click('[data-pick="0"]')
             assert page.locator('#challenge .solved').count()
             jump(80)
+        elif book=='zero':
+            jump(4)
+            page.click('[data-answer="1"]')
+            assert page.locator('#challenge .solved').count()==1
+            jump(99)
+            page.click('[data-broadcast="1"]')
+            assert page.input_value('#pageNum')=='100'
         elif book=='starcrew':
             jump(14)
             for key in ['短','短','長']:
@@ -188,12 +195,14 @@ def verify(ctx, server, url, restart=None):
     assert '無效' in page.inner_text('#packMoveStatus')
     transfer=page.evaluate("""()=>'STORY1-'+btoa(encodeURIComponent(JSON.stringify({
         'story-library-v1':JSON.parse(localStorage.getItem('story-library-v1')),
+        'story-zero-v1':JSON.parse(localStorage.getItem('story-zero-v1')),
         'story-dino-v1':JSON.parse(localStorage.getItem('story-dino-v1')),
         'story-reading-v2':JSON.parse(localStorage.getItem('story-reading-v2')),
         'story-explorer-v1':{...JSON.parse(localStorage.getItem('story-explorer-v1')),name:'小藍'}
     })))""")
     page.fill('#packCode',transfer)
     page.click('#packApply')
+    assert '第零號月台' in page.inner_text('#packMoveStatus') and '第 100 頁' in page.inner_text('#packMoveStatus')
     assert '全館閱讀設定' in page.inner_text('#packMoveStatus')
     assert '第 6 幕' in page.inner_text('#packMoveStatus') and '冒險家' in page.inner_text('#packMoveStatus')
     page.click('#packApply')

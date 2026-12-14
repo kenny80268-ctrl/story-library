@@ -29,7 +29,7 @@ def run(p,url):
         return p.evaluate("JSON.parse(localStorage.getItem('story-dino-v1'))")
     p.goto(url)
     p.wait_for_selector('#passport')
-    assert '0/5' in p.inner_text('#achieve')
+    assert '0/6' in p.inner_text('#achieve')
     p.click('#dress')
     check_layout()
     p.fill('#nickname','恐龍隊長')
@@ -124,7 +124,7 @@ def run(p,url):
     check_layout()
     p.click('#back')
     p.wait_for_selector('#passport')
-    assert '1/5' in p.inner_text('#achieve')
+    assert '1/6' in p.inner_text('#achieve')
     assert '30/30' in p.inner_text('[data-book=dino]')
     p.evaluate("""()=>{
      const write=(key,v)=>localStorage.setItem(key,JSON.stringify(v));
@@ -157,7 +157,7 @@ def run(p,url):
     p.click('#confirmReset')
     assert expect_save()['adventure']=={}
     p.reload()
-    assert p.inner_text('#xp')==xp and '5/5' in p.inner_text('#achieve')
+    assert p.inner_text('#xp')==xp and '5/6' in p.inner_text('#achieve')
     assert not errors,errors[:10]
     print('All 64 scenes, 8 puzzles, 30 cards, secret ending and 5 legacy awards, wardrobe, reread and reset OK')
 

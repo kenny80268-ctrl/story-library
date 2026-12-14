@@ -31,7 +31,7 @@ def test(base, session):
         post("goog/cdp/execute",cmd="Emulation.setDeviceMetricsOverride",
              params={"width":width,"height":852,"deviceScaleFactor":1,"mobile":width<1100})
     post("url",url=base+"/index.html")
-    wait("by('books')?.children.length===5")
+    wait("by('books')?.children.length===6")
     card="document.querySelector('[data-book=island]')"
     js("localStorage.setItem('story-starcrew-01', JSON.stringify({page:11,medals:{belt:true}}))")
     js(card+".querySelector('.primary').click()")
@@ -51,7 +51,7 @@ def test(base, session):
         fit()
         expect("!by('toc').hidden && !by('vocabBox').hidden")
         js("click('viewMode');click('tocButton')")
-    print("Five shelf cards, cover and reading controls at eight widths OK",flush=True)
+    print("Six shelf cards, cover and reading controls at eight widths OK",flush=True)
     viewport(390)
     js("jump(1);document.querySelector('.inline-word').click()")
     expect("by('wordDialog').open && by('meaning').textContent")

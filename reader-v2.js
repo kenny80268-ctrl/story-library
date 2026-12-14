@@ -16,7 +16,7 @@ const button = (text, id, action) => {
   b.onclick = action;
   return b;
 };
-const book = $('library') ? 'mist' : $('picture') ? 'dino' : $('bookdata') ? 'guozi' : $('islandBar') ? 'island' : 'starcrew';
+const book = $('library') ? 'mist' : $('picture') ? 'dino' : $('bookdata') ? 'guozi' : window.ZERO ? 'zero' : $('islandBar') ? 'island' : 'starcrew';
 const dino = book === 'dino', mist = book === 'mist';
 const body = document.body, reader = $('reader'), spread = $('readerBody') || reader;
 const stage = $('pageStage') || $('art'), article = $('textPage') || one('#reader article');
@@ -71,7 +71,7 @@ const group = (...items) => {
   return line;
 };
 const sample = node('p','r-sample','翻開一頁，故事就開始了。');
-const note = node('p','r-note','五本書共用字級、字體、日夜模式和語速。');
+const note = node('p','r-note','全館共用字級、字體、日夜模式和語速。');
 group(heading, close);
 dialog.append(sample);
 const size = node('output');
