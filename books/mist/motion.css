@@ -1,0 +1,16 @@
+/* Reading modes share the same toolbar and focus styles across books. */
+#kinetic[hidden],#listenModes[hidden]{display:none!important}
+#listenModes{margin:0 auto 12px;max-width:var(--r-width)}
+#listenModes button{line-height:1.35}
+#listenModes #cueHint{letter-spacing:0;font-weight:500}
+#pageTitle .mist-part{display:block;font-size:.55em;color:var(--r-accent);letter-spacing:.13em;margin-bottom:.45em}
+#reader #pageTitle .z-current,#reader #paragraphs .z-current,
+#reader #paragraphs button.inline-word.z-current{
+  background:#ffdf91;color:#123641;border-radius:.16em;box-shadow:0 1px 0 #ebba54;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone
+}
+.r-crop #kinetic{border-radius:inherit}
+@media(orientation:portrait),(max-width:720px){
+  #listenModes{max-width:820px;margin-bottom:9px}
+}
+@media(max-width:360px){#listenModes .z-modes button{font-size:12px}}

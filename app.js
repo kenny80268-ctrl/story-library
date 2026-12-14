@@ -142,7 +142,7 @@ function confirmReset(b, onConfirm) {
   dialog.showModal();
 }
 function appendBook(root, b) {
-  if(b.id==='mist') b={...b,genre:'懸疑推理・互動探案',subtitle:'阿洛與墨墨 · 六案合訂本 · 54 頁',
+  if(b.id==='mist') b={...b,genre:'互動探案・動態朗讀',subtitle:'阿洛與墨墨 · 六案合訂本 · 54 頁',
     description:'鐘樓少響了一聲，黑貓在鏡子裡喊救命。動手轉鑰匙、追影子、聽廣播，替墨墨解開第七件委託。',
     loss:'調查線索、隱藏篇和推理挑戰紀錄',start:'加入調查 →',resume:'繼續探案 →'};
   const card = el('article', undefined, 'book');
@@ -340,7 +340,7 @@ function syncQuizMode(){
 }
 
 function renderMode(){ $('textPage').hidden=!mode;$('readerBody').classList.toggle('text-mode',mode);$('viewMode').textContent=mode?'回到圖文頁':'文字模式';$('viewMode').setAttribute('aria-pressed',String(mode));store.textMode=mode;save();syncQuizMode()}
-function setPage(n){if(!book)return;stopVoice();n=Number(n);if(!Number.isFinite(n))n=page;page=Math.max(1,Math.min(book.pages.length,Math.trunc(n)));const d=book.pages[page-1],src=path(book,page),img=$('pageImage');img.src=src;img.alt=`${book.title} 第${page}頁：${d.title}`;img.classList.remove('turn');void img.offsetWidth;img.classList.add('turn');$('pageTitle').textContent=d.title;$('paragraphs').replaceChildren(...d.paragraphs.map(t=>richParagraph(t,d.vocab)));$('vocabWords').replaceChildren();$('vocabBox').hidden=!d.vocab.length;for(const v of d.vocab){const btn=el('button',v.word+'　'+v.zhuyin);btn.append(el('span',v.meaning));btn.onclick=()=>showWord(v);$('vocabWords').append(btn)}const part=book.toc.filter(t=>t.page<=page).at(-1);$('chapter').textContent=part?.title||d.title;$('pageNum').value=page;$('progressBar').style.width=page/book.pages.length*100+'%';$('prev').disabled=page===1;$('next').disabled=false;$('next').textContent=page===book.pages.length?'完成・回書架':'下一頁 →';store[book.id]={...store[book.id],page};store.lastBook=book.id;save();history.replaceState(null,'',`#${book.id}/${page}`);quizOriginal=false;if(currentQuiz())renderQuiz();renderMode();syncAiAudio();window.mistCase?.refresh();window.ReaderUI?.render();window.scrollTo(0,0);if(page<book.pages.length){const pre=new Image();pre.src=path(book,page+1)}}
+function setPage(n){if(!book)return;stopVoice();n=Number(n);if(!Number.isFinite(n))n=page;page=Math.max(1,Math.min(book.pages.length,Math.trunc(n)));const d=book.pages[page-1],src=path(book,page),img=$('pageImage');img.src=src;img.alt=`${book.title} 第${page}頁：${d.title}`;img.classList.remove('turn');void img.offsetWidth;img.classList.add('turn');$('pageTitle').textContent=d.title;$('paragraphs').replaceChildren(...d.paragraphs.map(t=>richParagraph(t,d.vocab)));$('vocabWords').replaceChildren();$('vocabBox').hidden=!d.vocab.length;for(const v of d.vocab){const btn=el('button',v.word+'　'+v.zhuyin);btn.append(el('span',v.meaning));btn.onclick=()=>showWord(v);$('vocabWords').append(btn)}const part=book.toc.filter(t=>t.page<=page).at(-1);$('chapter').textContent=part?.title||d.title;$('pageNum').value=page;$('progressBar').style.width=page/book.pages.length*100+'%';$('prev').disabled=page===1;$('next').disabled=false;$('next').textContent=page===book.pages.length?'完成・回書架':'下一頁 →';store[book.id]={...store[book.id],page};store.lastBook=book.id;save();history.replaceState(null,'',`#${book.id}/${page}`);quizOriginal=false;if(currentQuiz())renderQuiz();renderMode();syncAiAudio();window.mistCase?.refresh();window.ReaderUI?.render();window.mistMotion?.page();window.scrollTo(0,0);if(page<book.pages.length){const pre=new Image();pre.src=path(book,page+1)}}
 function home(){history.replaceState(null,'','#home');shelf()}
 function forward(listen=false){
   if(window.mistCase?.intercept(listen))return;
@@ -376,11 +376,12 @@ function syncAiAudio(){
  aiAudio.pause();aiAudio.hidden=true;aiAudio.removeAttribute('src');aiAudio.load();
  paintAuto();
 }
-function playAi(){
+function playAi(offset=0){
  const track=trackFor();if(!track||currentQuiz())return;
  stopVoice();const run=voiceRun;
  aiPlaying=true;
  aiAudio.src='books/'+book.id+'/audio/'+String(page).padStart(3,'0')+'.mp3?v='+encodeURIComponent(track);
+ if(book.id==='mist'&&Number.isFinite(offset)&&offset>0)aiAudio.currentTime=offset;
  aiAudio.hidden=false;
  $('voiceStatus').textContent='載入 AI 配音…';
  aiAudio.play().then(()=>{if(run===voiceRun)$('voiceStatus').textContent='正在播放 AI 多角色配音';}).catch(()=>{if(run===voiceRun){aiPlaying=false;$('voiceStatus').textContent='無法自動播放，請再按一次 AI 故事朗讀，或使用裝置朗讀。';}});
