@@ -117,7 +117,12 @@ if __name__=='__main__':
         browser=getattr(pw,engine).launch(**opts)
         try:
             page=browser.new_page(viewport=dict(width=820,height=1180),is_mobile=True,has_touch=True)
-            check(page,f'http://127.0.0.1:{server.server_port}/')
+            url=f'http://127.0.0.1:{server.server_port}/'
+            from test_starcrew_motion import check_crew
+            crew=browser.new_page(viewport=dict(width=820,height=1180),is_mobile=True,has_touch=True)
+            check_crew(crew,url,engine)
+            crew.close()
+            check(page,url)
         finally:
             browser.close()
             server.shutdown()
