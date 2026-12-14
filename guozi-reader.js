@@ -90,7 +90,7 @@ $('autoRead').onclick = () => {
     ? (audio.paused ? '連續播放已開啟，點擊 AI 故事朗讀開始。' : '連續播放已開啟。')
     : '連續播放已關閉。';
 };
-function playAi() {
+function playAi(offset = 0) {
   const digest = track();
   if (!digest) return;
   resetAudio();
@@ -123,6 +123,7 @@ function playAi() {
     }
   };
   audio.src = 'books/guozi-s1/audio/' + String(n).padStart(3, '0') + '.mp3?v=' + digest.slice(0,12);
+  if (Number.isFinite(offset) && offset > 0) audio.currentTime = offset;
   audio.hidden = false;
   status.textContent = '載入 AI 配音…';
   audio.play().catch(error => {
@@ -338,6 +339,7 @@ function render() {
   syncControls();
   save();
   window.ReaderUI?.render();
+  window.guoziMotion?.page();
 }
 function go(n, opener = false, resume = false) {
   resetAudio();
@@ -370,7 +372,18 @@ function jump() {
   if (Number.isFinite(n)) go(clamp(n, 1, last));
   else $('pageNum').value = page || '';
 }
+function playFrom(t) {
+  if (!track() || document.querySelector('dialog[open]')) return;
+  gate = false;
+  if (!audio.hasAttribute('src') || audio.error) return playAi(t);
+  audio.currentTime = t;
+  const run = voiceRun;
+  if (audio.paused) audio.play().catch(e => {
+    if (run === voiceRun && e.name !== 'AbortError') status.textContent = '請再按一次朗讀。';
+  });
+}
 window.storyIndex={
+  playFrom,
   current:()=>page, opening:()=>intro, source:()=>({pages,chapters:data.chapters}), record:()=>state, save,
   go:(n,opener)=>go(n,opener),
   hold:()=>{ if(transition!==null)resetAudio(); }
@@ -425,15 +438,20 @@ render();
 })();
 
 // Also support the original self-contained art archive without repacking it.
-if (!document.querySelector('script[src^="reader-v2.js"]')) {
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = 'reader-v2.css?v=2';
-  const contentsStyle = document.createElement('link');
-  contentsStyle.rel = 'stylesheet';
-  contentsStyle.href = 'contents.css?v=2.1';
-  document.head.append(link, contentsStyle);
-  for (const url of ['contents.js?v=2.1','reader-v2.js?v=2.1']) {
+{
+  const urls = [];
+  if (!document.querySelector('script[src^="reader-v2.js"]')) {
+    for (const href of ['reader-v2.css?v=2','contents.css?v=2.1']) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      document.head.append(link);
+    }
+    urls.push('contents.js?v=2.1','reader-v2.js?v=2.1');
+  }
+  // Preserve execution order so the speaker labels exist when binding cues.
+  urls.push('books/guozi-s1/cues.js?v=1','books/guozi-s1/scenes.js?v=1','books/guozi-s1/motion.js?v=1');
+  for (const url of urls) {
     const script=document.createElement('script');
     script.async=false;
     script.src=url;

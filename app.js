@@ -70,9 +70,9 @@ const interactiveBooks = [
     start: '出發探險 →', resume: '繼續探險 →'
   },
   {
-    id: 'guozi', title: '國字咒術師｜第一季完整版', genre: 'RPG 全彩互動・AI 有聲版',
+    id: 'guozi', title: '國字咒術師｜第一季完整版', genre: 'RPG 全彩互動・動態朗讀',
     subtitle: '消失的神祕文字 · 8 章 · 80 頁',
-    description: '17 個互動關卡、字詞解謎、咒術收藏。全彩插畫、AI 多角色配音與自動翻頁。',
+    description: '跟著小宇和墨球找回消失的國字。點句子重聽，多角色配音陪你闖過 17 個互動關卡、收集咒術。',
     cover: 'books/guozi-s1/cover.webp', url: 'guozi_s1_full_color.html',
     key: 'guozi-s1-preview-v1', records: 'answers', loss: '答題紀錄和咒術收藏',
     start: '開始互動冒險 →', resume: '繼續冒險 →'

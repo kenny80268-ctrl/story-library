@@ -13,6 +13,7 @@ READERS = ('index.html', 'guozi_s1_full_color.html', 'starcrew.html', 'island.ht
 def assets():
     # Only include dependencies of the current readers, never unpublished drafts.
     paths = set(READERS)
+    paths.update(('books/guozi-s1/cues.js', 'books/guozi-s1/scenes.js', 'books/guozi-s1/motion.js'))
     for page in READERS:
         with (ROOT / page).open(encoding='utf8') as f:
             head = f.read(8192).split('</head>')[0]
