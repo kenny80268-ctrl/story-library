@@ -13,7 +13,16 @@ def check_island(p, base, engine):
     jump(2)
     p.click('[data-mode="live"]')
     p.click('#paragraphs .z-phrase[data-cue="5"]')
-    p.wait_for_function("()=>{let a=document.querySelector('audio');return !a.paused && a.currentTime>10.65}")
+    try:
+        p.wait_for_function("""()=>{let a=document.querySelector('audio');
+            return !a.paused && a.currentTime>10.65 && a.currentTime<12.87 && a.readyState>=2}""", timeout=8500)
+    except Exception:
+        print('Island initial seek',p.evaluate("""()=>{
+          const a=document.querySelector('audio');
+          return [a.currentSrc,a.currentTime,a.duration,a.readyState,a.networkState,a.seeking,
+                  a.paused,a.error?.message,document.getElementById('voiceStatus').textContent]
+        }"""))
+        raise
     p.wait_for_selector('#kinetic:visible')
     p.click('#audioPlay')
     p.wait_for_function("()=>document.querySelector('audio').paused")

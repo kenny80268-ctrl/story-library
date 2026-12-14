@@ -6,6 +6,7 @@ from pathlib import Path
 
 class MediaHandler(Handler):
     """Serve the byte ranges that GitHub Pages and the shelf worker support."""
+    protocol_version = "HTTP/1.1"
     def do_GET(self):
         path=Path(self.translate_path(self.path))
         if path.suffix!='.mp3' or not path.is_file():
@@ -118,14 +119,14 @@ if __name__=='__main__':
         try:
             page=browser.new_page(viewport=dict(width=820,height=1180),is_mobile=True,has_touch=True)
             url=f'http://127.0.0.1:{server.server_port}/'
-            from test_starcrew_motion import check_crew
-            crew=browser.new_page(viewport=dict(width=820,height=1180),is_mobile=True,has_touch=True)
-            check_crew(crew,url,engine)
-            crew.close()
             from test_island_motion import check_island
             isle=browser.new_page(viewport=dict(width=820,height=1180),is_mobile=True,has_touch=True)
             check_island(isle,url,engine)
             isle.close()
+            from test_starcrew_motion import check_crew
+            crew=browser.new_page(viewport=dict(width=820,height=1180),is_mobile=True,has_touch=True)
+            check_crew(crew,url,engine)
+            crew.close()
             check(page,url)
         finally:
             browser.close()
