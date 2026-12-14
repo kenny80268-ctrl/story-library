@@ -42,8 +42,16 @@ jobs:
             fi
             python3 -m playwright install --with-deps webkit
           fi
+      - name: Test chapter menus and protected branches
+        run: python3 -u tools/test_contents.py ${{ matrix.engine }}
+      - name: Verify all investigations and bonus story
+        if: always()
+        run: python3 -u tools/test_mist.py ${{ matrix.engine }}
+      - name: Verify the dinosaur routes, all endings and achievements
+        if: always()
+        run: python3 -u tools/test_dino.py ${{ matrix.engine }}
       - name: Check existing shelf actions, saved positions and resets
-        if: matrix.engine == 'chromium'
+        if: always() && matrix.engine == 'chromium'
         run: python3 tools/test_shelf_actions.py
       - name: Restore the offline shelf and play all five books
         if: always()
@@ -57,7 +65,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [guozi_reader, starcrew, island]
+        suite: [guozi_reader]
     steps:
       - uses: actions/checkout@v6
         with:

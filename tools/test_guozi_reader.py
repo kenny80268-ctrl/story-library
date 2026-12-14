@@ -46,6 +46,7 @@ def test(base, session):
     expect("by('pageNum').value==='4' && by('bookTitle').textContent.includes('霧鎮')")
     reference=js("return [...document.querySelectorAll('.read-tools button:not([hidden])')].map(b=>b.textContent)")
     post("url",url=base+"/guozi_s1_full_color.html")
+    wait("document.body.classList.contains('r-active') && by('toc').querySelectorAll('details').length===8")
     expect("by('pageNum').value==='' && by('prev').disabled && by('audioPlay').hidden")
     js("click('next')")
     expect("by('chapter').textContent.includes('扉頁')")
