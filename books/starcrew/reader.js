@@ -57,6 +57,7 @@ let continuous = false;
 let voiceRun = 0;
 let gate = false;
 function resetAudio() {
+  motion?.clear();
   ++voiceRun;
   gate = false;
   audio.onended = audio.onplay = audio.onpause = audio.onerror = null;
@@ -85,7 +86,7 @@ $('autoRead').onclick = () => {
     ? (audio.paused ? '連續播放已開啟，點擊 AI 故事朗讀開始。' : '連續播放已開啟。')
     : '連續播放已關閉。';
 };
-function playAi() {
+function playAi(offset=0) {
   const digest = track();
   if (!digest) return;
   resetAudio();
@@ -121,6 +122,11 @@ function playAi() {
     }
   };
   audio.src = 'books/starcrew/audio/' + String(n).padStart(3, '0') + '.mp3?v=' + digest.slice(0,12);
+  if(offset>0){
+    audio.addEventListener('loadedmetadata',()=>{
+      if(valid()) audio.currentTime=Math.min(offset,audio.duration);
+    },{once:true});
+  }
   audio.hidden = false;
   status.textContent = '載入 AI 配音…';
   audio.play().catch(error => {
@@ -129,7 +135,15 @@ function playAi() {
     else status.textContent = '請按播放器上的播放鍵繼續朗讀。';
   });
 }
-$('audioPlay').onclick = playAi;
+$('audioPlay').onclick = () => playAi();
+function fromPhrase(t){
+  if (!track()) return;
+  if (!audio.hasAttribute('src') || audio.readyState<1 || audio.error) return playAi(t);
+  gate=false;
+  audio.currentTime=t;
+  if(audio.paused) audio.play().catch(e=>{if(e.name!=='AbortError')status.textContent='請按朗讀繼續。'});
+}
+const motion=window.starcrewMotion?.(fromPhrase);
 $('stop').onclick = stopVoice;
 window.addEventListener('pagehide', resetAudio);
 
@@ -309,6 +323,7 @@ function render() {
   $('stop').hidden = !page;
   updateCount();
   save();
+  motion?.page(page,p,Boolean(track()));
   window.ReaderUI?.render();
 }
 function go(n, resume=false) {

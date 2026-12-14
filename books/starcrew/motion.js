@@ -1,0 +1,139 @@
+// The drawing clock is independent of narrative time, which comes from the MP3.
+// While visible, bridge slow display callbacks at 15 Hz. Fully stop when idle.
+function frameClock(paint){
+  let frame=0,guard=0,previous=-Infinity,enabled=false;
+  const period=1000/30;
+  function draw(now){
+    if(now-previous>=period-1){previous=now;paint(now)}
+  }
+  function recover(){
+    if(!enabled||document.hidden)return;
+    const now=performance.now();
+    if(now-previous>=2*period-1)draw(now);
+    guard=setTimeout(recover,Math.max(10,Math.ceil(previous+2*period-now)))
+  }
+  function refresh(){
+    if(!enabled||document.hidden)return;
+    draw(performance.now());
+    frame=requestAnimationFrame(refresh)
+  }
+  return function run(active){
+    cancelAnimationFrame(frame);clearTimeout(guard);frame=guard=0;
+    enabled=active&&!document.hidden;
+    if(enabled){previous=-Infinity;refresh();guard=setTimeout(recover,67)}
+  }
+}
+
+window.starcrewMotion = function(fromPhrase) {
+  const $=id=>document.getElementById(id), audio=$('aiAudio'), img=$('pageImage'), canvas=$('kinetic');
+  if(!window.CREW_CUES||!window.crewScore||!canvas.getContext('2d'))return;
+  const modeKeys=[...$('listenModes').querySelectorAll('[data-mode]')],pref='story-starcrew-mode';
+  let mode=matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'live';
+  try{
+    const saved=localStorage.getItem(pref);
+    if(modeKeys.some(b=>b.dataset.mode===saved))mode=saved
+  }catch{}
+  let cues=[],parts=[],active=-1,scene=null,visible=true,last=-1,url='';
+  const run=frameClock(refresh);
+  function highlight(i){
+    if(i===active)return;
+    parts[active]?.forEach(el=>el.classList.remove('z-current'));
+    active=i;
+    parts[i]?.forEach(el=>el.classList.add('z-current'))
+  }
+  function clear(){run(false);canvas.hidden=true;last=-1;highlight(-1)}
+  function canPaint(){
+    return mode==='live' && visible && !document.hidden && scene && img.complete && img.naturalWidth &&
+      img.currentSrc===url && !$('readerBody').classList.contains('text-mode')
+  }
+  function refresh(){
+    if(!scene || mode==='still' || !audio.hasAttribute('src') || audio.readyState<1 || audio.error || audio.ended)return clear();
+    const t=audio.currentTime;
+    let i=-1;
+    while(i+1<cues.length&&cues[i+1][1]<=100*t+7)i++;
+    highlight(i);
+    if(!canPaint()){canvas.hidden=true;return}
+    if(t===last&&!canvas.hidden)return;
+    scene(t);last=t;canvas.hidden=false
+  }
+  function sync(){
+    refresh();
+    run(Boolean(canPaint()&&!audio.paused&&!audio.ended&&audio.readyState>=2))
+  }
+  function switchMode(){
+    for(const b of modeKeys)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+    $('cueHint').textContent=mode==='still'?'安靜看圖，也能聽配音':mode==='eco'?'只標示正在讀的句子':'點句子重聽';
+    $('reader').classList.toggle('z-read',mode!=='still');
+    for(const el of $('reader').querySelectorAll('.z-phrase')){
+      if(mode==='still'){el.removeAttribute('role');el.removeAttribute('tabindex')}
+      else {el.setAttribute('role','button');el.tabIndex=0}
+    }
+    sync()
+  }
+  modeKeys.forEach(b=>b.onclick=()=>{
+    mode=b.dataset.mode;
+    try{localStorage.setItem(pref,mode)}catch{}
+    switchMode()
+  });
+  $('repeatPage').onclick=()=>fromPhrase(0);
+  $('reader').addEventListener('click',e=>{
+    if(mode==='still'||window.getSelection()?.toString().trim())return;
+    const el=e.target.closest('.z-phrase');
+    if(el)fromPhrase(Math.max(0,cues[Number(el.dataset.cue)][1]/100-.065));
+  });
+  $('reader').addEventListener('keydown',e=>{
+    if(mode!=='still'&&e.target.matches('.z-phrase')&&['Enter',' '].includes(e.key)){
+      e.preventDefault();e.target.click()
+    }
+  });
+  function page(n,p,recorded){
+    clear();scene=null;
+    $('listenModes').hidden=!recorded;
+    if(!recorded)return;
+    url=img.src;
+    cues=window.CREW_CUES[n-1];parts=cues.map(()=>[]);
+    const texts=cues.map(()=>'');
+    let i=0,used=0;
+    // Walk text nodes only, preserving the original vocabulary and speaker buttons.
+    function bind(para){
+      for(const elem of [...para.childNodes]){
+        if(elem.nodeType===1&&elem.classList.contains('speaker'))continue;
+        const content=elem.textContent;
+        let k=0;
+        while(k<content.length){
+          const len=Math.min(content.length-k,cues[i][0]-used);
+          const value=content.slice(k,k+len);
+          let target=elem;
+          if(elem.nodeType===3){
+            target=document.createElement('span');target.className='z-phrase';
+            target.dataset.cue=String(i);target.textContent=value;
+            elem.before(target)
+          }
+          texts[i]+=value;parts[i].push(target);k+=len;used+=len;
+          if(used===cues[i][0]){i++;used=0}
+        }
+        if(elem.nodeType===3)elem.remove()
+      }
+    }
+    bind($('pageTitle'));
+    for(const para of $('paragraphs').querySelectorAll(':scope > p'))bind(para);
+    if(p.task){
+      texts[i]='維修任務';
+      parts[i++].push($('paragraphs').querySelector('.jump-task'));
+      bind($('challenge').querySelector('.prompt'))
+    }
+    if(i!==cues.length||used)throw Error('Starcrew narration mismatch '+n);
+    scene=window.crewScore(canvas,n,cues,texts);
+    switchMode()
+  }
+  img.addEventListener('load',sync);
+  for(const ev of ['playing','pause','loadeddata','seeked','seeking','ended','emptied','error','waiting'])audio.addEventListener(ev,sync);
+  audio.addEventListener('timeupdate',()=>{if(mode!=='live'||audio.paused||!visible||$('readerBody').classList.contains('text-mode'))refresh()});
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('pageshow',sync);
+  window.addEventListener('pagehide',clear);
+  new MutationObserver(sync).observe($('readerBody'),{attributes:true,attributeFilter:['class']});
+  if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe($('crewFrame'));
+  return {page,clear}
+};
+

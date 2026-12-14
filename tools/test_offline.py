@@ -168,6 +168,14 @@ def verify(ctx, server, url, restart=None):
             page.click('[data-broadcast="1"]')
             assert page.input_value('#pageNum')=='100'
         elif book=='starcrew':
+            jump(2)
+            page.click('[data-mode="live"]')
+            page.click('#paragraphs .z-phrase[data-cue="5"]')
+            page.wait_for_function("()=>document.querySelector('audio').currentTime>15.1")
+            page.wait_for_selector('#kinetic:visible')
+            page.wait_for_selector('.z-current')
+            page.click('#stop')
+            print('Cold offline starcrew motion and tapped replay OK')
             jump(14)
             for key in ['短','短','長']:
                 page.click('[data-action="'+key+'"]')

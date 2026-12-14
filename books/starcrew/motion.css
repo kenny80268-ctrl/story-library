@@ -1,0 +1,13 @@
+/* Keep the transparent animation registered to the illustration at all ratios. */
+#crewFrame {position:relative;width:100%;overflow:hidden;border-radius:14px;max-width:102dvh}
+#crewFrame #pageImage {display:block}
+#kinetic[hidden],#listenModes[hidden]{display:none}
+#reader #pageTitle .z-current,#reader .prompt .z-current,#reader .jump-task.z-current{
+  color:#132849;background:#ffdf91;border-radius:.15em
+}
+@media(orientation:portrait),(max-width:720px){
+  #crewFrame{max-width:64.5dvh}
+}
+@media(max-width:360px){
+  #listenModes .z-modes button{font-size:12px}
+}

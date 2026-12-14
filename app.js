@@ -78,7 +78,7 @@ const interactiveBooks = [
     start: '開始互動冒險 →', resume: '繼續冒險 →'
   },
   {
-    id: 'starcrew', title: '星際維修小隊｜第一季', genre: '科幻冒險・AI 有聲版',
+    id: 'starcrew', title: '星際維修小隊｜第一季', genre: '科幻冒險・動態朗讀',
     subtitle: '消失的星際郵路 · 8 章 · 80 頁',
     description: '星星一顆顆熄滅，誰還在寄信？和阿澈、豆豆駕駛鯨魚號，解開星際郵路的祕密。',
     cover: 'books/starcrew/season/cover.webp', url: 'starcrew.html',
