@@ -55,7 +55,7 @@ jobs:
       - name: Ride the time loop, collect clues and replay all three broadcasts
         run: python3 -u tools/test_zero.py ${{ matrix.engine }}
       - name: Test chapter menus
-        if: always() and protected branches
+        if: always()
         run: python3 -u tools/test_contents.py ${{ matrix.engine }}
       - name: Verify all investigations and bonus story
         if: always()
