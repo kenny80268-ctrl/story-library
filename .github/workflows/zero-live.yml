@@ -1,0 +1,142 @@
+name: Check published six-book shelf and Platform Zero and offline download in a clean browser
+on:
+  push:
+    branches: [reader/zero-live]
+permissions:
+  contents: read
+jobs:
+  deployed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify release files against the offline index
+        run: |
+          python3 tools/build_offline.py --check
+          python3 tools/zero_audio.py --check
+          python3 -m pip install -q playwright==1.57.0
+      - name: Download from the published shelf, close Chrome, relaunch offline
+        run: |
+          python3 -u - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from tempfile import TemporaryDirectory
+          from shutil import which
+          import json,pathlib,time
+          base='https://kenny80268-ctrl.github.io/story-library/'
+          manifest=json.loads(pathlib.Path('offline-library.json').read_bytes())
+          with TemporaryDirectory() as profile,sync_playwright() as pw:
+              def launch():
+                  return pw.chromium.launch_persistent_context(profile,headless=True,executable_path=which('google-chrome'),args=['--no-sandbox'],viewport={'width':820,'height':1180},is_mobile=True,has_touch=True)
+              ctx=launch()
+              for i in range(26):
+                  r=ctx.request.get(base+'offline-library.json?release='+manifest['version'][:12]+'-'+str(i))
+                  if r.ok and r.json()==manifest: break
+                  time.sleep(8)
+              else: raise AssertionError(r.status)
+              print('Live index matches',manifest['version'])
+              p=ctx.new_page()
+              p.on('pageerror',lambda e:print('Page error',e))
+              p.goto(base+'?release='+manifest['version'][:12])
+              p.wait_for_selector('#passport')
+              assert p.locator('.book').count()==6
+              p.wait_for_selector('#pack[data-state=available] #packAction:enabled')
+              p.click('#packAction')
+              for i in range(70):
+                  p.wait_for_timeout(4000)
+                  state=p.get_attribute('#pack','data-state')
+                  if state!='busy':break
+                  if i%4==0: print(p.inner_text('#packStats'))
+              print('Live download:',p.inner_text('#packInfo'),p.inner_text('#packStats'))
+              assert state=='ready'
+              saved=p.evaluate("""async()=> {
+                 const cache=await caches.open('wonder-library-v1:'+new URL('./',location.href).href);
+                 return (await (await cache.match(new URL('__shelf__/current',location.href))).json()).version;
+              }""")
+              assert saved==manifest['version'],saved
+              ctx.close()
+              ctx=launch()
+              ctx.set_offline(True)
+              p=ctx.new_page()
+              p.goto(base)
+              p.wait_for_selector('#pack[data-state=ready]')
+
+              p.click('[data-book=mist] .primary')
+              p.wait_for_selector('#mistBar')
+              p.evaluate("()=>{document.getElementById('pageNum').value=7;document.getElementById('go').click()}")
+              p.wait_for_selector('body.r-active .r-prose')
+              p.click('#settings')
+              p.click('#useDay')
+              p.click('#larger')
+              p.click('#closePrefs')
+              p.select_option('#speed','1.25')
+              p.click('#audioPlay')
+              p.wait_for_function('()=>document.querySelector("audio").currentTime>0')
+              p.click('#next')
+              for a in ('flip0','flip1','flip2','p1','p2','p0','continue'):
+                  p.click('[data-mc="'+a+'"]')
+              p.reload()
+              p.wait_for_selector('#mistBar')
+              assert p.input_value('#pageNum')=='8'
+              assert '1/18' in p.inner_text('#mistBar')
+              p.click('#back')
+              assert '1/18' in p.inner_text('[data-book=mist]')
+              print('Published version OK. Cold offline start, MP3, key puzzle and journal across reload')
+              p.set_default_timeout(12000)
+              for book in ("zero","dino","guozi","starcrew","island","mist"):
+                  p.click('[data-book='+book+'] .primary')
+                  p.wait_for_selector("body[data-reader="+book+"] .r-prose")
+                  if book=="dino":p.click('#next')
+                  else:
+                      p.fill("#pageNum","6" if book=="mist" else "2")
+                      p.click("#go")
+                  p.click('#tocButton')
+                  p.wait_for_selector('#contentsDialog[open]')
+                  assert p.locator('#toc [aria-current=page]').is_visible()
+                  if book=='dino':
+                      assert p.is_disabled('#toc [data-page="64"]')
+                      assert p.locator('#toc [data-page="64"] .ct-label').text_content()=='隱藏結局'
+                      assert p.locator('#toc [data-page]:disabled').count()==63
+                      p.click('.ct-close')
+                      assert p.is_visible('#map')
+                  else:
+                      dest='7' if book=='mist' else '3'
+                      p.click('#toc [data-page="'+dest+'"]')
+                      assert p.input_value('#pageNum')==dest
+                  assert not p.is_visible('#contentsDialog')
+                  print('Live menus OK',book)
+                  assert p.input_value('#speed')=='1.25'
+                  assert p.evaluate("()=>document.body.matches('.day') && getComputedStyle(document.querySelector('.r-prose p')).fontSize==='24px'")
+                  p.set_viewport_size(dict(width=1024,height=768))
+                  p.click('#audioPlay')
+                  p.wait_for_function('()=>document.querySelector("audio").currentTime>.2 && document.querySelector("audio").playbackRate===1.25')
+                  p.click('#audioPlay')
+                  p.eval_on_selector('#audioSeek',"e=>{e.value=2;e.dispatchEvent(new Event('input'))}")
+                  p.wait_for_function('()=>document.querySelector("audio").currentTime>1.85')
+                  p.set_viewport_size(dict(width=820,height=1180))
+                  p.click('#audioPlay')
+                  p.wait_for_function('()=>document.querySelector("audio").currentTime>2.25')
+                  p.click('#stop')
+                  p.click('#back')
+                  p.wait_for_selector('#passport')
+                  print(book, 'Published offline reader, typography, seek and resume OK')
+              p.click('[data-book=zero] .primary')
+              p.wait_for_selector('body[data-reader=zero] .r-prose')
+              p.click('#next')
+              p.click('[data-visit=clues]')
+              p.click('[data-visit="return"]')
+              p.click('[data-answer="1"]')
+              assert p.is_visible('#challenge .solved')
+              p.fill('#pageNum','99')
+              p.click('#go')
+              p.click('[data-broadcast="1"]')
+              p.click('#audioPlay')
+              p.wait_for_function("()=>document.querySelector('audio').currentTime>.25")
+              p.reload()
+              p.wait_for_selector('.r-prose')
+              assert p.inner_text('#pageTitle')=='第一次看海'
+              assert p.inner_text('#inventory').endswith('1/30')
+              print('Live ticket evidence, alternate ending, audio and cold profile save OK')
+              ctx.close()
+          PY
