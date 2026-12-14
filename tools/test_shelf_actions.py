@@ -90,6 +90,8 @@ def run(base, session):
         after = saves()
         if book == 'mist':
             before[LIB]['mist']['page'] = 1
+            assert before[LIB]['mist']['visited']==[53]
+            before[LIB]['mist']['visited'] = [1,53]
         else:
             before[key]['page'] = 0
             if book == 'guozi':

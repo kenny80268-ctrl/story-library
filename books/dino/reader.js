@@ -349,5 +349,21 @@ window.addEventListener('pagehide',pause);
 window.addEventListener('pageshow',e=>{
   if(e.persisted&&canSave){try{if((JSON.parse(localStorage.getItem(key)||'{}').page||0)!==page)location.reload()}catch{}}
 });
+// A menu may replay a discovered scene. Only the adventure can discover one.
+const canRevisit=n=>n===0 || (seen.includes(n) && (n<=4 || pet!==null));
+window.storyIndex={
+  current:()=>page, source:()=>({pages}), chapter,
+  visited:()=>seen, canRevisit,
+  go(n){
+    if(!canRevisit(n))return;
+    if(n>=5 && n<=7 && n!==5+pet){
+      const title=pals[n-5][1];
+      popup('和'+title+'再見面？',make('p','回到這一幕會換成'+title+'陪你探險。夥伴的親密度和所有收藏都會保留。'),
+        row(button('取消',()=>sheet.close()),button('換成'+title,()=>{pet=n-5;go(n)},'gold','switchPet')));
+      return;
+    }
+    go(n);
+  }
+};
 style();render();
 })();

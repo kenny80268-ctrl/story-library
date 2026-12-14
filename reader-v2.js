@@ -36,8 +36,8 @@ $('back').setAttribute('aria-label','回到書架');
 // Keep each book's own equipment and collection controls at the top.
 const equipment = node('div','r-equipment');
 if (dino) {
-  equipment.append($('pal'), $('album'));
-  head.append($('map'), $('settings'));
+  equipment.append($('map'), $('pal'), $('album'));
+  head.append($('settings'));
   one('.bar').remove();
 } else {
   for (const id of ['characters','inventory']) if ($(id)) equipment.append($(id));
@@ -52,7 +52,7 @@ const heading = node('h2',null,'閱讀設定');
 heading.id = 'rHeading';
 const settings = $('settings') || button('Aa','settings');
 head.append(settings);
-head.insertBefore(equipment, dino ? $('map') : $('tocButton'));
+head.insertBefore(equipment, $('tocButton'));
 settings.textContent = 'Aa';
 settings.setAttribute('aria-label','閱讀設定');
 settings.setAttribute('aria-haspopup','dialog');
@@ -381,7 +381,7 @@ function mistPage(n) {
     title.textContent='目錄';
     prose(lines[4]);
     for(const item of data.toc.filter(t=>t.page>=4)) {
-      const jump=button(item.title,'case'+item.page,()=>one('#toc [data-page="'+item.page+'"]').click());
+      const jump=button(item.title,'case'+item.page,()=>window.storyIndex.go(item.page));
       jump.classList.add('r-link');
       story.append(jump);
     }
@@ -397,10 +397,12 @@ function mistPage(n) {
     prose(lines[4],...entries.map(text=>text.trim().replace('\n','　').replace(/\n/g,'')));
   }
 }
+const contents=window.createStoryContents(book,window.storyIndex,audio);
 function render() {
   if(reader.hidden)return;
   const n=number();
   body.classList.add('r-active');
+  contents.sync();
   if(mist)mistPage(n);
   if(dino) {
     counter.textContent=n?'第 '+n+' 幕  /  64':'共 64 幕';
@@ -419,6 +421,7 @@ function render() {
   measure();
 }
 function home() {
+  contents.close();
   body.classList.remove('r-active');
   if(dialog.open)dialog.close();
   document.documentElement.style.removeProperty('--r-bottom');

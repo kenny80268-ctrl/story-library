@@ -332,7 +332,6 @@ function render() {
   $('progressBar').style.width = (intro ? page - 1 : page) / last * 100 + '%';
   $('prev').disabled = page === 0;
   $('next').textContent = page === last ? '完成・回書架' : !page ? '開始冒險 →' : intro ? '進入本章 →' : '下一頁 →';
-  for (const b of $('toc').children) b.classList.toggle('active', Number(b.dataset.page) === (entry?.start || 0));
   renderChallenge(p);
   updateCount();
   renderMode();
@@ -371,19 +370,11 @@ function jump() {
   if (Number.isFinite(n)) go(clamp(n, 1, last));
   else $('pageNum').value = page || '';
 }
-function toggleToc(open) {
-  $('toc').hidden = !open;
-  $('tocButton').setAttribute('aria-expanded', String(open));
-}
-function chapterButton(title, start) {
-  const b = button(null, () => { toggleToc(false); go(start, !!start); });
-  b.dataset.page = start;
-  b.append(el('span',title),el('small',start || ''));
-  $('toc').append(b);
-}
-chapterButton('封面', 0);
-for (const c of data.chapters) chapterButton(c.title, c.pages[0].id);
-$('tocButton').onclick = () => toggleToc($('toc').hidden);
+window.storyIndex={
+  current:()=>page, opening:()=>intro, source:()=>({pages,chapters:data.chapters}), record:()=>state, save,
+  go:(n,opener)=>go(n,opener),
+  hold:()=>{ if(transition!==null)resetAudio(); }
+};
 $('back').onclick = back;
 $('prev').onclick = backward;
 $('next').onclick = () => forward();
@@ -410,7 +401,7 @@ $('full').onclick = async () => {
 };
 document.addEventListener('keydown', e => {
   if ($('modal').open || $('wordDialog').open || e.altKey || e.metaKey || e.ctrlKey) return;
-  if (e.key === 'Escape') toggleToc(false);
+  if (document.querySelector('dialog[open]')) return;
   if (['INPUT','SELECT','TEXTAREA','AUDIO','BUTTON'].includes(document.activeElement?.tagName)) return;
   if (e.key === 'ArrowRight') forward();
   if (e.key === 'ArrowLeft') backward();
@@ -438,7 +429,14 @@ if (!document.querySelector('script[src^="reader-v2.js"]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = 'reader-v2.css?v=2';
-  const reader = document.createElement('script');
-  reader.src = 'reader-v2.js?v=2';
-  document.head.append(link, reader);
+  const contentsStyle = document.createElement('link');
+  contentsStyle.rel = 'stylesheet';
+  contentsStyle.href = 'contents.css?v=2.1';
+  document.head.append(link, contentsStyle);
+  for (const url of ['contents.js?v=2.1','reader-v2.js?v=2.1']) {
+    const script=document.createElement('script');
+    script.async=false;
+    script.src=url;
+    document.head.append(script);
+  }
 }
