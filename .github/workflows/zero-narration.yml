@@ -1,0 +1,34 @@
+name: Platform Zero • 102 narrated pages
+on:
+  push:
+    branches: [book/platform-zero-audio]
+    paths: ['.github/workflows/zero-narration.yml','books/zero/story.js','tools/zero_audio.py']
+permissions:
+  contents: write
+concurrency:
+  group: platform-zero-audio-narration
+  cancel-in-progress: false
+jobs:
+  narrate:
+    if: github.ref == 'refs/heads/book/platform-zero-audio'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 tools/zero_audio.py --validate
+      - name: Narrate all 102 pages and endings
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: python3 tools/zero_audio.py
+      - run: python3 tools/zero_audio.py --check
+      - name: Save new Platform Zero audio for this branch
+        if: always()
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- books/zero/audio
+          git diff --cached --quiet && exit 0
+          git commit -m "Narrate Platform Zero including alternate endings with Taiwan Mandarin voices"
+          git push origin HEAD:refs/heads/book/platform-zero-audio
+          git ls-files -s books/zero/audio
