@@ -18,8 +18,10 @@
 <script defer src="contents.js?v=2.1"></script>
 <script defer src="reader-v2.js?v=2.1"></script>
 <script defer src="books/dino/cues.js?v=1"></script>
-<script defer src="books/dino/motion.js?v=1"></script>
-<link rel="stylesheet" href="books/dino/motion.css?v=1">
+<script defer src="books/dino/scenes.js?v=2"></script>
+<script defer src="books/dino/motion.js?v=2"></script>
+<link rel="stylesheet" href="books/zero/motion.css?v=1">
+<link rel="stylesheet" href="books/dino/motion.css?v=2">
 </head>
 <body>
 <header>
@@ -35,9 +37,18 @@
 </header>
 <nav id="toc" hidden aria-label="章節目錄"></nav>
 <p id="saveAlert" role="alert" hidden></p>
+<div id="listenModes" hidden>
+<div class="z-modes" role="group" aria-label="朗讀模式">
+<button type="button" data-mode="still">靜態閱讀</button>
+<button type="button" data-mode="live">動態朗讀</button>
+<button type="button" data-mode="eco">省電模式</button>
+</div>
+<small id="cueHint">點句子重聽</small>
+<button type="button" id="repeatPage" aria-label="從本頁開頭重播" title="從本頁開頭重播"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.4 7"/></svg>重播</button>
+</div>
 <main id="reader">
 <div id="art">
-<button id="picture" aria-label="放大插圖"></button>
+<button id="picture" aria-label="放大插圖"><canvas id="kinetic" width="720" height="720" aria-hidden="true" hidden></canvas></button>
 <button id="found" hidden></button>
 </div>
 <article>
