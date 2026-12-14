@@ -32,6 +32,53 @@ def check(p, url):
     assert p.locator('#plate').is_visible()
     p.click('.begin')
     assert save()['visited']==[1]
+    assert p.is_visible('#listenModes')
+    assert p.locator('.z-phrase').count()>8
+    # Native tap into a new audio element, pause, scrub and switch modes.
+    p.click('[data-mode="live"]')
+    p.click('.z-phrase[data-cue="4"]')
+    p.wait_for_function("()=>document.querySelector('audio').currentTime>11.6")
+    p.wait_for_selector('#kinetic:visible')
+    p.click('#audioPlay')
+    p.wait_for_function("()=>document.querySelector('audio').paused")
+    p.eval_on_selector('#audioSeek',"e=>{e.value='16.5';e.dispatchEvent(new Event('input'))}")
+    p.wait_for_selector('.z-current[data-cue="7"]')
+    assert '校園廣播' in p.inner_text('.z-current[data-cue="7"]')
+    p.click('[data-mode="eco"]')
+    assert not p.is_visible('#kinetic') and p.is_visible('.z-current')
+    p.click('[data-mode="still"]')
+    assert not p.is_visible('#kinetic') and not p.locator('.z-current').count()
+    p.click('[data-mode="live"]')
+    p.wait_for_selector('#kinetic:visible')
+    assert abs(p.evaluate("document.querySelector('audio').currentTime")-16.5)<.2
+    p.click('#repeatPage')
+    p.wait_for_function("()=>{let a=document.querySelector('audio');return !a.paused&&a.currentTime>0&&a.currentTime<3}")
+    p.click('#stop')
+    p.wait_for_selector('#kinetic', state='hidden')
+    p.click('.inline-word')
+    p.wait_for_selector('#wordDialog[open]')
+    p.click('#closeWord')
+    assert p.evaluate("document.querySelector('audio').paused")
+    print('Cue start, pause, seek, highlight, mode switching, restart and vocabulary OK')
+    total=p.evaluate("""async()=>{
+        const c=document.createElement('canvas');
+        c.width=384;c.height=320;
+        const a=new Image(),pages=ZERO.pages.concat(ZERO.alternates);
+        let count=0;
+        for(let i=0;i<102;i++){
+          const page=pages[i],n=Math.min(i,99),times=ZERO_CUES[i].map(v=>v/100);
+          const pieces=page.lines.flatMap(([,s])=>s.match(/.+?(?:[，。！？：；…、]+[」』]*|$)/gu));
+          if(times.length!==pieces.length+1 || times.some((x,j)=>j>0&&x<=times[j-1]))throw Error('cue order '+i);
+          if(n%20===0){a.src='books/zero/a'+(1+Math.floor(n/20))+'.webp';await a.decode()}
+          const render=createTheatre(c,a);
+          const score=zeroChoreography(i+1,pieces,times);
+          const frames=score?score.events.map(([start,k,x,y,d])=>start+.45*d):times.slice(0,-1);
+          if(frames.length<3)throw Error('scene '+i);
+          for(const t of frames){render(n,t,score);count++}
+        }
+        return count
+    }""")
+    print('102 scores rendered including all three endings, sampled frames',total)
     jump(99)
     assert not p.locator('[data-broadcast="2"]').count()
     p.click('[data-broadcast="1"]')
@@ -63,6 +110,7 @@ def check(p, url):
     for n in range(1,101):
         jump(n)
         p.wait_for_function("()=>document.querySelector('#pageImage').naturalWidth>1000")
+        assert p.locator('.z-phrase').count()>0,n
         assert p.locator('.inline-word').count()>0,(n,'word')
         assert p.evaluate("()=>document.documentElement.scrollWidth<=innerWidth+1"),n
         if n in answers:

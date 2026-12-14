@@ -46,7 +46,7 @@ function say(t,kind='story'){
 }
 const interactiveBooks = [
   {
-    id:'zero',title:'第零號月台：消失的13分鐘',genre:'新書・時間循環',
+    id:'zero',title:'第零號月台：消失的13分鐘',genre:'動態朗讀・時間循環',
     subtitle:'10 章 · 100 頁 · 多角色配音',
     description:'七點半，時間又退回七點十七分。車票背後寫著「這已經是你第七次搭這班車了。」你認得自己的筆跡嗎？',
     cover:'books/zero/cover.webp',url:'zero.html',total:100,
