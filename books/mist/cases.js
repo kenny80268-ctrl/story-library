@@ -467,6 +467,6 @@ function bonus(){
  }
  showPage(0)
 }
-window.mistCase={count:m=>cluesFor(m).length,refresh,leave,intercept};
+window.mistCase={isTask:n=>pagesInBook.includes(n),count:m=>cluesFor(m).length,refresh,leave,intercept};
 if(inMist())refresh();else if(!book)shelf();
 })();

@@ -95,7 +95,7 @@ function changeProgress(b, reset) {
     // Standalone readers use page zero for the cover. Collections derive from answers.
     data.page = 0;
     if (b.id === 'guozi') data.chapterIntro = false;
-    if (reset) data[b.records] = {};
+    if (reset) { data[b.records] = {}; delete data.visited; }
   } else if (reset) {
     // The original reader shares storage with other stories and reading preferences.
     delete data[b.id];
@@ -173,9 +173,9 @@ function appendBook(root, b) {
     }
     const total = b.url ? (b.total || 80) : b.pages.length;
     const n = Math.min(total, Math.max(0, Math.trunc(Number(b.url ? data.page : data[b.id]?.page) || 0)));
-    const hasRecords = b.id === 'island' ?
+    const hasRecords = Array.isArray(data.visited) && data.visited.length > 0 || (b.id === 'island' ?
       !!(Object.keys(data.adventure?.solved || {}).length || data.adventure?.endings?.length || data.adventure?.levels?.some(v=>v>0)) :
-      b.url ? Object.keys(data[b.records] || {}).length > 0 : quizKeys(data, b.id).length > 0 || !!data[b.id]?.investigation?.clues?.length;
+      b.url ? Object.keys(data[b.records] || {}).length > 0 : quizKeys(data, b.id).length > 0 || !!data[b.id]?.investigation?.clues?.length);
     const started = n > 0 || hasRecords;
     open.textContent = started ? b.resume : b.start;
     reset.disabled = !started;
@@ -201,7 +201,7 @@ function appendBook(root, b) {
       const badges = medalIds.filter(id => data.medals?.[id] === true).length;
       text = started ? text + ' · 徽章 ' + badges + '/17' : '17 個維修任務 · 多角色配音';
     }
-    if (!n && hasRecords && b.id === 'guozi') text += ' · 已保留答題紀錄和收藏';
+    if (!n && b.id === 'guozi' && Object.keys(data.answers || {}).length) text += ' · 已保留答題紀錄和收藏';
     label.textContent = text;
   }
   function read() {
@@ -246,7 +246,7 @@ function shelf() {
   window.scrollTo(0,0);
 }
 window.addEventListener('pageshow',e=>{if(e.persisted&&!book)shelf()});
-function openBook(b,p){book=b;page=p;mode=!!store.textMode;document.body.classList.add('reading');$('library').hidden=true;$('reader').hidden=false;$('bookTitle').textContent=b.title;$('pageTotal').textContent=' / '+b.pages.length;$('pageNum').max=b.pages.length;$('pdf').href=`books/${b.id}/book.pdf`;$('toc').hidden=true;$('tocButton').setAttribute('aria-expanded','false');const toc=$('toc');toc.replaceChildren();for(const item of b.toc){const btn=el('button',undefined,'ghost');btn.dataset.page=item.page;btn.append(el('span',item.title),el('small',String(item.page)));btn.onclick=()=>{setPage(item.page);toc.hidden=true;$('tocButton').setAttribute('aria-expanded','false')};toc.append(btn)}setPage(p)}
+function openBook(b,p){book=b;page=p;mode=!!store.textMode;document.body.classList.add('reading');$('library').hidden=true;$('reader').hidden=false;$('bookTitle').textContent=b.title;$('pageTotal').textContent=' / '+b.pages.length;$('pageNum').max=b.pages.length;$('pdf').href=`books/${b.id}/book.pdf`;setPage(p)}
 function showWord(v){stopVoice();activeWord=v;$('wordTitle').textContent=v.word;$('zhuyin').textContent=v.zhuyin;$('meaning').textContent=v.meaning;if(!$('wordDialog').open)$('wordDialog').showModal()}
 function richParagraph(t,vs){const p=el('p');let cursor=0;while(cursor<t.length){let hits=vs.map(v=>({v,i:t.indexOf(v.word,cursor)})).filter(x=>x.i>=0).sort((a,b)=>a.i-b.i||b.v.word.length-a.v.word.length);if(!hits.length){p.append(document.createTextNode(t.slice(cursor)));break}const {v,i}=hits[0];p.append(document.createTextNode(t.slice(cursor,i)));const btn=el('button',v.word,'inline-word');btn.onclick=()=>showWord(v);p.append(btn);cursor=i+v.word.length}return p}
 
@@ -328,14 +328,14 @@ function syncQuizMode(){
 }
 
 function renderMode(){ $('textPage').hidden=!mode;$('readerBody').classList.toggle('text-mode',mode);$('viewMode').textContent=mode?'回到圖文頁':'文字模式';$('viewMode').setAttribute('aria-pressed',String(mode));store.textMode=mode;save();syncQuizMode()}
-function setPage(n){if(!book)return;stopVoice();n=Number(n);if(!Number.isFinite(n))n=page;page=Math.max(1,Math.min(book.pages.length,Math.trunc(n)));const d=book.pages[page-1],src=path(book,page),img=$('pageImage');img.src=src;img.alt=`${book.title} 第${page}頁：${d.title}`;img.classList.remove('turn');void img.offsetWidth;img.classList.add('turn');$('pageTitle').textContent=d.title;$('paragraphs').replaceChildren(...d.paragraphs.map(t=>richParagraph(t,d.vocab)));$('vocabWords').replaceChildren();$('vocabBox').hidden=!d.vocab.length;for(const v of d.vocab){const btn=el('button',v.word+'　'+v.zhuyin);btn.append(el('span',v.meaning));btn.onclick=()=>showWord(v);$('vocabWords').append(btn)}const part=book.toc.filter(t=>t.page<=page).at(-1);$('chapter').textContent=part?.title||d.title;$('pageNum').value=page;$('progressBar').style.width=page/book.pages.length*100+'%';$('prev').disabled=page===1;$('next').disabled=false;$('next').textContent=page===book.pages.length?'完成・回書架':'下一頁 →';for(const btn of $('toc').children)btn.classList.toggle('active',Number(btn.dataset.page)===part?.page);store[book.id]={...store[book.id],page};store.lastBook=book.id;save();history.replaceState(null,'',`#${book.id}/${page}`);quizOriginal=false;if(currentQuiz())renderQuiz();renderMode();syncAiAudio();window.mistCase?.refresh();window.ReaderUI?.render();window.scrollTo(0,0);if(page<book.pages.length){const pre=new Image();pre.src=path(book,page+1)}}
+function setPage(n){if(!book)return;stopVoice();n=Number(n);if(!Number.isFinite(n))n=page;page=Math.max(1,Math.min(book.pages.length,Math.trunc(n)));const d=book.pages[page-1],src=path(book,page),img=$('pageImage');img.src=src;img.alt=`${book.title} 第${page}頁：${d.title}`;img.classList.remove('turn');void img.offsetWidth;img.classList.add('turn');$('pageTitle').textContent=d.title;$('paragraphs').replaceChildren(...d.paragraphs.map(t=>richParagraph(t,d.vocab)));$('vocabWords').replaceChildren();$('vocabBox').hidden=!d.vocab.length;for(const v of d.vocab){const btn=el('button',v.word+'　'+v.zhuyin);btn.append(el('span',v.meaning));btn.onclick=()=>showWord(v);$('vocabWords').append(btn)}const part=book.toc.filter(t=>t.page<=page).at(-1);$('chapter').textContent=part?.title||d.title;$('pageNum').value=page;$('progressBar').style.width=page/book.pages.length*100+'%';$('prev').disabled=page===1;$('next').disabled=false;$('next').textContent=page===book.pages.length?'完成・回書架':'下一頁 →';store[book.id]={...store[book.id],page};store.lastBook=book.id;save();history.replaceState(null,'',`#${book.id}/${page}`);quizOriginal=false;if(currentQuiz())renderQuiz();renderMode();syncAiAudio();window.mistCase?.refresh();window.ReaderUI?.render();window.scrollTo(0,0);if(page<book.pages.length){const pre=new Image();pre.src=path(book,page+1)}}
 function home(){history.replaceState(null,'','#home');shelf()}
 function forward(listen=false){
   if(window.mistCase?.intercept(listen))return;
   if(page>=book.pages.length)home();
   else {setPage(page+1);if(listen)playAi()}
 }
-$('back').onclick=home;$('prev').onclick=()=>setPage(page-1);$('next').onclick=()=>forward();$('go').onclick=()=>setPage($('pageNum').value);$('pageNum').addEventListener('keydown',e=>{if(e.key==='Enter')setPage(e.target.value)});$('tocButton').onclick=()=>{$('toc').hidden=!$('toc').hidden;$('tocButton').setAttribute('aria-expanded',String(!$('toc').hidden))};$('viewMode').onclick=()=>{if(currentQuiz()){quizOriginal=!quizOriginal;syncQuizMode()}else{mode=!mode;renderMode()}};$('speak').onclick=()=>{const d=book.pages[page-1];const q=currentQuiz();say(q&&!quizOriginal?q.questions.map((x,i)=>'第'+(i+1)+'題。'+x.q+' '+(x.options||[]).map((v,j)=>String.fromCharCode(65+j)+'。'+v).join(' ')).join('\n'):d.paragraphs.join('\n'))};$('stop').onclick=stopVoice;$('selectedSpeak').onclick=()=>{const t=window.ReaderUI?.selection() || window.getSelection()?.toString().trim();if(t)say(t);else $('voiceStatus').textContent='先長按或拖曳選取想聽的文字。'};$('wordSpeak').onclick=()=>{if(activeWord)say(activeWord.word,'word')};$('closeWord').onclick=()=>{$('wordDialog').close();stopVoice()};$('wordDialog').addEventListener('click',e=>{if(e.target===$('wordDialog'))$('wordDialog').close()});$('larger').onclick=()=>{readingSize=Math.min(34,readingSize+2);document.documentElement.style.setProperty('--reading-size',readingSize+'px')};$('smaller').onclick=()=>{readingSize=Math.max(16,readingSize-2);document.documentElement.style.setProperty('--reading-size',readingSize+'px')};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else $('voiceStatus').textContent='此裝置可使用 Safari 加入主畫面，或橫向／直向閱讀。'}catch{$('voiceStatus').textContent='此瀏覽器目前不支援全螢幕。'}};
+$('back').onclick=home;$('prev').onclick=()=>setPage(page-1);$('next').onclick=()=>forward();$('go').onclick=()=>setPage($('pageNum').value);$('pageNum').addEventListener('keydown',e=>{if(e.key==='Enter')setPage(e.target.value)});$('viewMode').onclick=()=>{if(currentQuiz()){quizOriginal=!quizOriginal;syncQuizMode()}else{mode=!mode;renderMode()}};$('speak').onclick=()=>{const d=book.pages[page-1];const q=currentQuiz();say(q&&!quizOriginal?q.questions.map((x,i)=>'第'+(i+1)+'題。'+x.q+' '+(x.options||[]).map((v,j)=>String.fromCharCode(65+j)+'。'+v).join(' ')).join('\n'):d.paragraphs.join('\n'))};$('stop').onclick=stopVoice;$('selectedSpeak').onclick=()=>{const t=window.ReaderUI?.selection() || window.getSelection()?.toString().trim();if(t)say(t);else $('voiceStatus').textContent='先長按或拖曳選取想聽的文字。'};$('wordSpeak').onclick=()=>{if(activeWord)say(activeWord.word,'word')};$('closeWord').onclick=()=>{$('wordDialog').close();stopVoice()};$('wordDialog').addEventListener('click',e=>{if(e.target===$('wordDialog'))$('wordDialog').close()});$('larger').onclick=()=>{readingSize=Math.min(34,readingSize+2);document.documentElement.style.setProperty('--reading-size',readingSize+'px')};$('smaller').onclick=()=>{readingSize=Math.max(16,readingSize-2);document.documentElement.style.setProperty('--reading-size',readingSize+'px')};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else $('voiceStatus').textContent='此裝置可使用 Safari 加入主畫面，或橫向／直向閱讀。'}catch{$('voiceStatus').textContent='此瀏覽器目前不支援全螢幕。'}};
 function theme(){document.body.classList.toggle('day',store.theme==='day');$('theme').textContent=store.theme==='day'?'☀ 日間':'☾ 夜間'}$('theme').onclick=()=>{store.theme=store.theme==='day'?'night':'day';save();theme()};theme();
 let touch=null;$('pageStage').addEventListener('touchstart',e=>{touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});$('pageStage').addEventListener('touchend',e=>{if(!touch||!book)return;let dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)dx<0?forward():setPage(page-1)},{passive:true});document.addEventListener('keydown',e=>{if(!book||document.querySelector('dialog[open]')||['INPUT','TEXTAREA','BUTTON'].includes(document.activeElement?.tagName))return;if(e.key==='ArrowRight'&&page<book.pages.length)forward();if(e.key==='ArrowLeft')setPage(page-1)});
 
@@ -384,5 +384,10 @@ aiAudio.addEventListener('ended',()=>{
 aiAudio.addEventListener('play',()=>{if(book&&trackFor()&&aiAudio.getAttribute('src')){if('speechSynthesis'in window)speechSynthesis.cancel();aiPlaying=true;$('voiceStatus').textContent='正在播放 AI 多角色配音'}});
 aiAudio.addEventListener('pause',()=>{if(aiPlaying&&!aiAudio.ended)$('voiceStatus').textContent='AI 配音已暫停'});
 aiAudio.addEventListener('error',()=>{if(aiPlaying&&aiAudio.getAttribute('src')){aiPlaying=false;$('voiceStatus').textContent='音檔尚未發布或載入失敗，可以使用裝置朗讀。'}});
+
+window.storyIndex={
+  current:()=>page, source:()=>book, record:()=>store[book.id], save,
+  go:n=>setPage(n)
+};
 
 function route(){const [id,p]=location.hash.slice(1).split('/'),b=books.find(b=>b.id===id);if(b)openBook(b,Number(p)||pos(b));else shelf()}window.addEventListener('hashchange',route);route();

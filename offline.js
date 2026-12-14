@@ -105,6 +105,10 @@
       for (const field of ['quizzes','answers','medals','adventure','mist']) {
         if(field in v && (!v[field] || typeof v[field]!=='object' || Array.isArray(v[field]))) throw Error();
       }
+      const visited=isMist?v.mist?.visited:v.visited;
+      if(visited!==undefined && (!Array.isArray(visited) || visited.length>(isMist?54:80) ||
+          visited.some(p=>!Number.isInteger(p) || p<1 || p>(isMist?54:80)) ||
+          new Set(visited).size!==visited.length))throw Error();
       if(isMist && v.mist?.investigation!==undefined){
         const rec=v.mist.investigation;
         if(!rec||!Array.isArray(rec.clues)||rec.clues.length>18||

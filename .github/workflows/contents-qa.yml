@@ -1,0 +1,66 @@
+name: Validate the chapter menu edition, existing quests and offline shelf
+on:
+  push:
+    branches: [reader/contents-21]
+permissions:
+  contents: read
+jobs:
+  shelf:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate package and content hashes
+        run: |
+          set -eu
+          for x in contents.js reader-v2.js guozi-reader.js books/*/reader.js books/mist/cases.js app.js adventurer.js offline.js; do node --check "$x"; done
+          python3 tools/dino_audio.py --check
+          git ls-files -s books/mist/cases.* app.js index.html adventurer.js offline.js
+          node --check offline.js
+          node --check shelf-worker.js
+          python3 tools/build_offline.py
+          python3 tools/build_offline.py --check
+          python3 - <<'PY'
+          import base64,zlib,pathlib,textwrap
+          data=base64.b64encode(zlib.compress(pathlib.Path('offline-library.json').read_bytes())).decode()
+          for line in textwrap.wrap(data, 850):
+              print('CHECKSUM_LIST '+line)
+          PY
+      - name: Prepare browser
+        run: |
+          python3 -m pip install --quiet playwright==1.57.0
+          if [ "${{ matrix.engine }}" = webkit ]; then
+            # Use only the Ubuntu archives for browser packages on this disposable runner.
+            if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
+              printf '%s\n' 'Dir::Etc::sourcelist "/etc/apt/sources.list.d/ubuntu.sources";' 'Dir::Etc::sourceparts "-";' | sudo tee /etc/apt/apt.conf.d/99-playwright-ubuntu
+            fi
+            python3 -m playwright install --with-deps webkit
+          fi
+      - name: Check existing shelf actions, saved positions and resets
+        if: matrix.engine == 'chromium'
+        run: python3 tools/test_shelf_actions.py
+      - name: Restore the offline shelf and play all five books
+        if: always()
+        run: python3 -u tools/test_offline.py ${{ matrix.engine }}
+      - name: Recheck reading and listening controls
+        if: always()
+        run: python3 -u tools/test_reader_v2.py ${{ matrix.engine }}
+  stories:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [guozi_reader, starcrew, island]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Read the story
+        run: python3 -u tools/test_${{ matrix.suite }}.py

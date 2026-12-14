@@ -303,11 +303,6 @@ function render() {
   $('prev').disabled = !page;
   $('next').textContent = !page ? '開始閱讀 →' : page===last ? '完成・回書架' : '下一頁 →';
   $('progressBar').style.width = page/last*100+'%';
-  for (const b of $('toc').querySelectorAll('button')) {
-    b.classList.toggle('active', Number(b.dataset.page)===page);
-    if (Number(b.dataset.page)===page) b.setAttribute('aria-current','page');
-    else b.removeAttribute('aria-current');
-  }
   renderMode();
   syncControls();
   $('speak').hidden = !page || !!track();
@@ -318,7 +313,6 @@ function render() {
 }
 function go(n, resume=false) {
   resetAudio();
-  toggleToc(false);
   page=clamp(n,0,last);
   render();
   window.scrollTo(0,0);
@@ -335,36 +329,9 @@ function jump() {
   if (Number.isFinite(n)) go(clamp(n, 1, last));
   else $('pageNum').value = page || '';
 }
-function toggleToc(open) {
-  $('toc').hidden = !open;
-  if (open) {
-    $('toc').querySelectorAll('details').forEach((d,i)=>{ d.open=page>0 && i===chapterOf(page); });
-    const active=$('toc').querySelector('.active');
-    if (active) $('toc').scrollTop=active.offsetTop-110;
-  }
-  $('tocButton').setAttribute('aria-expanded', String(open));
-}
-function chapterButton(parent,title,n) {
-  const b=button(null,()=>go(n));
-  b.dataset.page=n;
-  b.append(el('span',title),el('small',n || ''));
-  parent.append(b);
-}
-chapterButton($('toc'),'封面',0);
-data.chapters.forEach((title,i)=>{
-  const section=el('details');
-  section.name='chapters';
-  const summary=el('summary',heading(i));
-  summary.append(el('small',(i*10+1)+' – '+(i*10+10)));
-  section.append(summary);
-  const list=el('div',null,'chapter-pages');
-  pages.slice(i*10,i*10+10).forEach((p,j)=>{
-    chapterButton(list,(p.task?'✦ ':'')+p.title,i*10+j+1);
-  });
-  section.append(list);
-  $('toc').append(section);
-});
-$('tocButton').onclick = () => toggleToc($('toc').hidden);
+window.storyIndex={
+  current:()=>page, source:()=>data, record:()=>state, save, go:n=>go(n)
+};
 $('back').onclick = back;
 $('prev').onclick = backward;
 $('next').onclick = () => forward();
@@ -391,7 +358,7 @@ $('full').onclick = async () => {
 };
 document.addEventListener('keydown', e => {
   if ($('modal').open || $('wordDialog').open || e.altKey || e.metaKey || e.ctrlKey) return;
-  if (e.key === 'Escape') toggleToc(false);
+  if (document.querySelector('dialog[open]')) return;
   if (['INPUT','SELECT','TEXTAREA','AUDIO','BUTTON'].includes(document.activeElement?.tagName)) return;
   if (e.key === 'ArrowRight') forward();
   if (e.key === 'ArrowLeft') backward();

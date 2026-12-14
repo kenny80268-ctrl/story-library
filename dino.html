@@ -12,9 +12,11 @@
 <script defer src="books/dino/story.js?v=1"></script>
 <script defer src="books/dino/field.js?v=1"></script>
 <script defer src="books/dino/audio/manifest.js?v=1"></script>
-<script defer src="books/dino/reader.js?v=2"></script>
+<script defer src="books/dino/reader.js?v=4"></script>
 <link rel="stylesheet" href="reader-v2.css?v=2">
-<script defer src="reader-v2.js?v=2"></script>
+<link rel="stylesheet" href="contents.css?v=2.1">
+<script defer src="contents.js?v=2.1"></script>
+<script defer src="reader-v2.js?v=2.1"></script>
 </head>
 <body>
 <header>
@@ -26,7 +28,9 @@
 <button id="album" aria-haspopup="dialog">圖鑑</button>
 <button id="settings" aria-label="閱讀設定" aria-haspopup="dialog">大小</button>
 </div>
+<button id="tocButton" aria-expanded="false">☰ 目錄</button>
 </header>
+<nav id="toc" hidden aria-label="章節目錄"></nav>
 <p id="saveAlert" role="alert" hidden></p>
 <main id="reader">
 <div id="art">

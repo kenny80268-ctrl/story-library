@@ -82,7 +82,7 @@ def test(base, session):
     js("click('stop')")
     expect("a.paused && a.hidden && !a.hasAttribute('src')")
     print("Real MP3 play/pause/resume/single/continuous/stop OK", flush=True)
-    js("click('tocButton');by('toc').children[2].click()")
+    js("click('tocButton');by('toc').querySelectorAll('details')[1].querySelector('summary').click();by('toc').querySelectorAll('[data-opening]')[1].click()")
     expect("by('toc').hidden && by('pageNum').value==='11' && by('chapter').textContent.includes('扉頁')")
     js("click('prev');click('audioPlay')")
     finish()
