@@ -148,6 +148,14 @@ def verify(ctx, server, url, restart=None):
             page.locator('.quiz-option').first.click()
             assert page.locator('.quiz-option[aria-pressed=true]').count()==1
         elif book=='island':
+            jump(2)
+            page.click('[data-mode="live"]')
+            page.click('#paragraphs .z-phrase[data-cue="5"]')
+            page.wait_for_function("()=>document.querySelector('audio').currentTime>10.6")
+            page.wait_for_selector('#kinetic:visible')
+            page.wait_for_selector('.z-current')
+            page.click('#stop')
+            print('Cold offline Island motion and tapped replay OK')
             jump(4)
             page.click('[data-pick="0"]')
             assert page.locator('#challenge .solved').count()

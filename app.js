@@ -62,7 +62,7 @@ const interactiveBooks = [
     start: '選一顆蛋 →', resume: '繼續探索 →'
   },
   {
-    id: 'island', title: '無人島生存100天', genre: '海島探險・AI 有聲版',
+    id: 'island', title: '無人島生存100天', genre: '海島探險・動態朗讀',
     subtitle: '海螺裡的約定 · 8 章 · 80 頁',
     description: '一百天後，回家的船只剩一格行李。收集物資、建造營地，和小逗一起找回三種聲音。',
     cover: 'books/island/cover.webp', url: 'island.html',

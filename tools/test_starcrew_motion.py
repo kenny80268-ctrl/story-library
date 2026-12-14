@@ -29,9 +29,6 @@ def check_crew(p, base, engine):
         p.set_viewport_size(dict(width=w,height=h))
         p.evaluate("window.scrollTo(0,0)")
         p.wait_for_function("()=>!document.querySelector('#kinetic').hidden")
-        if w in (390,1024) and engine=='chromium':
-            import base64,textwrap
-            for line in textwrap.wrap(base64.b64encode(p.screenshot(type='jpeg',quality=78)).decode(),840):print('CREW_IMG_'+str(w)+' '+line)
         assert p.evaluate("""()=>{
           const r=id=>document.getElementById(id).getBoundingClientRect(),a=r('pageImage'),b=r('kinetic');
           return a.width>130&&['x','y','width','height'].every(k=>Math.abs(a[k]-b[k])<1.1)

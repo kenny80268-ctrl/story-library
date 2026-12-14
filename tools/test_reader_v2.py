@@ -122,6 +122,10 @@ if __name__=='__main__':
             crew=browser.new_page(viewport=dict(width=820,height=1180),is_mobile=True,has_touch=True)
             check_crew(crew,url,engine)
             crew.close()
+            from test_island_motion import check_island
+            isle=browser.new_page(viewport=dict(width=820,height=1180),is_mobile=True,has_touch=True)
+            check_island(isle,url,engine)
+            isle.close()
             check(page,url)
         finally:
             browser.close()
