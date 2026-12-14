@@ -54,7 +54,7 @@ const interactiveBooks = [
     start:'搭上列車 →',resume:'繼續旅程 →'
   },
   {
-    id: 'dino', title: '恐龍島：失落的實驗室', genre: '恐龍養成冒險',
+    id: 'dino', title: '恐龍島：失落的實驗室', genre: '恐龍養成・動態朗讀',
     subtitle: '64 幕分支故事 · 多角色配音',
     description: '一顆石頭打了個嗝，爸爸手機上跳出一封來自三千年前的信。選一顆蛋，帶著小恐龍去找失落的約定。',
     cover: 'books/dino/cover.webp', url: 'dino.html', total: 64,
