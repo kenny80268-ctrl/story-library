@@ -1,4 +1,4 @@
-// The journal is separate from all five reader saves. Re-reading never subtracts XP.
+// The journal is separate from all six reader saves. Re-reading never subtracts XP.
 (() => {
 'use strict';
 const id='story-explorer-v1', dialog=$('journal'), pane=$('journalBody');
@@ -12,7 +12,8 @@ const missions=[
  ['國字大師','國字咒術師','收齊 17 關的咒術和道具，分岔關任選一條路',17,80,'📜'],
  ['天才工程師','星際維修小隊','完成 17 個維修任務',17,80,'⚙️'],
  ['生存專家','無人島生存100天','收集 3 個不同結局',3,80,'🏝️'],
- ['恐龍博士','恐龍島','找齊 30 張恐龍圖鑑',30,64,'🦕']
+ ['恐龍博士','恐龍島','找齊 30 張恐龍圖鑑',30,64,'🦕'],
+ ['時間聽眾','第零號月台','在車票簿找到 30 條線索',30,100,'🎙️']
 ];
 let profile,xp,level,stars,canWrite;
 const num=(x,cap)=>Number.isInteger(x)&&x>=0&&x<=cap?x:0;
@@ -23,14 +24,15 @@ function gather(){
   canWrite=true;
   const old=data(id);
   const mist=data('story-library-v1'), guozi=data('guozi-s1-preview-v1'), star=data('story-starcrew-01'),
-    island=data('story-island-100-v1'), dino=data('story-dino-v1').adventure;
-  const progress=[mist.mist?.page,guozi.page,star.page,island.page,unique(dino?.seen,1,64)];
+    island=data('story-island-100-v1'), dino=data('story-dino-v1').adventure, zero=data('story-zero-v1');
+  const progress=[mist.mist?.page,guozi.page,star.page,island.page,unique(dino?.seen,1,64),unique(zero.visited,1,100)];
   const results=[
     QUIZZES['mist/53'].questions.filter((q,i)=>q.options&&mist.quizzes?.['mist/53']?.[i]===q.correct).length,
     Object.entries(spells).filter(([p,c])=>c===null?[0,1].includes(guozi.answers?.[p]):guozi.answers?.[p]===c).length,
     medalIds.filter(k=>star.medals?.[k]===true).length,
     unique(island.adventure?.endings,0,2),
-    unique(dino?.cards,0,29)
+    unique(dino?.cards,0,29),
+    Math.min(30,unique(zero.rail?.solved,1,99))
   ];
   profile={name:label(old.name),face:0,coat:0,read:[],earned:[]};
   const found=Math.max(num(old.mistClues,18),window.mistCase?.count(mist.mist)||0);
@@ -73,11 +75,11 @@ function show(){
   $('passport').hidden=false;
   $('portrait').replaceChildren(portrait(profile.face,profile.coat));
   $('heroName').textContent=profile.name||'小小冒險家';
-  $('level').textContent='Lv. '+level+'　'+(stars===5?'傳說冒險家':ranks[level-1]);
+  $('level').textContent='Lv. '+level+'　'+(stars>=5?'傳說冒險家':ranks[level-1]);
   const next=levels[level],base=levels[level-1];
   $('xpBar').style.width=(next?100*(xp-base)/(next-base):100)+'%';
   $('xp').textContent=canWrite?xp+' XP　'+(next?'再 '+(next-xp)+' XP 升級':'已達最高等級'):'無法儲存護照，請確認裝置設定';
-  $('achieve').textContent='✦ 成就 '+stars+'/5';
+  $('achieve').textContent='✦ 成就 '+stars+'/'+missions.length;
   $('dress').textContent=profile.name?'角色換裝':'建立角色';
 }
 function open(title){
@@ -88,7 +90,7 @@ function open(title){
 function badges(){
   open('冒險家成就');
   const cap=el('div',undefined,'prize');
-  cap.append(portrait(profile.face,profile.coat),el('b',stars===5?'★ 傳說冒險家':'集滿五枚徽章，成為傳說冒險家！'));
+  cap.append(portrait(profile.face,profile.coat),el('b',stars>=5?'★ 傳說冒險家':'集滿五枚徽章，成為傳說冒險家！'));
   pane.append(cap);
   missions.forEach(([name,book,goal,max,,symbol],i)=>{
     const n=profile.earned[i],done=n===max;
@@ -98,7 +100,7 @@ function badges(){
     if(i===0)item.append(el('p','霧鎮線索 '+(profile.mistClues||0)+'/18 · '+(profile.mistClues===18?'已解鎖墨墨頭像':'每條 5 XP，集齊解鎖墨墨頭像')));
     pane.append(item);
   });
-  pane.append(el('p','回書架時結算。前四本按書架記住的最遠頁碼，恐龍島按已讀的不同場景，每頁或每幕 1 XP。每項挑戰的最佳進度每格 5 XP，每枚徽章另加 40 XP。重讀和重置單本都不會重複加分或扣分。','fine'));
+  pane.append(el('p','回書架時結算。前四本按書架記住的最遠頁碼，恐龍島與第零號月台按讀過的不同場景或頁面，每頁或每幕 1 XP。每項挑戰的最佳進度每格 5 XP，每枚徽章另加 40 XP。重讀和重置單本都不會重複加分或扣分。','fine'));
 }
 function dress(){
   open('我的冒險家');

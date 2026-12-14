@@ -50,7 +50,7 @@ def check(p,url):
           return errors;
         }""")
         assert not dims,(book,w,h,dims)
-    for book,n,speaker in [('mist',6,'墨墨'),('guozi',2,'小宇'),('island',1,'小米'),('starcrew',1,'阿澈'),('dino',1,'阿澄')]:
+    for book,n,speaker in [('mist',6,'墨墨'),('guozi',2,'小宇'),('island',1,'小米'),('starcrew',1,'阿澈'),('dino',1,'阿澄'),('zero',1,'阿澈')]:
         print('Testing',book)
         p.click('[data-book='+book+'] .primary')
         p.wait_for_selector('.r-prose')

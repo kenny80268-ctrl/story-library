@@ -46,7 +46,15 @@ function say(t,kind='story'){
 }
 const interactiveBooks = [
   {
-    id: 'dino', title: '恐龍島：失落的實驗室', genre: '新書・恐龍養成冒險',
+    id:'zero',title:'第零號月台：消失的13分鐘',genre:'新書・時間循環',
+    subtitle:'10 章 · 100 頁 · 多角色配音',
+    description:'七點半，時間又退回七點十七分。車票背後寫著「這已經是你第七次搭這班車了。」你認得自己的筆跡嗎？',
+    cover:'books/zero/cover.webp',url:'zero.html',total:100,
+    key:'story-zero-v1',records:'rail',loss:'車票簿、線索和廣播結局',
+    start:'搭上列車 →',resume:'繼續旅程 →'
+  },
+  {
+    id: 'dino', title: '恐龍島：失落的實驗室', genre: '恐龍養成冒險',
     subtitle: '64 幕分支故事 · 多角色配音',
     description: '一顆石頭打了個嗝，爸爸手機上跳出一封來自三千年前的信。選一顆蛋，帶著小恐龍去找失落的約定。',
     cover: 'books/dino/cover.webp', url: 'dino.html', total: 64,
@@ -173,7 +181,7 @@ function appendBook(root, b) {
     }
     const total = b.url ? (b.total || 80) : b.pages.length;
     const n = Math.min(total, Math.max(0, Math.trunc(Number(b.url ? data.page : data[b.id]?.page) || 0)));
-    const hasRecords = Array.isArray(data.visited) && data.visited.length > 0 || (b.id === 'island' ?
+    const hasRecords = Array.isArray(data.visited) && data.visited.length > 0 || (b.id==='zero' ? !!(data.rail?.solved?.length||data.rail?.ends?.length||data.rail?.paths?.length) : b.id === 'island' ?
       !!(Object.keys(data.adventure?.solved || {}).length || data.adventure?.endings?.length || data.adventure?.levels?.some(v=>v>0)) :
       b.url ? Object.keys(data[b.records] || {}).length > 0 : quizKeys(data, b.id).length > 0 || !!data[b.id]?.investigation?.clues?.length);
     const started = n > 0 || hasRecords;
@@ -184,6 +192,10 @@ function appendBook(root, b) {
     if (b.id === 'mist') {
       const found=window.mistCase?.count(data.mist)||0;
       text=started ? text+' · 線索 '+found+'/18' : '18 個解謎任務 · 6 枚徽記 · 隱藏番外篇';
+    }
+    if (b.id === 'zero') {
+      text = started ? text+' · 線索 '+(data.rail?.solved?.length||0)+'/30 · 結局 '+(data.rail?.ends?.length||0)+'/3'
+                     : '30 條線索 · 4 次換車廂 · 3 種結局';
     }
     if (b.id === 'dino') {
       const seen = Array.isArray(data.adventure?.seen) ? data.adventure.seen : [];
@@ -236,11 +248,11 @@ function shelf() {
   $('reader').hidden = true;
   const root = $('books');
   root.replaceChildren();
-  appendBook(root, interactiveBooks.find(b=>b.id==='dino'));
+  appendBook(root, interactiveBooks.find(b=>b.id==='zero'));
   for (const b of books.filter(b => b.id !== 'magic')) {
     appendBook(root, {...b, key: KEY, cover: path(b,1), loss: '閱讀挑戰的答案', start: '打開故事 →', resume: '繼續閱讀 →'});
   }
-  for (const b of interactiveBooks) if(b.id!=='dino')appendBook(root, b);
+  for (const b of interactiveBooks) if(b.id!=='zero')appendBook(root, b);
   window.dispatchEvent(new Event('shelf-ready'));
   $('count').textContent = root.children.length + ' 本故事';
   window.scrollTo(0,0);

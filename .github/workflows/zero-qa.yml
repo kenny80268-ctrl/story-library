@@ -1,0 +1,228 @@
+name: Validate Platform Zero, existing quests and offline shelf
+on:
+  push:
+    branches: [reader/zero-qa]
+permissions:
+  contents: read
+jobs:
+  shelf:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate package and content hashes
+        run: |
+          set -eu
+          for x in contents.js reader-v2.js guozi-reader.js books/*/reader.js books/mist/cases.js app.js adventurer.js offline.js; do node --check "$x"; done
+          python3 tools/dino_audio.py --check
+          python3 tools/zero_audio.py --check
+          git ls-files -s books/zero/audio
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          files=list(Path('books/zero/audio').glob('*.mp3'))
+          dur=[f.stat().st_size/6000 for f in files]
+          print('MP3 check',len(dur),min(dur),max(dur),sum(dur))
+          assert len(dur)==102 and min(dur)>4
+          PY
+          git ls-files -s books/mist/cases.* app.js index.html adventurer.js offline.js
+          node --check offline.js
+          node --check shelf-worker.js
+          python3 tools/build_offline.py
+          python3 tools/build_offline.py --check
+          python3 - <<'PY'
+          import base64,zlib,pathlib,textwrap
+          data=base64.b64encode(zlib.compress(pathlib.Path('offline-library.json').read_bytes())).decode()
+          for line in textwrap.wrap(data, 850):
+              print('CHECKSUM_LIST '+line)
+          PY
+      - name: Prepare browser
+        run: |
+          python3 -m pip install --quiet playwright==1.57.0
+          if [ "${{ matrix.engine }}" = webkit ]; then
+            # Use only the Ubuntu archives for browser packages on this disposable runner.
+            if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
+              printf '%s\n' 'Dir::Etc::sourcelist "/etc/apt/sources.list.d/ubuntu.sources";' 'Dir::Etc::sourceparts "-";' | sudo tee /etc/apt/apt.conf.d/99-playwright-ubuntu
+            fi
+            python3 -m playwright install --with-deps webkit
+          fi
+      - name: Ride the time loop, collect clues and replay all three broadcasts
+        run: python3 -u tools/test_zero.py ${{ matrix.engine }}
+      - name: Test chapter menus
+        if: always() and protected branches
+        run: python3 -u tools/test_contents.py ${{ matrix.engine }}
+      - name: Verify all investigations and bonus story
+        if: always()
+        run: python3 -u tools/test_mist.py ${{ matrix.engine }}
+      - name: Verify the dinosaur routes, all endings and achievements
+        if: always()
+        run: python3 -u tools/test_dino.py ${{ matrix.engine }}
+      - name: Check existing shelf actions, saved positions and resets
+        if: always() && matrix.engine == 'chromium'
+        run: python3 tools/test_shelf_actions.py
+      - name: Restore the offline shelf and play all six books
+        if: always()
+        run: python3 -u tools/test_offline.py ${{ matrix.engine }}
+      - name: Recheck reading and listening controls
+        if: always()
+        run: python3 -u tools/test_reader_v2.py ${{ matrix.engine }}
+  stories:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [island,starcrew,guozi_reader]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Read the story
+        run: python3 -u tools/test_${{ matrix.suite }}.py
+
+  upgrade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          path: v5
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          path: v4
+          ref: d8fb45bd31d4053250529ee53ae40b19386fc602
+      - name: Prepare and verify upgrade
+        run: |
+          set -eu
+          python3 v5/tools/build_offline.py
+          python3 -m pip install -q playwright==1.57.0 pillow
+          if ! fc-list :lang=zh-tw | grep -q .; then
+            if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
+              printf '%s\n' 'Dir::Etc::sourcelist "/etc/apt/sources.list.d/ubuntu.sources";' 'Dir::Etc::sourceparts "-";' | sudo tee /etc/apt/apt.conf.d/99-ubuntu
+            fi
+            sudo apt-get update -q > /dev/null
+            sudo apt-get install -y fonts-noto-cjk > /dev/null
+          fi
+          python3 -u - <<'PY'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from shutil import which
+          from functools import partial
+          import threading,sys,os
+          from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+          from playwright.sync_api import sync_playwright
+          from PIL import Image
+          import base64,io,textwrap
+          class H(SimpleHTTPRequestHandler):
+              def log_message(self,*a):pass
+              def end_headers(self):
+                  self.send_header('Cache-Control','no-store')
+                  super().end_headers()
+          
+          def shot(title):
+              p.wait_for_timeout(350)
+              img=Image.open(io.BytesIO(p.screenshot()))
+              img.thumbnail((545,696))
+              b=io.BytesIO()
+              img.convert('RGB').save(b,'JPEG',quality=63,optimize=True)
+              for part in textwrap.wrap(base64.b64encode(b.getvalue()).decode(),900):
+                  print('VIEW_'+title+' '+part)
+          
+          with TemporaryDirectory() as tmp, sync_playwright() as pw:
+              link=Path(tmp)/'story-library'
+              link.symlink_to(Path('v4').resolve(),target_is_directory=True)
+              http=ThreadingHTTPServer(('127.0.0.1',0),partial(H,directory=tmp))
+              threading.Thread(target=http.serve_forever,daemon=True).start()
+              url=f'http://127.0.0.1:{http.server_port}/story-library/'
+              b=pw.chromium.launch(executable_path=which('google-chrome'),args=['--no-sandbox'])
+              c=b.new_context(is_mobile=True,has_touch=True,viewport=dict(width=820,height=1050))
+              p=c.new_page()
+              p.on('pageerror',lambda e: print('Error',e))
+              p.set_default_timeout(95000)
+              p.goto(url)
+              def state(s):
+                  p.wait_for_selector('#pack[data-state="'+s+'"] #packAction:enabled')
+              state('available')
+              assert p.locator('.book').count()==5
+              p.evaluate("""()=>{
+                  localStorage.setItem('story-library-v1',JSON.stringify({mist:{page:7},quizzes:{'mist/53':{0:0}}}))
+                  localStorage.setItem('story-island-100-v1',JSON.stringify({page:35,adventure:{endings:[0,2]}}))
+                  localStorage.setItem('story-starcrew-01',JSON.stringify({page:75,medals:{belt:true,gears:true}}))
+              }""")
+              p.click('#packAction')
+              state('ready')
+              link.unlink()
+              link.symlink_to(Path('v5').resolve(),target_is_directory=True)
+              p.reload()
+              state('update')
+              print('OLD SHELF:',p.inner_text('#packInfo'))
+              p.click('#packAction')
+              p.wait_for_selector('#passport')
+              state('ready')
+              assert p.locator('.book').count()==6
+              assert '35 / 80' in p.inner_text('[data-book=island]')
+              assert '徽章 2/17' in p.inner_text('[data-book=starcrew]')
+              assert p.evaluate("JSON.parse(localStorage.getItem('story-explorer-v1')).earned.join(',')")=='0,0,2,2,0,0'
+              print('UPGRADE OK:',p.inner_text('#packInfo'))
+              http.shutdown()
+              http.server_close()
+              p.close()
+              p=c.new_page()
+              p.goto(url)
+              state('ready')
+
+              assert '7 / 54' in p.inner_text('[data-book=mist]')
+              p.set_default_timeout(14000)
+              errors=[]
+              p.on("pageerror",lambda e:(print("PageError",e),errors.append(str(e))))
+              shot('shelf')
+              p.click('[data-book=zero] .primary')
+              p.wait_for_selector('.r-prose')
+              def size(w,h):p.set_viewport_size(dict(width=w,height=h))
+              def jump(n):p.evaluate("n=>window.storyIndex.go(n)",n)
+              size(1080,810)
+              shot('cover')
+              jump(6)
+              shot('prose')
+              jump(19)
+              p.click('.jump-task')
+              p.wait_for_timeout(450)
+              shot('hints')
+              p.click('[data-visit=clues]')
+              shot('revisit')
+              p.click('#close')
+              for k in [1,0,0]:p.click('[data-answer="'+str(k)+'"]')
+              p.click('#inventory')
+              shot('pass')
+              p.click('#close')
+              size(375,812)
+              jump(75)
+              shot('phone')
+              p.click('#tocButton')
+              shot('toc')
+              p.click('.ct-close')
+              size(820,1180)
+              jump(99)
+              p.click('[data-broadcast="1"]')
+              p.click('#audioPlay')
+              p.wait_for_function("()=>document.querySelector('audio').currentTime>0")
+              p.reload()
+              p.wait_for_selector('.r-prose')
+              assert p.inner_text('#pageTitle')=='第一次看海'
+              p.click('#back')
+              p.wait_for_selector('#passport')
+              assert '1/30' in p.inner_text('[data-book=zero]')
+              assert p.evaluate("JSON.parse(localStorage.getItem('story-library-v1')).quizzes['mist/53'][0]===0")
+              assert '徽章 2/17' in p.inner_text('[data-book=starcrew]')
+              assert not errors,errors
+              print('OLD SAVES, NEW BOOK AND OFFLINE ENDING OK')
+              b.close()
+          PY

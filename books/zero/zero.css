@@ -1,0 +1,54 @@
+body:not(.day) {--bg:#091d27;--panel:#10303d;--line:#31505a;--surface:#17414a;--muted:#b4cbd1;--gold:#ffd17b;
+  background:radial-gradient(ellipse at 75% 0,#21535b80,transparent 57%),var(--bg)}
+#readerBody {--sea:#096862;background:#fff8e8;color:#183b43;max-width:1000px;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.11fr);border-radius:21px}
+#readerBody.jacket {grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr);max-width:870px}
+#readerBody .page-stage {align-self:stretch;display:grid;place-items:center;background:#103338}
+#plate {width:100%;aspect-ratio:1;position:relative;overflow:hidden;touch-action:pan-y pinch-zoom}
+#readerBody .page-stage #pageImage {
+  position:absolute;display:block;max-width:none;width:530%;height:424%;aspect-ratio:auto;object-fit:fill;
+  left:calc(-3% - var(--col) * 106%);top:calc(-3% - var(--row) * 106%);
+  animation:none;user-select:none;pointer-events:none
+}
+#readerBody.jacket #plate {aspect-ratio:2/3}
+#readerBody.jacket .page-stage #pageImage {width:100%;height:100%;left:0;top:0}
+#readerBody .text-page {padding:clamp(20px,2.4vw,36px);font-size:clamp(18px,1.47vw,21px);line-height:1.75}
+#readerBody .text-page h2 {color:#124848}
+#readerBody .text-page .speaker {vertical-align:2px;letter-spacing:1px;margin-right:3px}
+#readerBody .begin {padding:13px 20px;background:#0d655e}
+#readerBody.text-mode {display:block}
+#readerBody.text-mode .page-stage {display:none}
+#readerBody.text-mode .text-page {font-size:var(--reading-size,22px)}
+#readerBody:fullscreen {max-width:100%;overflow:auto;align-content:center}
+#readerBody:fullscreen:not(.text-mode) #plate {max-width:96vh}
+body.r-active[data-reader=zero]{--r-tint:#ffce86;--r-deep:#95411d;--r-sky:#18415a}
+body.r-active[data-reader=zero]:not(.day){--r-page:#132e3e;--r-bg:#091b29;--r-surface:#102837}
+#readerBody.jacket .begin {background:#9c3f23;color:#fff8e7}
+#challenge,#modal {width:min(100%,880px);max-width:100%;color:var(--r-type);background:var(--r-page);border:1px solid var(--r-stroke);box-shadow:0 14px 32px #07142218;overflow-wrap:anywhere}
+#challenge {padding:clamp(15px,3vw,28px);margin:20px auto 0;border-top:4px solid var(--r-accent)}
+#challenge .eyebrow,#modal small {color:var(--r-accent);font-weight:700;letter-spacing:.06em}
+#challenge h2 {font-size:clamp(19px,2.5vw,24px);margin:10px 0}
+#challenge .result span,.z-link span {display:block;font-weight:500;line-height:1.75;margin-top:7px;font-size:clamp(17px,var(--reading-size),25px)}
+#modal {width:min(94vw,850px);max-height:86dvh;border-radius:21px;overflow:auto;overscroll-behavior:contain;padding:0}
+#modal .dialog-inner {padding:clamp(14px,3vw,24px)}
+#modal h3{font-size:21px;margin:7px auto}
+#modal .close{background:var(--r-surface);top:0;width:44px;height:44px}
+.z-stub,.z-link {background:var(--r-chip);border:1px solid var(--r-stroke);padding:14px;margin:10px 0 0;border-radius:13px}
+.z-stub {border-top:2px dashed var(--r-stroke)}
+.z-stub p{line-height:1.72;font-size:var(--reading-size);margin:8px 0}
+.z-stub b {color:var(--r-accent);font:700 19px system-ui}
+.z-compare {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;clear:both}
+.z-choices,.z-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.z-choices button,.z-tabs button,.z-link {border:1px solid var(--r-stroke);background:var(--r-chip);color:inherit;min-height:46px;min-width:0;line-height:1.55;padding:12px 14px;white-space:normal;font-weight:650;font-family:inherit}
+.z-choices button,.z-tabs button{flex:auto;font-size:17px;border-radius:12px}
+.z-link {width:100%;text-align:left;font-size:17px;color:var(--r-accent);display:block}
+.z-link span{color:var(--r-type)}
+.z-link:disabled{opacity:1;cursor:default}
+.z-link:not(:disabled):hover,.z-tabs [aria-pressed=true],.z-choices button:hover{border-color:var(--r-accent);color:var(--r-accent)}
+.z-note {color:var(--r-muted);margin-bottom:0;font-size:16px}
+.z-tray {color:var(--r-accent);margin:12px 0;letter-spacing:.03em;font-size:19px}
+@media(max-width:670px){
+  .z-compare{display:block}
+  .z-tabs button{font-size:15px;padding:8px}
+  .z-tabs {clear:both}
+}

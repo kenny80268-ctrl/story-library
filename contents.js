@@ -79,7 +79,7 @@ window.createStoryContents = function createStoryContents(book, engine, audio) {
       }));
     }
     return data.chapters.map((title,i)=>({
-      name:'第'+'一二三四五六七八'[i]+'章｜'+title, first:10*i+1, pages:data.pages.slice(10*i,10*i+10)
+      name:'第'+'一二三四五六七八九十'[i]+'章｜'+title, first:10*i+1, pages:data.pages.slice(10*i,10*i+10)
     }));
   }
 
@@ -94,6 +94,7 @@ window.createStoryContents = function createStoryContents(book, engine, audio) {
       if(n===54)return '參考解答';
       return page.title.split('｜').at(-1);
     }
+    if(book==='zero' && n===100)return '校園廣播';
     if(book==='island' && n===80)return '我的結局';
     return page.title;
   }

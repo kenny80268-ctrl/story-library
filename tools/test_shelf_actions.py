@@ -46,7 +46,7 @@ def run(base, session):
         js('select(arguments[0],arguments[1]).click()', book, button)
 
     def shelf():
-        wait("by('books')?.childElementCount===5 && !by('library').hidden")
+        wait("by('books')?.childElementCount===6 && !by('library').hidden")
 
     def to_shelf():
         js("by('back').click()")
