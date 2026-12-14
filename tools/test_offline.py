@@ -153,6 +153,14 @@ def verify(ctx, server, url, restart=None):
             assert page.locator('#challenge .solved').count()
             jump(80)
         elif book=='zero':
+            jump(94)
+            page.click('[data-mode="live"]')
+            page.click('.z-phrase[data-cue="2"]')
+            page.wait_for_selector('#kinetic:visible')
+            page.wait_for_selector('.z-current')
+            assert page.evaluate("document.querySelector('audio').currentTime>3")
+            page.click('#stop')
+            print('Cold offline motion and cue replay OK')
             jump(4)
             page.click('[data-answer="1"]')
             assert page.locator('#challenge .solved').count()==1
