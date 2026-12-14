@@ -371,7 +371,7 @@ function jump() {
   else $('pageNum').value = page || '';
 }
 window.storyIndex={
-  current:()=>page, opening:()=>intro, source:()=>data, record:()=>state, save,
+  current:()=>page, opening:()=>intro, source:()=>({pages,chapters:data.chapters}), record:()=>state, save,
   go:(n,opener)=>go(n,opener),
   hold:()=>{ if(transition!==null)resetAudio(); }
 };
