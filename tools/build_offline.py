@@ -13,6 +13,7 @@ READERS = ('index.html', 'guozi_s1_full_color.html', 'starcrew.html', 'island.ht
 def assets():
     # Only include dependencies of the current readers, never unpublished drafts.
     paths = set(READERS)
+    paths.add('icons/keeper.webp')
     # Only include the current teaser. Previous covers may still be in the repository.
     index = (ROOT / 'index.html').read_text(encoding='utf8')
     paths.update(re.findall(r'<img\b[^>]*\bsrc="(books/previews/[\w-]+\.webp)"', index))

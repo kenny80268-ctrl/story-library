@@ -23,9 +23,72 @@
 <script defer src="books/mist/motion.js?v=1"></script>
 <link rel="stylesheet" href="upcoming.css?v=1">
 <script defer src="upcoming.js?v=1"></script>
+<link rel="stylesheet" href="cabinet.css?v=1">
+<script defer src="cabinet.js?v=1"></script>
 </head><body>
 <header class="top"><a class="brand" href="#home" aria-label="回到書架"><img class="logo" alt="" width="43" height="43" src="icons/story-180.png"><span>奇想故事館<small>THE STORY LIBRARY</small></span></a><button id="theme" class="ghost" aria-label="切換閱讀色調">☾ 夜間</button></header>
-<main id="library"><section class="shelf"><div class="sectionhead"><div><p class="eyebrow">MY COLLECTION</p><h2>我的故事書架</h2></div><span id="count" class="quiet"></span></div>
+<main id="library">
+<section id="cabinet" aria-label="我的故事書櫃" hidden>
+<svg aria-hidden="true" class="hide">
+<symbol id="c-books" viewBox="0 0 24 24"><rect x="3" y="4" width="4" height="16" rx="1"/><path d="M3 8h4m-4 9h4"/><rect x="8" y="4" width="4" height="16" rx="1"/><path d="m13 6 4-1 4 14-4 1zM14.5 10l3.5-1"/></symbol>
+<symbol id="c-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="c-heart" viewBox="0 0 24 24"><path d="M12 20.75C8 17.45 2 13.2 2 8a5.35 5.35 0 0 1 10-2 5.35 5.35 0 0 1 10 2c0 5.2-6 9.45-10 12.75Z"/></symbol>
+<symbol id="c-next" viewBox="0 0 24 24"><path d="M10 3c.75 6.35 1.65 7.7 8 9-6.35 1.3-7.25 2.65-8 9-.8-6.35-1.7-7.7-8-9 6.3-1.3 7.2-2.65 8-9Z"/><path d="M19 2v5m-2.5-2.5h5M19 17v4m-2-2h4"/></symbol>
+<symbol id="c-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="c-moon" viewBox="0 0 24 24"><path d="M21 14.5A9.55 9.55 0 0 1 9.5 3 9.5 9.5 0 1 0 21 14.5Z"/></symbol>
+<symbol id="c-filter" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+<symbol id="c-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="c-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="c-read" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></symbol>
+<symbol id="c-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" transform="rotate(-14 12 12)"/><path d="M7 9h.1M12 12h.1M17 15h.1" stroke-width="3"/></symbol>
+</svg>
+<div class="sky" aria-hidden="true"><svg id="c-stars" viewBox="0 0 1440 990" preserveAspectRatio="xMidYMin slice"></svg><svg id="c-trees" viewBox="0 0 1600 350" preserveAspectRatio="none"></svg></div>
+<header>
+<h1><img width="54" height="54" src="icons/story-180.png" alt="">奇想故事館</h1>
+<label class="search"><svg aria-hidden="true"><use href="#c-search"/></svg><input id="c-query" type="search" maxlength="60" aria-label="搜尋書名或故事" placeholder="搜尋書名…" autocomplete="off" enterkeyhint="search"></label>
+<button id="c-theme" class="round" aria-label="切換日夜模式"></button>
+</header>
+<div class="cab-main">
+<nav aria-label="挑故事">
+<div id="c-sections" role="group" aria-label="書櫃分類">
+<button data-tab="all" aria-pressed="true"><svg aria-hidden="true"><use href="#c-books"/></svg>全部故事</button>
+<button data-tab="liked" aria-pressed="false"><svg aria-hidden="true"><use href="#c-heart"/></svg>我想看</button>
+<button data-tab="preview" aria-pressed="false"><svg aria-hidden="true"><use href="#c-next"/></svg>新書預告</button>
+</div>
+<label class="cab-genre">
+<svg aria-hidden="true"><use href="#c-filter"/></svg><span id="c-picked">所有類型</span><svg aria-hidden="true"><use href="#c-down"/></svg>
+<select id="c-kind" aria-label="選擇故事類型"><option value="">所有類型</option></select>
+</label>
+</nav>
+<button type="button" id="c-update" hidden>有新版本，前往更新離線書籍</button>
+<div id="c-rack" role="region" aria-label="故事書櫃"></div>
+<section id="c-empty" hidden>
+<img alt="" src="icons/keeper.webp"><h2 id="c-noResult"></h2><p id="c-tryAgain"></p>
+<button id="c-reset" class="solid">看看全部故事</button>
+</section>
+<nav id="c-pages" aria-label="書櫃頁數" hidden><button id="c-prevPage">上一頁</button><span id="c-pageNo"></span><button id="c-nextPage">下一頁</button></nav>
+<button type="button" id="c-random" hidden aria-haspopup="dialog"><svg aria-hidden="true"><use href="#c-dice"/></svg>幫我挑一本</button>
+<footer><span></span><p id="c-count" role="status"></p><span></span></footer>
+</div>
+<dialog id="c-detail" aria-labelledby="c-title" aria-describedby="c-synopsis">
+<div class="sheet">
+<button class="round" id="c-dismiss" aria-label="關閉介紹" autofocus><svg aria-hidden="true"><use href="#c-close"/></svg></button>
+<div class="portrait"><img id="c-big" alt=""></div>
+<div class="description">
+<p id="c-facts"></p><h2 id="c-title"></h2><h3 id="c-subtitle"></h3><p id="c-synopsis"></p>
+<div id="c-progress"></div>
+<div class="row">
+<button id="c-open" class="solid"><svg aria-hidden="true"><use href="#c-read"/></svg><span>打開故事</span></button>
+<button id="c-like" aria-pressed="false"><svg aria-hidden="true"><use href="#c-heart"/></svg><span>我想看</span></button>
+</div>
+<div class="cab-extras" id="c-extras">
+<button type="button" id="c-again">重新閱讀</button>
+<button type="button" id="c-resetBook" aria-haspopup="dialog">重置進度</button>
+</div>
+<div id="c-tip" role="status"></div>
+</div></div></dialog>
+</section>
+<section class="shelf"><div class="sectionhead"><div><p class="eyebrow">MY COLLECTION</p><h2>我的故事書架</h2></div><span id="count" class="quiet"></span></div>
 <!-- One preview per release. Use the same ID on the eventual book. -->
 <section id="upcoming" data-preview="guozi-s2" aria-labelledby="nextTitle" hidden>
   <div class="next-art">
