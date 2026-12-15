@@ -21,9 +21,33 @@
 <script defer src="books/mist/cues.js?v=1"></script>
 <script defer src="books/mist/scenes.js?v=1"></script>
 <script defer src="books/mist/motion.js?v=1"></script>
+<link rel="stylesheet" href="upcoming.css?v=1">
+<script defer src="upcoming.js?v=1"></script>
 </head><body>
 <header class="top"><a class="brand" href="#home" aria-label="回到書架"><img class="logo" alt="" width="43" height="43" src="icons/story-180.png"><span>奇想故事館<small>THE STORY LIBRARY</small></span></a><button id="theme" class="ghost" aria-label="切換閱讀色調">☾ 夜間</button></header>
 <main id="library"><section class="shelf"><div class="sectionhead"><div><p class="eyebrow">MY COLLECTION</p><h2>我的故事書架</h2></div><span id="count" class="quiet"></span></div>
+<!-- One preview per release. Use the same ID on the eventual book. -->
+<section id="upcoming" data-preview="guozi-s2" aria-labelledby="nextTitle" hidden>
+  <div class="next-art">
+    <img id="nextCover" src="books/previews/guozi-s2.webp" width="900" height="1200" alt="小宇騎著白色飛馬，帶著墨球飛過雲海城">
+    <span class="next-stars" aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+  <div class="next-heading">
+    <div class="next-meta">
+      <span class="next-kicker">即將登場</span>
+      <time datetime="2026-12-18"></time>
+    </div>
+    <h3 id="nextTitle"><span>國字咒術師Ⅱ</span><span>雲海城的成語風暴</span></h3>
+  </div>
+  <p class="next-blurb">「大家千萬別再說『雞飛狗跳』了！」小宇大喊。<br>屋頂上又多了六隻雞和一隻狗。墨球嘆了口氣，遞給他一張紙。<br>「下一句，拜託你用寫的。」</p>
+  <div class="next-action">
+    <button type="button" id="nextWish" aria-pressed="false" aria-label="我想看！">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21C9 18.4 2 13.8 2 8.5A5.5 5.5 0 0 1 12 5.3 5.5 5.5 0 0 1 22 8.5C22 13.8 15 18.4 12 21Z"/></svg>
+      <span>我想看！</span>
+    </button>
+    <small id="nextStatus" role="status"></small>
+  </div>
+</section>
 <section id="pack" aria-labelledby="packTitle" hidden>
   <div class="pack-row">
     <div class="pack-copy">
