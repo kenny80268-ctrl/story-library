@@ -7,13 +7,16 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'offline-library.json'
-READERS = ('index.html', 'guozi_s1_full_color.html', 'starcrew.html', 'island.html', 'dino.html', 'zero.html')
+READERS = ('index.html', 'guozi_s1_full_color.html', 'starcrew.html', 'island.html', 'dino.html', 'zero.html', 'guozi-s2.html')
 
 
 def assets():
     # Only include dependencies of the current readers, never unpublished drafts.
     paths = set(READERS)
     paths.add('icons/keeper.webp')
+    # The released sequel keeps its original preview cover.
+    paths.add('books/previews/guozi-s2.webp')
+    paths.update(f'books/guozi-s2/sky-{i}.webp' for i in range(1,5))
     # Only include the current teaser. Previous covers may still be in the repository.
     index = (ROOT / 'index.html').read_text(encoding='utf8')
     paths.update(re.findall(r'<img\b[^>]*\bsrc="(books/previews/[\w-]+\.webp)"', index))

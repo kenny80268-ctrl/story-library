@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1833">
+<title>國字咒術師Ⅱ｜雲海城的成語風暴・奇想故事館</title>
+<link rel="icon" href="icons/story-192.png">
+<link rel="stylesheet" href="books/guozi-s2/sky.css?v=1">
+<script src="books/guozi-s2/book.js?v=1" defer></script>
+<script src="books/guozi-s2/sky.js?v=1" defer></script>
+</head>
+<body>
+<header>
+<a class="back" href="index.html#home"><img src="icons/story-180.png" width="34" height="34" alt="">書架</a>
+<div class="series">國字咒術師Ⅱ <span>雲海城的成語風暴</span></div>
+<button id="index" aria-haspopup="dialog">☰　目錄</button><button id="prefs" aria-haspopup="dialog">字<span>　設定</span></button>
+</header>
+<main>
+<section id="jacket">
+<div class="cover"><img src="books/previews/guozi-s2.webp" alt="小宇和墨球乘著一匹雪白飛馬，穿越雲海城。" width="900" height="1200"></div>
+<div class="invitation">
+<div class="seal" aria-hidden="true">✧</div>
+<p class="eyebrow">星 墨 學 院　✧　第 二 季</p>
+<h1>雲海城的<br>成語風暴</h1>
+<p class="hook">信封裡傳來第七聲鐘響。<br>「請等我……」<br>四顆星一亮，後半句就不見了。</p>
+<p class="meta">八章　／　80 頁　／　16 道選讀謎題</p>
+<button id="start" class="gold">拆開金色信封　→</button>
+<p class="small">可點句子重聽，也能安靜地自己讀。</p>
+</div>
+</section>
+<section id="spread" hidden>
+<div class="illustrated">
+<button id="scene" aria-label="放大插畫" aria-haspopup="dialog">
+<span class="picture"><img alt="" id="plate" decoding="sync"></span>
+<span id="effects" aria-hidden="true"></span>
+<span class="lens" aria-hidden="true">⛶</span>
+</button>
+<div class="legend"><span id="location"></span><b>✧</b><span id="artnum"></span></div>
+<div id="lex"><button id="word"><span>今日字詞</span> <b></b> <small></small> <i>▷</i></button><p id="meaning"></p></div>
+</div>
+<article>
+<div id="chapter"></div>
+<h2 id="heading" tabindex="-1"></h2>
+<div id="paragraphs"></div>
+<aside id="quiz" hidden>
+<div class="row"><b>✧　觀測站小謎題</b><small>可直接翻頁</small></div>
+<p id="ask"></p><div id="answers"></div><p id="feedback" role="status"></p>
+</aside>
+<div class="tail" id="endnote"></div>
+</article>
+</section>
+<p id="warn" role="alert"></p>
+</main>
+<nav id="dock" aria-label="閱讀控制" hidden>
+<div id="meter"><i></i></div>
+<div class="controls">
+<button id="prev" aria-label="上一頁">‹</button>
+<button id="page" aria-label="選擇頁碼" aria-haspopup="dialog"></button>
+<button id="voice" class="voice">▶ 朗讀</button>
+<button id="replay" aria-label="本頁重播">↺ <span>重播</span></button>
+<button id="auto" aria-pressed="false">連播</button>
+<button id="next" class="gold" aria-label="下一頁">下一頁 ›</button>
+</div>
+<div id="status" role="status"></div>
+</nav>
+<dialog id="menu" aria-labelledby="label">
+<div class="row"><h2 id="label"></h2><button id="close" aria-label="關閉">✕</button></div>
+<div id="options"></div>
+</dialog>
+<dialog id="zoom" aria-label="放大插畫"><button id="unzoom" aria-label="關閉大圖">✕</button><div id="large"></div></dialog>
+</body>
+</html>

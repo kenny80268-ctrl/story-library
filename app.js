@@ -46,6 +46,14 @@ function say(t,kind='story'){
 }
 const interactiveBooks = [
   {
+    id:'guozi-s2',title:'國字咒術師Ⅱ：雲海城的成語風暴',genre:'成語奇幻・動態朗讀',
+    subtitle:'8 章 · 80 頁 · 裝置朗讀',
+    description:'小宇一說「天馬行空」，畫在空中的路就變成了一匹飛馬。雲海城裡，誰把成語都變成真的了？跟著墨球和星墨四人隊，去找金色信封裡沒說完的那句話。',
+    cover:'books/previews/guozi-s2.webp',url:'guozi-s2.html',total:80,
+    key:'guozi-s2-v1',records:'answers',loss:'解謎紀錄和觀測星',
+    start:'拆開金色信封 →',resume:'繼續冒險 →'
+  },
+  {
     id:'zero',title:'第零號月台：消失的13分鐘',genre:'動態朗讀・時間循環',
     subtitle:'10 章 · 100 頁 · 多角色配音',
     description:'七點半，時間又退回七點十七分。車票背後寫著「這已經是你第七次搭這班車了。」你認得自己的筆跡嗎？',
@@ -213,6 +221,7 @@ function appendBook(root, b) {
       const badges = medalIds.filter(id => data.medals?.[id] === true).length;
       text = started ? text + ' · 徽章 ' + badges + '/17' : '17 個維修任務 · 多角色配音';
     }
+    if (b.id === 'guozi-s2') text = started ? text + ' · 觀測星 ' + Object.keys(data.answers || {}).length + '/16' : '24 幅插畫 · 16 道選讀謎題';
     if (!n && b.id === 'guozi' && Object.keys(data.answers || {}).length) text += ' · 已保留答題紀錄和收藏';
     label.textContent = text;
   }
