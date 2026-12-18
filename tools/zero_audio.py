@@ -7,6 +7,7 @@ import sys
 import time
 from urllib.request import Request, urlopen
 from xml.sax.saxutils import escape
+from pronunciation_rules import annotate
 from xml.etree import ElementTree
 
 book = Path(__file__).resolve().parents[1] / "books/zero"
@@ -37,7 +38,7 @@ def plan():
         parts = []
         for role, text in chunks:
             voice, params = roles[role]
-            text = escape(text.replace("「","").replace("」",""))
+            text = annotate(text.replace("「","").replace("」",""))
             if params:
                 text = f'<prosody {params}>{text}</prosody>'
             parts.append(f'<voice name="{voice}">{text}</voice>')

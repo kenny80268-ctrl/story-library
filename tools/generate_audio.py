@@ -4,6 +4,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from xml.sax.saxutils import escape
+from pronunciation_rules import annotate
 ROOT = Path(__file__).resolve().parents[1]
 key = os.environ.get("AZURE_SPEECH_KEY", "").strip()
 if not key:
@@ -43,7 +44,7 @@ def make_ssml(book_id, page, paragraphs, roles):
             voice, rate, pitch = voices[role]
             if book_id == "magic" and role == "boy":
                 rate = "-10%"
-            spoken = f'<prosody rate="{rate}" pitch="{pitch}">{escape(text)}</prosody>'
+            spoken = f'<prosody rate="{rate}" pitch="{pitch}">{annotate(text)}</prosody>'
             out.append(f'<voice name="{voice}">{spoken}<break time="300ms"/></voice>')
     if next(role_iter, None) is not None:
         raise ValueError(f"Unmatched roles: {book_id}/{page}")
