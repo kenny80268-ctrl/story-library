@@ -18,6 +18,10 @@ jobs:
           python3 tools/guozi_s2_audio.py --check
       - name: Check audio duration, search restoration, and offline playback
         run: |
+          if ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
           python3 -m venv "$RUNNER_TEMP/pronunciation-checks"
           source "$RUNNER_TEMP/pronunciation-checks/bin/activate"
           pip install -q playwright
