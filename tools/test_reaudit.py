@@ -35,11 +35,11 @@ with sync_playwright() as api:
     assert page.evaluate("()=>new URL(aiAudio.src).pathname.endsWith('/mist/audio/014.mp3')")
     page.evaluate("()=>aiAudio.pause()")
     # Check phrase-specific actual offline MP3 bytes, using the same canonical
-    # content URL and hash as the shelf pack.
+    # reader URL that is handled by the offline worker.
     for b,k in [('mist','014'),('guozi-s2','024')]:
         p=f'books/{b}/audio/{k}.mp3'
         sha=manifest['files'][p][1]
-        got=page.evaluate("""async ({p,sha})=>{const r=await fetch(p+'?shelf-file='+sha.slice(0,16));
+        got=page.evaluate("""async ({p,sha})=>{const r=await fetch(p+'?v='+sha.slice(0,16));
           if(!r.ok)throw Error(r.status);const bytes=await r.arrayBuffer();
           return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join('')}""",{'p':p,'sha':sha})
         assert got==sha,(p,got,sha)

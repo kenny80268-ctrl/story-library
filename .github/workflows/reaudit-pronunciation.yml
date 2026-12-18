@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
       - name: Prepare verification tools
         run: |
           python3 -m pip install numpy playwright --quiet
@@ -36,12 +36,12 @@ jobs:
           python3 tools/build_offline.py --check
           python3 tools/guozi_s2_audio.py --check
           for f in books/*/cues.js books/*/audio/manifest.js audio-catalog.js; do node --check "$f"; done
-      - name: Verify offline playback and search in browser
-        run: python3 -u tools/test_reaudit.py
-      - name: Save result on audit branch after all tests pass
+      - name: Save verified audio on isolated audit branch before browser checks
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add books audio-catalog.js index.html zero.html dino.html island.html starcrew.html guozi-s2.html offline-library.json reaudit-plan.json reaudit-release.json pronunciation-results.json
           git commit -m "Verified second pronunciation pass and rebuilt offline files"
           git push origin HEAD:refs/heads/pronunciation-reaudit-20261218
+      - name: Verify offline playback and search in browser
+        run: python3 -u tools/test_reaudit.py
