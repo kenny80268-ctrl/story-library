@@ -1,11 +1,30 @@
 """Local only. Needs Playwright and installed Chrome. Does not request any synthesis."""
-import threading,os
+import threading,os,re
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 os.chdir(Path(__file__).resolve().parents[1])
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
+    def do_GET(self):
+        path=Path(self.translate_path(self.path))
+        match=re.fullmatch('bytes=([0-9]+)-([0-9]*)',self.headers.get('Range',''))
+        if match and path.suffix=='.mp3' and path.exists():
+            raw=path.read_bytes()
+            start=int(match[1])
+            end=min(int(match[2] or len(raw)-1),len(raw)-1)
+            if start>end:
+                self.send_error(416)
+                return
+            self.send_response(206)
+            self.send_header('Content-Type','audio/mpeg')
+            self.send_header('Accept-Ranges','bytes')
+            self.send_header('Content-Range',f'bytes {start}-{end}/{len(raw)}')
+            self.send_header('Content-Length',str(end-start+1))
+            self.end_headers()
+            self.wfile.write(raw[start:end+1])
+            return
+        super().do_GET()
 server=ThreadingHTTPServer(('127.0.0.1',0), Handler)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base='http://127.0.0.1:'+str(server.server_address[1])+'/'
@@ -52,7 +71,7 @@ with sync_playwright() as api:
     page.select_option('#speed','1.25')
     page.wait_for_function('()=>aiAudio.playbackRate===1.25 && !aiAudio.paused')
     page.locator('#paragraphs .z-phrase').last.click()
-    page.wait_for_function('()=>aiAudio.currentTime>5 && !!document.querySelector("#paragraphs .z-current")')
+    page.wait_for_function('()=>aiAudio.currentTime>=23.29 && !!document.querySelector("#paragraphs .z-current")')
     print('Actual sound',page.evaluate('()=>[aiAudio.duration,aiAudio.currentTime,aiAudio.playbackRate]'),flush=True)
     click('[data-mode=eco]');assert page.locator('#kinetic').is_hidden()
     click('[data-mode=still]');assert page.locator('.z-current').count()==0
@@ -62,6 +81,8 @@ with sync_playwright() as api:
     click('#autoRead');jump(6);click('#audioPlay')
     page.wait_for_function('()=>aiAudio.currentTime>0')
     page.evaluate('()=>aiAudio.currentTime=aiAudio.duration-.25')
+    page.wait_for_timeout(600)
+    print('Audio gate',page.evaluate('()=>[aiAudio.currentTime,aiAudio.duration,aiAudio.ended,voiceStatus.textContent]'),flush=True)
     page.wait_for_function('()=>voiceStatus.textContent.includes("停在互動")')
     assert page.evaluate('()=>storyIndex.current()')==6
     click('#next')
@@ -75,5 +96,22 @@ with sync_playwright() as api:
     page.wait_for_function('()=>storyIndex.current()===80')
     assert not errors,errors
     print('PASS original dock, five viewport sizes, motion, Azure MP3, pause, repeat, speed, seek, quiz stop, autoplay, 80 pages and progress',flush=True)
+    page.goto(base+'index.html')
+    page.wait_for_function("()=>document.querySelector('#pack').dataset.state==='available'")
+    page.evaluate("()=>document.querySelector('#packAction').click()")
+    page.wait_for_function("()=>document.querySelector('#pack').dataset.state==='ready'",timeout=120000)
+    print('Stage full library downloaded',flush=True)
+    page.context.set_offline(True)
+    page.goto(base+'guozi-s2.html')
+    page.wait_for_selector('.r-dock')
+    for n in [1,4,6,45,80]:
+        jump(n)
+        click('#audioPlay')
+        page.wait_for_function('()=>aiAudio.currentTime>0 && aiAudio.duration>5')
+        page.evaluate('()=>aiAudio.currentTime=aiAudio.duration/2')
+        page.wait_for_function('()=>aiAudio.currentTime>=aiAudio.duration/2 && !aiAudio.paused')
+        print('PASS offline page',n,flush=True)
+        click('#stop')
+    assert not errors,errors
     browser.close()
 server.shutdown()
