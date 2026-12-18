@@ -95,3 +95,31 @@ group(0,'ㄔㄨㄥˊ','重拍 重建 重送')
 group(1,'ㄏㄤˊ','一行 幾行');group(2,'ㄏㄤˊ','第一行 第二行')
 # Recompile after additions.
 RULE_PATTERN=re.compile('|'.join(map(re.escape,sorted(RULES,key=len,reverse=True))))
+
+# Second audit: use Taiwan school dictionary readings in the actual story contexts.
+# Distinguish the group of travelers from a row of writing.
+group(1,'ㄉㄠˇ','顛倒')
+group(1,'ㄒㄧㄥˊ','一行人')
+group(1,'ㄏㄤˊ','那行潦草');group(3,'ㄏㄤˊ','變成三行')
+group(0,'ㄅㄛˊ','薄紙 薄霜')
+# The user-provided list uses a colloquial reading for 薄; prefer official
+# school reading for the noun compounds actually occurring in recorded text.
+group(0,'ㄅㄛˊ','薄薄 薄片')
+EXTRA['薄薄']=[(0,'ㄅㄛˊ'),(1,'ㄅㄛˊ')]
+group(0,'ㄓㄤˇ','長羽毛的小恐龍')
+group(3,'ㄓㄤˇ','一直在長')
+group(4,'ㄔㄤˊ','前後肢的長羽毛');group(0,'ㄔㄤˊ','長鬚的輪廓')
+group(0,'ㄕㄨˇ','數了數')
+EXTRA['數了數']=[(0,'ㄕㄨˇ'),(2,'ㄕㄨˇ')]
+group(0,'ㄉㄠˋ','倒了爸爸')
+group(0,'ㄉㄠˇ','倒在地上')
+group(2,'ㄉㄠˇ','木牌倒 往左倒')
+group(0,'ㄓㄨㄢˇ','轉了個彎')
+group(2,'ㄓㄨㄢˋ','團團轉')
+group(1,'ㄓㄨㄢˇ','逆轉')
+EXTRA['倒轉']=[(0,'ㄉㄠˋ'),(1,'ㄓㄨㄢˇ')]
+group(0,'ㄗㄞˋ','載著 載第二批')
+group(1,'ㄗㄞˋ','滿載 只載')
+group(0,'ㄌㄧㄤˊ','量量看')
+EXTRA['量量看']=[(0,'ㄌㄧㄤˊ'),(1,'ㄌㄧㄤˊ')]
+RULE_PATTERN=re.compile('|'.join(map(re.escape,sorted(RULES,key=len,reverse=True))))
