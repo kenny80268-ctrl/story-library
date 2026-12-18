@@ -66,7 +66,6 @@ body:has(#c-detail[open]){overflow:hidden}
 #cabinet .volume:after,#cabinet .portrait:after{position:absolute;inset:0;content:"";border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,#0006,#fff4 1.1%,#0002 2.2%,transparent 3.6%,#0004 4.6%,#fffb 5%,#fff0 6.2%),linear-gradient(123deg,#fff1 0%,transparent 41% 90%,#0a080719);box-shadow:inset 0 1px 1px #fffffe96,inset -1px -1px 1px #0006}
 #cabinet #c-rack .guozi{width:85%;aspect-ratio:1/1.2}
 #cabinet #c-rack .cloud{width:79%;aspect-ratio:1/1.35}
-#cabinet #c-rack .mist{width:76%;aspect-ratio:1/1.395}
 #cabinet .tier.few{display:flex;justify-content:center}
 #cabinet #c-rack .tier.few .slot{width:calc(76% / var(--cols));margin:0 calc(10% / var(--cols))}
 #cabinet #c-rack .tier.few .guozi{width:calc(85% / var(--cols))}
@@ -125,7 +124,7 @@ body:has(#c-detail[open]){overflow:hidden}
 #cabinet #c-sections button{min-height:50px}#cabinet footer{padding:23px 0 18px}
 }
 @media(max-width:900px){
-#cabinet .slot{width:79%}#cabinet #c-rack .guozi{width:89%}#cabinet #c-rack .cloud{width:83%}#cabinet #c-rack .mist{width:81%}
+#cabinet .slot{width:79%}#cabinet #c-rack .guozi{width:89%}#cabinet #c-rack .cloud{width:83%}
 #cabinet .keeper{width:86%}#cabinet .pick{padding:.6em .8em}
 #cabinet #c-rack{--height:clamp(36px,5vw,46px)}
 #cabinet #c-sections button{font-size:1rem}
