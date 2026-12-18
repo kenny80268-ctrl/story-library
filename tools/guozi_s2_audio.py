@@ -74,7 +74,7 @@ def segments(raw,count):
     rms=[math.sqrt(sum(x*x for x in a[j:j+240])/240) for j in range(0,len(a),240)]
     loud=[i for i,r in enumerate(rms) if r>70]
     assert loud, 'Empty synthesis'
-    gaps=sorted(((b-a-1,a+1,b) for a,b in zip(loud,loud[1:]) if b-a>=110),reverse=True)
+    gaps=sorted(((b-a-1,a+1,b) for a,b in zip(loud,loud[1:]) if b-a>=170),reverse=True)[:count-1]
     assert len(gaps)==count-1, ('Check speech boundaries',count,[(a,b) for a,b,c in gaps])
     spans=sorted((b,c) for a,b,c in gaps)
     for a,b in zip([loud[0]]+[c for b,c in spans],[b for b,c in spans]+[loud[-1]+1]):
