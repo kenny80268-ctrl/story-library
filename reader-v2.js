@@ -364,11 +364,14 @@ function mistPage(n) {
   spread.classList.toggle('r-appendix',n>=52);
   const img=$('pageImage');
   const opener=n>=4 && n<=44 && n%8===4;
-  const [x,y,w,h]=n>=52?[0,0,983,1390]:n===3?[67,218,848,368]:
-    n<3 || opener?[66,265,851,853]:[67,183,848,418];
+  // The new jacket is a complete 2:3 painting. Only the contents page
+  // still uses the clock tower detail from the original printed cover.
+  const [x,y,w,h]=n===1 || n>=52?[0,0,983,1390]:n===3?[67,218,848,368]:
+    n===2 || opener?[66,265,851,853]:[67,183,848,418];
   if(n===2)img.src='books/mist/001.webp';
-  img.alt=n===2?'霧鎮鐘樓':sheet.title+' 插圖';
-  crop.style.aspectRatio=w+' / '+h;
+  img.alt=n===1?'霧鎮怪奇事件簿封面，阿洛與墨墨在鐘樓前':n===2?'霧鎮鐘樓':sheet.title+' 插圖';
+  crop.classList.toggle('front',n===1);
+  crop.style.aspectRatio=n===1?'2 / 3':w+' / '+h;
   img.style.width=(98300/w)+'%';
   img.style.left=(-100*x/w)+'%';
   img.style.top=(-100*y/h)+'%';

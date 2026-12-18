@@ -38,7 +38,7 @@ def assets():
         for asset in re.findall(r'(?:href|src)="([^"?#]+)', head):
             paths.add(asset)
     paths.update(icon['src'] for icon in json.loads((ROOT / 'manifest.webmanifest').read_bytes())['icons'])
-    paths.update(('books/mist/book.pdf', 'books/guozi-s1/cover.webp',
+    paths.update(('books/mist/book.pdf', 'books/mist/cover.webp', 'books/guozi-s1/cover.webp',
                   'books/starcrew/season/cover.webp', 'books/island/cover.webp'))
     paths.update(f'books/mist/{n:03}.webp' for n in range(1,55))
     paths.update(f'books/starcrew/{n:03}.webp' for n in range(12))

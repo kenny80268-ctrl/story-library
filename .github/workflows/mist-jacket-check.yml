@@ -1,0 +1,24 @@
+name: Check Fog Town cover on shelf and in offline reader
+on:
+  push:
+    branches: [mist-jacket-verify-20261218]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate full offline release and recordings
+        run: |
+          python3 tools/build_offline.py --check
+          python3 tools/guozi_s2_audio.py --check
+      - name: Verify the shelf, details, opening spread, contents and offline copy in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cover-checks"
+          source "$RUNNER_TEMP/cover-checks/bin/activate"
+          pip install -q playwright
+          python3 tools/check_mist_jacket.py

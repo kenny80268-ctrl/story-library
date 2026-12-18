@@ -3,7 +3,10 @@ const $=id=>document.getElementById(id),books=window.BOOKS, KEY='story-library-v
 const getStore=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{return {}}};let store=getStore(),book=null,page=1,mode=false,activeWord=null,readingSize=22;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch{}}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
-function path(b,p){return `books/${b.id}/${String(p).padStart(3,'0')}.webp`}
+function path(b,p){
+  if(b.id==='mist' && p===1)return 'books/mist/cover.webp';
+  return `books/${b.id}/${String(p).padStart(3,'0')}.webp`
+}
 function pos(b){return Math.min(b.pages.length,Math.max(1,Number(store[b.id]?.page)||1))}
 let voiceRun=0;
 function stopVoice(){voiceRun++;aiPlaying=false;aiAudio.pause();if(aiAudio.readyState>0)aiAudio.currentTime=0;if('speechSynthesis'in window)speechSynthesis.cancel();$('voiceStatus').textContent=''}
