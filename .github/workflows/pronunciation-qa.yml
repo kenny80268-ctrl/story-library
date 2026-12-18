@@ -1,0 +1,24 @@
+name: Verify revised recordings and offline bookshelf
+on:
+  push:
+    branches: [pronunciation-qa-20261218]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify package integrity and Season II recorded cues
+        run: |
+          python3 tools/build_offline.py --check
+          python3 tools/guozi_s2_audio.py --check
+      - name: Check audio duration, search restoration, and offline playback
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pronunciation-checks"
+          source "$RUNNER_TEMP/pronunciation-checks/bin/activate"
+          pip install -q playwright
+          python3 tools/test_pronunciation.py
