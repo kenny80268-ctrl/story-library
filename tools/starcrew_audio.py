@@ -8,6 +8,7 @@ import time
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from xml.sax.saxutils import escape
+from pronunciation_rules import annotate
 from xml.etree import ElementTree
 
 book = Path(__file__).resolve().parents[1] / "books/starcrew"
@@ -33,7 +34,7 @@ def plan():
         for role, text in lines:
             voice, rate, pitch = roles[role]
             text = text.replace("「", "").replace("」", "")
-            parts.append(f'<voice name="{voice}"><prosody rate="{rate}" pitch="{pitch}">{escape(text)}</prosody><break time="280ms"/></voice>')
+            parts.append(f'<voice name="{voice}"><prosody rate="{rate}" pitch="{pitch}">{annotate(text)}</prosody><break time="280ms"/></voice>')
         xml = '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="zh-TW">' + ''.join(parts) + '</speak>'
         ElementTree.fromstring(xml)
         body = xml.encode("utf8")

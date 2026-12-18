@@ -450,7 +450,7 @@ render();
     urls.push('contents.js?v=2.1','reader-v2.js?v=2.1');
   }
   // Preserve execution order so the speaker labels exist when binding cues.
-  urls.push('books/guozi-s1/cues.js?v=1','books/guozi-s1/scenes.js?v=1','books/guozi-s1/motion.js?v=1');
+  urls.push('books/guozi-s1/cues.js?v=2','books/guozi-s1/scenes.js?v=1','books/guozi-s1/motion.js?v=1');
   for (const url of urls) {
     const script=document.createElement('script');
     script.async=false;

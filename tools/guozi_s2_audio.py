@@ -6,6 +6,7 @@ import hashlib, json, os, re, subprocess, sys, time, struct, math
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError
 from xml.sax.saxutils import escape
+from pronunciation_rules import annotate
 from xml.etree import ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -60,7 +61,7 @@ def ssml(jobs):
             for i,(words,role) in enumerate(row):
                 v,rate,pitch=cast['voices'][role]
                 gap='<break time="2100ms"/>' if i==len(row)-1 else ''
-                nodes.append(f'<voice name="{v}"><prosody rate="{rate}" pitch="{pitch}">{escape(words)}</prosody>{gap}</voice>')
+                nodes.append(f'<voice name="{v}"><prosody rate="{rate}" pitch="{pitch}">{annotate(words)}</prosody>{gap}</voice>')
     assert len(nodes)<50
     xml='<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="zh-TW">'+''.join(nodes)+'</speak>'
     ET.fromstring(xml)

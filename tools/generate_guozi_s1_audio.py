@@ -4,6 +4,7 @@ from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError,URLError
 from xml.sax.saxutils import escape
+from pronunciation_rules import annotate
 from xml.etree import ElementTree as ET
 root=Path(__file__).resolve().parents[1]
 html=(root/"guozi_s1_full_color.html").read_text(encoding="utf-8")
@@ -34,7 +35,7 @@ manifest=out/"manifest.js"
 prior=json.loads(manifest.read_text(encoding="utf-8").strip().removeprefix(prefix).rstrip(";")) if manifest.exists() else {}
 def voice(text,role):
     v,rate,pitch=voices[role]
-    return f'<voice name="{v}"><prosody rate="{rate}" pitch="{pitch}">{escape(text)}</prosody><break time="300ms"/></voice>'
+    return f'<voice name="{v}"><prosody rate="{rate}" pitch="{pitch}">{annotate(text)}</prosody><break time="300ms"/></voice>'
 plan=[]
 for p in pages:
     n=p["id"]
