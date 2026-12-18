@@ -1,0 +1,193 @@
+{
+ "voices": {
+  "n": [
+   "zh-TW-HsiaoChenNeural",
+   "-12%",
+   "+0%"
+  ],
+  "x": [
+   "zh-TW-HsiaoYuNeural",
+   "-10%",
+   "-8%"
+  ],
+  "m": [
+   "zh-TW-HsiaoYuNeural",
+   "-7%",
+   "+22%"
+  ],
+  "y": [
+   "zh-TW-HsiaoYuNeural",
+   "-12%",
+   "+7%"
+  ],
+  "a": [
+   "zh-TW-HsiaoYuNeural",
+   "-8%",
+   "-3%"
+  ],
+  "c": [
+   "zh-TW-YunJheNeural",
+   "-10%",
+   "+12%"
+  ],
+  "t": [
+   "zh-TW-HsiaoChenNeural",
+   "-10%",
+   "-7%"
+  ],
+  "d": [
+   "zh-TW-YunJheNeural",
+   "-7%",
+   "+6%"
+  ],
+  "p": [
+   "zh-TW-HsiaoYuNeural",
+   "-12%",
+   "+16%"
+  ],
+  "r": [
+   "zh-TW-YunJheNeural",
+   "-12%",
+   "-4%"
+  ],
+  "s": [
+   "zh-TW-HsiaoYuNeural",
+   "-9%",
+   "+11%"
+  ],
+  "g": [
+   "zh-TW-HsiaoChenNeural",
+   "-17%",
+   "-12%"
+  ],
+  "f": [
+   "zh-TW-YunJheNeural",
+   "-12%",
+   "-9%"
+  ],
+  "h": [
+   "zh-TW-YunJheNeural",
+   "-6%",
+   "+0%"
+  ],
+  "k": [
+   "zh-TW-HsiaoYuNeural",
+   "-11%",
+   "+15%"
+  ],
+  "w": [
+   "zh-TW-YunJheNeural",
+   "-8%",
+   "-5%"
+  ],
+  "z": [
+   "zh-TW-HsiaoChenNeural",
+   "-11%",
+   "+4%"
+  ],
+  "b": [
+   "zh-TW-YunJheNeural",
+   "-8%",
+   "+17%"
+  ],
+  "u": [
+   "zh-TW-HsiaoChenNeural",
+   "-7%",
+   "-3%"
+  ]
+ },
+ "roles": [
+  "",
+  "--r",
+  "mmm",
+  "tmm",
+  "-a",
+  "-",
+  "cxa",
+  "xx",
+  "ww",
+  "xm",
+  "ss",
+  "sxmss",
+  "s",
+  "ss",
+  "rx",
+  "sss",
+  "xx",
+  "aac",
+  "ysyu",
+  "ys",
+  "sf",
+  "c",
+  "fff",
+  "xcm",
+  "a",
+  "s",
+  "czs",
+  "m",
+  "ss",
+  "a",
+  "--",
+  "sm-a",
+  "k",
+  "ma-",
+  "x",
+  "ss",
+  "ss-s",
+  "hdh",
+  "hh",
+  "rrr",
+  "hs",
+  "gmg",
+  "sggs",
+  "g",
+  "g",
+  "am",
+  "cc",
+  "mm",
+  "cdcy",
+  "-g",
+  "rsxss",
+  "g",
+  "-gg",
+  "ssg-",
+  "ssa",
+  "x-a",
+  "ss-",
+  "x",
+  "aa",
+  "ccgg",
+  "xxm",
+  "xxm",
+  "rr",
+  "-mmf",
+  "fmf",
+  "xm",
+  "x",
+  "sxx",
+  "xx",
+  "xx",
+  "ssg",
+  "skss",
+  "-bb",
+  "fbf",
+  "m",
+  "rxs",
+  "x-",
+  "aa",
+  "sct",
+  "y--",
+  "-x--"
+ ],
+ "openings": [
+  "金色信封裡傳來第七聲鐘響。「請等我……」四顆星一亮，後半句就不見了。",
+  "小宇的功課寫完了。書包裡的信封，卻有一句話只說了一半。",
+  "一個會變出雞和狗的鐘，為什麼聽不懂「千萬別」？",
+  "蛇抬起了頭，倒影卻趴著不動。辰辰往旁邊挪了一步。",
+  "一千艘紙船正往瀑布上游爬。船上坐著的，都是沒說完的話。",
+  "那顆不肯熄滅的星星，會是阿嬤一直在找的東西嗎？",
+  "小滿只聽見了四個字。把那通電話往前倒轉半圈，會聽見什麼？",
+  "風暴裡藏著一條路。要看見它，小宇得先閉上眼睛。",
+  "最後一聲鐘響以前，全城的人都在等一個人把話說完。"
+ ]
+}

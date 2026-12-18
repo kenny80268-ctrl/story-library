@@ -17,6 +17,17 @@ def assets():
     # The released sequel keeps its original preview cover.
     paths.add('books/previews/guozi-s2.webp')
     paths.update(f'books/guozi-s2/sky-{i}.webp' for i in range(1,5))
+    # Season II uses recorded page, vocabulary and opening tracks.
+    season='books/guozi-s2/audio/'
+    tracks=json.loads((ROOT/season/'manifest.js').read_text().split('=',1)[1].strip().rstrip(';'))
+    for n in range(1,81):
+        names=[f'{n:03}',f'word-{n:03}']
+        if n==1: names.append('open-0')
+        if n%10==1: names.append('open-'+str(n//10+1))
+        for name in names:
+            if not tracks.get(str(n),{}).get(name,{}).get('cues'):
+                raise ValueError('Missing Season II track: '+name)
+            paths.add(season+name+'.mp3')
     # Only include the current teaser. Previous covers may still be in the repository.
     index = (ROOT / 'index.html').read_text(encoding='utf8')
     paths.update(re.findall(r'<img\b[^>]*\bsrc="(books/previews/[\w-]+\.webp)"', index))

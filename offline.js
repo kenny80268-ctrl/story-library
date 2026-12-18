@@ -210,7 +210,7 @@
   function render() {
     by('packMeter').hidden=true;
     if(complete && current.version===plan?.version) {
-      button('ready','檢查更新','已可離線閱讀 · 7 本書與插圖已備妥。第二季朗讀需本機中文語音。','sync',checking);
+      button('ready','檢查更新','已可離線閱讀 · 7 本書的插圖及 AI 配音已備妥。','sync',checking);
     } else if(!plan) {
       if(checking) button('checking','檢查中','正在取得書籍清單…','sync',true);
       else button('error','重新檢查','無法取得書籍清單。請連上網路再試一次。','sync');
@@ -224,7 +224,7 @@
         meter(total-sum(rest),total,saved);
       } else {
         const hint=onPad && !standalone?'建議先加入主畫面，從圖示開啟再下載。':'建議使用 Wi-Fi 下載。';
-        button('available','下載全部書籍','7 本書含插圖及前六本配音，約 '+mb(total)+'。'+hint,'get',checking);
+        button('available','下載全部書籍','7 本書含插圖及 AI 配音，約 '+mb(total)+'。'+hint,'get',checking);
       }
     }
   }
