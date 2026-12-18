@@ -147,7 +147,7 @@ for(const b of modes)b.onclick=()=>{state.mode=b.dataset.mode;save();syncMode()}
 // A single MP3 per page prevents speech resets between lines. Cue indices
 // are measured in the decoded recording, including all dialogue and quizzes.
 const trackName=()=>state.chapterIntro?'open-'+(chapter()+1):state.page?String(state.page).padStart(3,'0'):'open-0';
-const path=k=>'books/guozi-s2/audio/'+k+'.mp3';
+const path=k=>'books/guozi-s2/audio/'+k+'.mp3?v='+(info(k)?.sha||'').slice(0,12);
 const wordAudio=document.createElement('audio');
 wordAudio.preload='none';
 const info=k=>window.CLOUD_AUDIO?.[Math.max(1,state.page)]?.[k];

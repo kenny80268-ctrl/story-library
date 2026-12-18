@@ -4,6 +4,8 @@
 'use strict';
 const by=id=>document.getElementById(id), $=id=>by('c-'+id);
 const cabinet=by('cabinet'), rack=$('rack'), dialog=$('detail'), query=$('query'), kind=$('kind');
+// Do not restore a stale search when the reader reloads the bookshelf.
+query.value='';
 if(!cabinet || !dialog?.showModal || !getComputedStyle(rack).getPropertyValue('--cols').trim())return;
 const icon=name=>'<svg aria-hidden="true"><use href="#c-'+name+'"/></svg>';
 const prefix='story-shelf-wish-v1:';
@@ -242,7 +244,11 @@ new MutationObserver(updateNotice).observe(pack,{attributes:true,attributeFilter
 updateNotice();
 window.addEventListener('shelf-ready',refresh);
 window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix))updateWishes()});
-window.addEventListener('pageshow',e=>{if(e.persisted && !by('library').hidden)syncTheme()});
+window.addEventListener('pageshow',e=>{
+ if(e.persisted){if(!by('library').hidden)syncTheme();return}
+ query.value='';page=0;
+ if(stories.length)render();
+});
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden&&!by('library').hidden){
   const preview=stories.find(s=>s.release);

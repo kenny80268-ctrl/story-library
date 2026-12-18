@@ -1,0 +1,48 @@
+name: Repair published pronunciation with authorized F0
+on:
+  push:
+    branches: [pronunciation-repair-20261218]
+    paths:
+      - '.github/workflows/pronunciation-repair.yml'
+permissions:
+  contents: write
+concurrency:
+  group: pronunciation-repair-20261218
+  cancel-in-progress: false
+jobs:
+  repair:
+    if: github.repository == 'kenny80268-ctrl/story-library' && github.ref == 'refs/heads/pronunciation-repair-20261218'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare offline audio tools
+        run: |
+          python3 -m pip install numpy --quiet
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+      - name: Audit actual recorded text and original cues
+        run: python3 tools/repair_pronunciation.py
+      - name: Repair selected phrases with the existing F0 resource
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: python3 -u tools/repair_pronunciation.py --generate
+      - name: Verify exact file changes and rebuild offline package
+        run: |
+          python3 tools/finalize_pronunciation.py
+          python3 tools/build_offline.py --check
+          node --check cabinet.js
+          node --check books/guozi-s2/sky.js
+      - name: Keep verified result on repair branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add books tools audio-catalog.js cabinet.js index.html guozi-reader.js zero.html dino.html island.html starcrew.html guozi-s2.html offline-library.json
+          for f in pronunciation-plan.json pronunciation-results.json pronunciation-release.json; do if [ -f "$f" ]; then git add "$f"; fi; done
+          if ! git diff --cached --quiet; then
+            git commit -m "Keep verified pronunciation repair and offline metadata"
+            git push origin HEAD:refs/heads/pronunciation-repair-20261218
+          fi
