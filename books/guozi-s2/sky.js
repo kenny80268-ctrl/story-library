@@ -1,11 +1,68 @@
-(() => {
+// Shared Season I reader and multi-role Azure Speech recordings.
+(()=>{
 'use strict';
-const {chapters,pages}=window.CLOUD_BOOK;
-const by=id=>document.getElementById(id), key='guozi-s2-v1', prefsKey='story-reading-v2';
-const menu=by('menu'), options=by('options'), zoom=by('zoom');
-const synth=window.speechSynthesis, canSpeak=!!synth&&'SpeechSynthesisUtterance' in window;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const chapterName='一二三四五六七八';
+const $=id=>document.getElementById(id),key='guozi-s2-v1';
+const {chapters:titles,pages}=window.CLOUD_BOOK;
+const numbers='一二三四五六七八';
+const chapters=titles.map((t,i)=>({title:'第'+numbers[i]+'章｜'+t,pages:pages.slice(i*10,i*10+10)}));
+pages.forEach((p,i)=>{p.id=i+1;p.interaction=!!p.quiz});
+const contents={pages,chapters};
+const intros=[
+ '小宇的功課寫完了。書包裡的信封，卻有一句話只說了一半。',
+ '一個會變出雞和狗的鐘，為什麼聽不懂「千萬別」？',
+ '蛇抬起了頭，倒影卻趴著不動。辰辰往旁邊挪了一步。',
+ '一千艘紙船正往瀑布上游爬。船上坐著的，都是沒說完的話。',
+ '那顆不肯熄滅的星星，會是阿嬤一直在找的東西嗎？',
+ '小滿只聽見了四個字。把那通電話往前倒轉半圈，會聽見什麼？',
+ '風暴裡藏著一條路。要看見它，小宇得先閉上眼睛。',
+ '最後一聲鐘響以前，全城的人都在等一個人把話說完。'
+];
+const names={x:'小宇',m:'墨球',y:'以安',a:'阿哲',c:'辰辰',t:'紀老師',s:'小滿',g:'阿嬤',f:'方伯伯',r:'錄音',h:'船長',k:'孩子',d:'大家',w:'師傅',z:'地圖師',b:'男孩',u:'樓下'};
+const roles=['',
+ '--r','mmm','tmm','-a','-','cxa','xx','ww','xm','ss',
+ 'sxmss','s','ss','rx','sss','xx','aac','ysyu','ys','sf',
+ 'c','fff','xcm','a','s','czs','m','ss','a','--',
+ 'sm-a','k','ma-','x','ss','ss-s','hdh','hh','rrr','hs',
+ 'gmg','sggs','g','g','am','cc','mm','cdcy','-g','rsxss',
+ 'g','-gg','ssg-','ssa','x-a','ss-','x','aa','ccgg','xxm',
+ 'xxm','rr','-mmf','fmf','xm','x','sxx','xx','xx','ssg',
+ 'skss','-bb','fbf','m','rxs','x-','aa','sct','y--','-x--'
+].map(s=>s.replaceAll(' ',''));
+const near=$('readerBody'),frame=$('artFrame'),img=$('pageImage'),canvas=$('kinetic');
+const status=$('voiceStatus'),speaking=$('audioPlay'),modal=$('modal'),wordDialog=$('wordDialog');
+const modes=[...$('listenModes').querySelectorAll('[data-mode]')];
+const audio=$('aiAudio');let canSpeak=false;
+const clamp=(n,min,max)=>Math.min(max,Math.max(min,Math.floor(Number(n)||0)));
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+function button(text,fn,cls='ghost'){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
+let canSave=true;
+function warn(){
+ canSave=false;$('warn').hidden=false;$('warn').textContent='目前無法儲存，請先記下頁碼。原有紀錄保留。'
+}
+function stored(k){
+ try{const v=JSON.parse(localStorage.getItem(k)??'{}');if(v&&typeof v==='object'&&!Array.isArray(v))return v}catch{}
+ if(k===key)warn();return {}
+}
+const previous=stored(key),prefs=stored('story-reading-v2');
+const modeNames={still:'靜態閱讀',live:'動態朗讀',eco:'省電模式'};
+const savedMode=Object.keys(modeNames).find(code=>[code,modeNames[code]].includes(previous.mode));
+const state={...previous,page:clamp(previous.page,0,80),visited:[],answers:{},
+ mode:savedMode||(matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'live'),
+ textMode:previous.textMode===true};
+if(Array.isArray(previous.visited))state.visited=[...new Set(previous.visited.filter(n=>Number.isInteger(n)&&n>=1&&n<=80))];
+for(const p of pages)if(p.quiz&&previous.answers?.[p.id]===p.quiz[2])state.answers[p.id]=p.quiz[2];
+state.chapterIntro=!!previous.chapterIntro&&state.page%10===1;
+if(!prefs.font&&previous.font)document.documentElement.style.setProperty('--reading-size',clamp(previous.font,16,34)+'px');
+if(!prefs.theme&&previous.day)document.body.classList.add('day');
+function save(){
+ if(!canSave)return;
+ try{localStorage.setItem(key,JSON.stringify(state))}catch{warn()}
+}
+const inDialog=()=>!!document.querySelector('dialog[open]');
+const stars=()=>Object.keys(state.answers).length;
+const chapter=()=>Math.floor((state.page-1)/10);
+const current=()=>!state.chapterIntro&&pages[state.page-1]||null;
+const rate=()=>Number($('speed')?.value)||1;
 const positions=[
 '星墨學院','雲上的門','金色航線','麵包店屋頂','成語觀測站','玻璃鐘的細管',
 '露天茶座','牆上的弓','石井旁','地下摺紙室','雲河','橘花紙船',
@@ -20,275 +77,352 @@ const sheets=[
  [[4,775,1532],[3,341,682,1021]]
 ];
 const cuts=[6,6,6,9];
-const clamp=(n,min,max)=>Math.min(max,Math.max(min,Math.floor(Number(n)||0)));
-let saveOK=true;
-function read(k){
- try{
-  const raw=localStorage.getItem(k);
-  const v=raw===null?{}:JSON.parse(raw);
-  if(v&&typeof v==='object'&&!Array.isArray(v))return v;
- }catch{}
- saveOK=false;return {};
-}
-const saved=read(key), common=read(prefsKey);
-const state={page:clamp(saved.page,0,80),answers:{},visited:[],
- font:clamp(saved.font||common.font||22,16,34),song:saved.song??(common.face==='serif'),
- speed:[.75,1,1.25,1.5].includes(saved.speed||common.speed)?saved.speed||common.speed:1,
- day:saved.day??(common.theme==='day'),
- mode:['動態朗讀','靜態閱讀','省電模式'].includes(saved.mode)?saved.mode:(reduced.matches?'靜態閱讀':'動態朗讀')};
-if(Array.isArray(saved.visited))state.visited=[...new Set(saved.visited.filter(n=>Number.isInteger(n)&&n>=1&&n<=80))];
-pages.forEach((p,i)=>{if(p.quiz&&saved.answers?.[i+1]===p.quiz[2])state.answers[i+1]=p.quiz[2]});
-function save(){
- try{if(saveOK)localStorage.setItem(key,JSON.stringify(state))}catch{saveOK=false}
- if(!saveOK)by('warn').textContent='目前無法儲存，請先記下頁碼。原有紀錄保留。';
-}
-function node(tag,text,cls){
- const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;
-}
-function btn(text,fn){const e=node('button',text);e.type='button';e.onclick=fn;return e}
-function sayStatus(text=''){by('status').textContent=text}
-let lines=[],speechId=0,speaking=false,active=null,auto=false,timer,utterance,glimmer=0;
-function mode(){
- document.body.classList.toggle('day',state.day);
- document.body.classList.toggle('song',!!state.song);
- document.documentElement.style.setProperty('--size',state.font+'px');
- document.querySelector('meta[name="theme-color"]').content=state.day?'#fff9ee':'#0a1833';
-}
-function voiceControls(){
- by('voice').textContent=speaking?'■ 停止':'▶ 朗讀';
- by('auto').setAttribute('aria-pressed',String(auto));
- by('auto').textContent=auto?'連播中':'連播';
-}
-function unmark(){
- if(active)active.classList.remove('now');active=null;
-}
-function stop(text=''){
- speechId++;clearTimeout(timer);speaking=false;unmark();
- if(canSpeak&&utterance)synth.cancel();utterance=null;voiceControls();sayStatus(text);
-}
-function showLine(e){
- const r=e.getBoundingClientRect();
- if(r.top<8||r.bottom>innerHeight-by('dock').offsetHeight-12)e.scrollIntoView({block:'center'});
-}
-function sparkle(i){
- const fx=by('effects');
- if(reduced.matches||state.mode!=='動態朗讀')return;
- const e=node('i',null,'pulse');
- e.style.setProperty('--x',(14+(i*23+state.page*13)%68)+'%');
- e.style.setProperty('--y',(15+(i*17+state.page*27)%65)+'%');
- e.onanimationend=()=>e.remove();fx.append(e);
-}
-function speak(from=0,kind='page'){
- stop();
- if(!canSpeak){sayStatus('裝置不支援朗讀，仍可直接閱讀。');return}
- const n=state.page, p=pages[n-1], ticket=speechId;
- let i=from;
- const current=()=>ticket===speechId&&n===state.page;
- const failed=()=>{if(current())stop('無法朗讀，請檢查裝置的繁體中文語音。')};
- speaking=true;voiceControls();
- function done(){
-  if(!current())return;
-  unmark();utterance=null;
-  if(kind!=='page'||!auto||n===80||p.quiz){
-   speaking=false;voiceControls();
-   if(kind==='page'&&p.quiz){
-    sayStatus('小謎題時間，答題或翻頁都可以。');showLine(by('ask'));
-   }else sayStatus(kind==='word'?'字詞朗讀完畢':kind==='line'?'點句子可以再聽一次。':n===80?'第二季完，謝謝你聽到最後。':'本頁朗讀完畢');
-   return;
-  }
-  sayStatus('準備翻頁…');
-  timer=setTimeout(()=>{if(current()&&auto){turn(n+1);speak()}},650);
- }
- function play(){
-  if(!current())return;
-  if(i>=lines.length&&kind!=='word'){done();return}
-  const word=kind==='word', item=lines[i];
-  const text=word?p.word+'。'+p.meaning:item.textContent;
-  let u;
-  try{
-   u=utterance=new SpeechSynthesisUtterance(text);
-   u.lang='zh-TW';u.rate=(word ? .81 : .91)*state.speed;
-   u.pitch=word?1:/^[「『]/.test(text)?1.08:1;
-   const voices=synth.getVoices().filter(v=>/^zh[-_]TW/i.test(v.lang));
-   const voice=voices.find(v=>v.localService&&/enhanced|premium|美佳|siri/i.test(v.name))||voices.find(v=>v.localService)||voices[0];
-   if(voice)u.voice=voice;
-   u.onstart=()=>{
-    if(!current()||u!==utterance)return;
-    if(!word){unmark();active=item;item.classList.add('now');showLine(item);sparkle(i)}
-    sayStatus(word?'字詞朗讀':('裝置朗讀　'+(i+1)+' / '+lines.length+' 句'));
-   };
-   u.onerror=()=>{if(u===utterance)failed()};
-   u.onend=()=>{if(!current()||u!==utterance)return;unmark();i++;if(kind!=='page')done();else play()};
-   sayStatus('準備朗讀…');synth.speak(u);
-  }catch{failed()}
- }
- play();
-}
 function picture(no){
- const index=no-1, k=Math.floor(index/6), col=index%2,row=Math.floor((index%6)/2);
- const [xs,ys]=sheets[k],gap=cuts[k];
- const x=xs[col],y=ys[row],w=xs[col+1]-x-gap,h=ys[row+1]-y-gap;
- const img=by('plate'), frame=img.parentNode;
- const file='books/guozi-s2/sky-'+(k+1)+'.webp';
- if(img.getAttribute('src')!==file)img.src=file;
- img.alt=positions[index]+'，故事插畫第 '+no+' 幅';
- frame.style.cssText='--ratio:'+w/h+';--x:'+(-100*x/w)+'%;--y:'+(-100*y/h)+'%;--w:'+(100*(k?1536:1024)/w)+'%;--h:'+(100*(k?1024:1536)/h)+'%';
- by('scene').setAttribute('aria-label','放大插畫，'+positions[index]);
- by('spread').classList.toggle('square',!k);
- by('location').textContent=positions[index];by('artnum').textContent='圖 '+String(no).padStart(2,'0')+' / 24';
- const fx=by('effects');fx.replaceChildren();
- if(reduced.matches||state.mode!=='動態朗讀')return;
- const cue=[2,6,8,9,14,15,69].includes(state.page)?'blink':
-  state.page===44?'rain':[35,48,65,71,72,73,74,76].includes(state.page)?'warm':
-  [31,32,34,38,39,77,78].includes(state.page)?'boat':'';
- if(cue){
-  const count={blink:4,rain:13,warm:7,boat:3}[cue];
-  for(let j=0;j<count;j++){
-   const el=node('b',null,cue);
-   const x=cue==='blink'?31+j*12:cue==='boat'?12+j*26:6+(j*37)%86;
-   const y=cue==='blink'?85:cue==='boat'?76+j*6:cue==='rain'?94:42+(j*19)%49;
-   el.style.cssText='left:'+x+'%;top:'+y+'%;animation-delay:'+j*(cue==='blink' ? .36 : cue==='boat'?-2:-.54)+'s';
-   fx.append(el);
-  }
+ let ratio=.75,style='--x:0%;--y:0%;--w:100%;--h:100%',src='books/previews/guozi-s2.webp',alt='國字咒術師Ⅱ封面';
+ if(no){
+  const idx=no-1,k=Math.floor(idx/6),col=idx%2,row=Math.floor(idx%6/2);
+  const [xs,ys]=sheets[k],gap=cuts[k],x=xs[col],y=ys[row],w=xs[col+1]-x-gap,h=ys[row+1]-y-gap;
+  ratio=w/h;
+  style='--x:'+(-100*x/w)+'%;--y:'+(-100*y/h)+'%;--w:'+(100*(k?1536:1024)/w)+'%;--h:'+(100*(k?1024:1536)/h)+'%';
+  src='books/guozi-s2/sky-'+(k+1)+'.webp';alt=positions[idx]+'，故事插畫第 '+no+' 幅';
  }
- const storm=[10,11,15,18,19].includes(no);
- for(let j=0;j<(storm?22:13);j++){
-  const i=node('i',null,storm&&j%3?'slip':j%3?'glint':'dot');
-  const color=storm&&j%2?'#90e5ff':no===14||no===22?'#ffc054':'#fff3a1';
-  const z=state.page*11+j*37;
-  i.style.cssText='--x:'+z%101+'%;--y:'+((z*43)%95)+'%;--t:'+(storm?3:4+j%4)+'s;--d:-'+j*.53+'s;--s:'+(j%3?9+j%9:3)+'px;--color:'+color;
-  fx.append(i);
+ frame.style.cssText='--ratio:'+ratio+';'+style;
+ if(img.getAttribute('src')!==src)img.src=src;
+ img.alt=alt;frame.setAttribute('aria-label','放大插畫，'+alt);
+ frame.classList.remove('turn');void frame.offsetWidth;
+ canvas.width=960;canvas.height=Math.round(960/ratio);
+}
+// The same three modes apply to the narration, text and canvas. Silence never
+// prevents a live preview. Stop all drawing off screen and in the other modes.
+let lines=[],paint=null,frameId=0,visible=true,start=0,last=-Infinity,cueTime=0,cueSpan=2;
+let active=-1,paused=false,auto=false,gate=false,timer,sequence=0;
+function allowed(){return paint&&state.mode==='live'&&!state.textMode&&visible&&!document.hidden&&!inDialog()&&img.complete&&img.naturalWidth}
+function draw(now){
+ if(!allowed())return;
+ if(!audio.paused)timeSync();
+ const synced=active>=0&&track&&desired==null;
+ const dt=synced?Math.max(0,Math.min(cueSpan-.001,audio.currentTime-track.cues[active])):(now-cueTime)/1000;
+ const sec=synced?audio.currentTime:(now-start)/1000;
+ paint(sec,active,dt,cueSpan);
+ canvas.hidden=false;
+}
+function loop(now){
+ frameId=0;if(!allowed()||paused)return;
+ if(now-last>=32){last=now;draw(now)}
+ frameId=requestAnimationFrame(loop)
+}
+function motion(){
+ cancelAnimationFrame(frameId);frameId=0;last=-Infinity;
+ if(!allowed()){canvas.hidden=true;return}
+ if(!paused)loop(performance.now())
+}
+img.addEventListener('load',motion);
+if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;motion()}).observe(frame);
+function mark(i){
+ active=i;cueTime=performance.now();
+ const on=state.mode!=='still';
+ lines.forEach((l,k)=>l.targets.forEach(e=>e.classList.toggle('z-current',k===i&&on)));
+ if(i<0)return;
+ cueSpan=(track.cues[i+1]??track.duration)-track.cues[i];
+ if(!on)return;
+ const e=lines[i].targets[0],box=e.getBoundingClientRect();
+ if(box.top<0||box.bottom>window.innerHeight-(document.querySelector('.r-dock')?.offsetHeight||0)-10)e.scrollIntoView({block:'center'});
+}
+function syncMode(){
+ const still=state.mode==='still';
+ for(const b of modes)b.setAttribute('aria-pressed',String(state.mode===b.dataset.mode));
+ $('cueHint').textContent=still?'安靜看圖，也能聽朗讀':state.mode==='eco'?'只標示正在讀的句子':'點句子重聽';
+ $('reader').classList.toggle('z-read',!still);
+ for(const b of $('challenge').querySelectorAll('.g-replay'))b.hidden=still||!canSpeak;
+ for(const s of $('reader').querySelectorAll('.z-phrase')){
+  if(still||!canSpeak){s.removeAttribute('role');s.removeAttribute('tabindex');s.removeAttribute('title')}
+  else{s.setAttribute('role','button');s.tabIndex=0;s.title='點句子重聽'}
  }
+ if(active>=0)mark(active);
+ if(still)frame.classList.remove('turn');
+ motion()
 }
-function quiz(p,n){
- const box=by('quiz');box.hidden=!p.quiz;by('answers').replaceChildren();by('feedback').textContent='';
- if(!p.quiz)return;
- const [ask,choices,right,why]=p.quiz;by('ask').textContent=ask;
- const show=()=>{
-  [...by('answers').children].forEach((b,i)=>{b.disabled=true;b.classList.toggle('correct',i===right)});
-  by('feedback').textContent='✦　'+why;
- };
- choices.forEach((s,i)=>{
-  const b=btn(String.fromCharCode(65+i)+'　'+s,()=>{
-   stop();if(i!==right){b.classList.add('no');by('feedback').textContent='回頭找找這一段的線索，再試一次。';return}
-   state.answers[n]=i;save();show();sparkle(n);sayStatus('已收集 '+Object.keys(state.answers).length+' / 16 枚觀測星');
-  });by('answers').append(b);
- });
- if(state.answers[n]===right)show();
+for(const b of modes)b.onclick=()=>{state.mode=b.dataset.mode;save();syncMode()};
+// Keep the shared reader's play/pause, duration, seek and speed controls.
+// A single MP3 per page prevents speech resets between lines. Cue indices
+// are measured in the decoded recording, including all dialogue and quizzes.
+const trackName=()=>state.chapterIntro?'open-'+(chapter()+1):state.page?String(state.page).padStart(3,'0'):'open-0';
+const path=k=>'books/guozi-s2/audio/'+k+'.mp3';
+const wordAudio=document.createElement('audio');
+wordAudio.preload='none';
+const info=k=>window.CLOUD_AUDIO?.[Math.max(1,state.page)]?.[k];
+let track=null,desired=null,from=0,endAt=Infinity;
+function loadTrack(){
+ track=info(trackName());
+ canSpeak=!!track && track.cues.length===lines.length;
+ for(const id of ['audioPlay','autoRead','repeatPage','selectedSpeak'])$(id).disabled=!canSpeak;
+ if(!canSpeak)status.textContent='這一頁的配音未載入，請連線更新離線書籍。'
 }
-function turn(no){
- stop();const n=state.page=clamp(no,0,80);
- by('jacket').hidden=!!n;by('spread').hidden=by('dock').hidden=!n;
- mode();
- if(n){
-  if(!state.visited.includes(n))state.visited.push(n);
-  const p=pages[n-1],c=Math.floor((n-1)/10);
-  picture(p.art);by('chapter').textContent='第'+chapterName[c]+'章　✦　'+chapters[c];
-  by('heading').textContent=p.title;by('paragraphs').replaceChildren();lines=[];
-  for(const text of p.p){
-   const para=node('p');
-   for(const m of text.matchAll(/[^。！？]+(?:[。！？]+[」』]*)?|[。！？]+[」』]*/gu)){
-    const str=m[0];if(!str)continue;
-    const i=lines.length, span=node('span');
-    const pos=str.indexOf(p.word);
-    if(pos===-1)span.textContent=str;
-    else span.append(str.slice(0,pos),node('u',p.word),str.slice(pos+p.word.length));
-    if(canSpeak){
-     span.tabIndex=0;span.setAttribute('role','button');span.title='點這句重聽';
-     span.onclick=()=>{if(!getSelection()?.toString())speak(i,'line')};
-     span.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();speak(i,'line')}};
-    }
-    lines.push(span);para.append(span);
+function transport(){
+ $('autoRead').setAttribute('aria-pressed',String(auto));$('autoRead').textContent='連續播放：'+(auto?'開':'關');
+}
+function clearTimer(){clearTimeout(timer);timer=null}
+function stop(msg=''){
+ ++sequence;clearTimer();gate=false;endAt=Infinity;desired=null;
+ wordAudio.pause();audio.pause();
+ if(audio.hasAttribute('src')){audio.removeAttribute('src');audio.load()}
+ paused=false;mark(-1);status.textContent=msg;motion()
+}
+function pause(){
+ clearTimer();audio.pause();wordAudio.pause();
+}
+function timeSync(){
+ if(!track||!audio.hasAttribute('src')||audio.ended||desired!=null)return;
+ const t=audio.currentTime;
+ if(t>=endAt){stop('已讀完選取的句子。');return}
+ const points=track.cues;
+ let i=0;while(i+1<points.length&&points[i+1]<=t)i++;
+ if(i!==active)mark(i);
+}
+function ready(){
+ if(!canSpeak||!audio.hasAttribute('src'))return;
+ if(desired!=null){
+  const t=desired;desired=null;
+  if(Math.abs(audio.currentTime-t)>.02)audio.currentTime=t
+ }
+ audio.playbackRate=rate();timeSync()
+}
+function speak(index=0,limit=Infinity){
+ if(!canSpeak)return;
+ clearTimer();wordAudio.pause();gate=false;paused=false;
+ const token=++sequence,k=trackName(),src=path(k);
+ from=clamp(index,0,lines.length-1);endAt=limit;desired=track.cues[from];
+ status.textContent='正在載入 AI 配音…';
+ if(audio.getAttribute('src')!==src||audio.error){
+  audio.setAttribute('src',src);audio.load()
+ }else if(audio.readyState>=1)ready();
+ mark(from);motion();
+ audio.play().catch(e=>{
+  if(token===sequence&&e.name!=='AbortError')stop('配音未能播放，請確認已下載或連線後再按一次朗讀。')
+ })
+}
+speaking.onclick=()=>speak();
+audio.addEventListener('loadedmetadata',ready);
+audio.addEventListener('playing',()=>{
+ if(!audio.hasAttribute('src'))return;
+ paused=false;ready();motion();status.textContent='正在播放 AI 多角色配音'
+});
+audio.addEventListener('pause',()=>{
+ if(!audio.hasAttribute('src')||audio.ended||!audio.paused)return;
+ paused=true;motion();status.textContent='已暫停'
+});
+for(const e of ['timeupdate','seeked'])audio.addEventListener(e,timeSync);
+audio.addEventListener('error',()=>{if(audio.hasAttribute('src'))stop('讀不到本頁配音。請連線更新離線書籍後再試。')});
+audio.addEventListener('ended',()=>{
+ if(!audio.ended||!audio.hasAttribute('src'))return;
+ paused=false;mark(-1);motion();
+ if(Number.isFinite(endAt)){stop('已讀完選取的句子。');return}
+ gate=!!current()?.quiz&&auto;
+ if(gate){status.textContent='已停在互動關卡。按「下一頁」繼續朗讀。';return}
+ if(state.page===80||!auto){status.textContent=state.page===80?'第二季朗讀完畢！':'本頁朗讀完畢';return}
+ status.textContent='準備翻頁…';const token=sequence;
+ timer=setTimeout(()=>{if(token===sequence&&auto)forward(true)},650)
+});
+function pronounce(){
+ const k='word-'+trackName();
+ if(!info(k))return;
+ wordAudio.src=path(k);wordAudio.playbackRate=rate();
+ wordAudio.play().catch(e=>{if(e.name!=='AbortError')status.textContent='請連線更新字詞配音。'})
+}
+function phrase(text,line){
+ if(!text)return;
+ const e=el('span',text,'z-phrase');
+ const i=lines.indexOf(line);
+ e.onclick=()=>{if(canSpeak&&state.mode!=='still'&&!window.getSelection()?.toString().trim())speak(i)};
+ e.onkeydown=ev=>{if(['Enter',' '].includes(ev.key)&&!ev.repeat){ev.preventDefault();e.click()}};
+ line.targets.push(e);return e
+}
+function showWord(p){
+ pause();$('wordTitle').textContent=p.word;$('zhuyin').textContent=p.sound;$('meaning').textContent=p.meaning;
+ $('wordSpeak').onclick=pronounce;wordDialog.showModal();motion()
+}
+function prose(p,text,row,cast){
+ for(const m of text.matchAll(/[^。！？]+(?:[。！？]+[」』]*)?|[。！？]+[」』]*/gu)){
+  const s=m[0],line={text:s,targets:[]};lines.push(line);
+  const parts=s.split(/(?=「)/u);
+  for(const part of parts){
+   if(part.startsWith('「')){
+    const label=names[cast.shift()];if(label)row.append(el('span',label,'speaker'))
    }
-   by('paragraphs').append(para);
+   const j=p?part.indexOf(p.word):-1;
+   if(j<0)row.append(phrase(part,line));
+   else{
+    if(j)row.append(phrase(part.slice(0,j),line));
+    const w=button(p.word,()=>showWord(p),'inline-word');
+    w.setAttribute('aria-label',p.word+'，字詞解釋');line.targets.push(w);row.append(w);
+    const suffix=part.slice(j+p.word.length);if(suffix)row.append(phrase(suffix,line))
+   }
   }
-  by('word').querySelector('b').textContent=p.word;by('word').querySelector('small').textContent=p.sound;
-  by('meaning').textContent=p.meaning;quiz(p,n);
-  by('endnote').textContent=n===80?'✦　第二季完　✦':n%10===0?'下一章　✧　'+chapters[c+1]:'✦';
-  by('page').textContent=n+' / 80';by('meter').firstElementChild.style.width=(n*1.25)+'%';
-  by('next').textContent=n===80?'讀完了':'下一頁 ›';by('next').setAttribute('aria-label',n===80?'讀完回書架':'下一頁');
-  sayStatus(canSpeak?'點句子重聽　·　'+state.mode+'　·　'+state.speed+'×':'本機不支援語音，可直接閱讀。');
-  if(state.mode==='動態朗讀'&&!reduced.matches)sparkle(++glimmer);
  }
- save();window.scrollTo(0,0);
 }
-function next(){
- if(state.page===80){stop();location.href='index.html#home'}else turn(state.page+1)
+function inventory(){
+ const list=el('div',null,'collection');
+ for(const p of pages.filter(q=>q.quiz)){
+  const success=Object.hasOwn(state.answers,p.id);
+  list.append(button((success?'★ ':'☆ ')+'第 '+p.id+' 頁 · '+p.word,()=>{modal.close();go(p.id)},success?'ghost earned':'ghost'))
+ }
+ showModal('咒術收藏　觀測星 '+stars()+' / 16',el('p','點選星星回到那一頁，找找故事裡的線索。'),list)
 }
-by('start').onclick=()=>turn(1);by('next').onclick=next;by('prev').onclick=()=>turn(state.page-1);
-by('voice').onclick=()=>speaking?stop('朗讀已停止'):speak();
-by('replay').onclick=()=>speak();by('word').onclick=()=>speak(0,'word');
-by('auto').onclick=()=>{
- auto=!auto;voiceControls();sayStatus(auto?'連播已開啟，朗讀到小謎題會暫停。':'連播已關閉。');
- if(!auto&&speaking&&!utterance)stop('連播已關閉。');
-};
-function open(title){
- stop();by('label').textContent=title;options.replaceChildren();
- if(!menu.open){menu.showModal();menu.scrollTop=0}
-}
-function toc(){
- open('雲海城目錄');
- options.append(node('p','讀過 '+state.visited.length+' / 80 頁　・　觀測星 '+Object.keys(state.answers).length+' / 16'));
- options.append(btn('回到封面',()=>{menu.close();turn(0)}));
- chapters.forEach((ch,c)=>{
-  const d=node('details'),sum=node('summary','第'+chapterName[c]+'章　'+ch);
-  sum.append(node('small',1+c*10+'–'+(10+c*10)));d.append(sum);
-  d.open=state.page>c*10&&state.page<=(c+1)*10||(!state.page&&!c);
-  const grid=node('div',null,'grid');
-  for(let n=c*10+1;n<=(c+1)*10;n++){
-   const b=btn(n+(state.answers[n]!==undefined?'✦':pages[n-1].quiz?'☆':''),()=>{menu.close();turn(n)});
-   b.setAttribute('aria-label',n+' 頁，'+pages[n-1].title);b.title=pages[n-1].title;
-   if(n===state.page)b.setAttribute('aria-current','page');
-   if(state.visited.includes(n))b.classList.add('read');grid.append(b);
-  }
-  d.append(grid);options.append(d);
+function count(){$('inventory').textContent='咒術收藏 '+stars()}
+function challenge(p){
+ const box=$('challenge');box.replaceChildren();box.hidden=!p?.quiz&&p?.id!==80;
+ if(p?.id===80){box.append(el('h3','第二季・完'),el('p','謝謝你陪小宇聽完了最後一句話。'),button('查看咒術收藏',inventory,'primary'));return}
+ if(!p?.quiz)return;
+ const [question,choices,correct,why]=p.quiz,label=el('div','✦ 互動挑戰 · 成語觀測站','eyebrow');
+ const q=el('h3');box.append(label,q);const ask={text:question,question:true,targets:[]};
+ lines.push(ask);q.append(phrase(question,ask));
+ const feedback=el('div',null,'feedback');feedback.setAttribute('role','status');feedback.hidden=true;
+ const buttons=[];
+ const solved=()=>{
+  buttons.forEach((b,i)=>{b.classList.toggle('good',i===correct);b.classList.remove('miss');b.setAttribute('aria-pressed',String(i===correct));b.disabled=true});
+  feedback.hidden=false;feedback.replaceChildren(el('div',why),el('div','★ 已收集觀測星　'+stars()+' / 16','reward'))
+ };
+ choices.forEach((text,i)=>{
+  const char='ABC'[i],row=el('div',null,'g-option-row');
+  const b=button(char+'. '+text,()=>{
+   const wasGate=gate;stop();gate=wasGate;
+   if(correct!==i){b.classList.add('miss');feedback.hidden=false;feedback.textContent='回頭找找這一段的線索，再試一次。';return}
+   state.answers[p.id]=i;save();count();solved()
+  },'ghost option');
+  b.setAttribute('aria-pressed','false');buttons.push(b);
+  const idx=lines.length;lines.push({text:'選項'+['一','二','三'][i]+'。'+text,choice:char,targets:[b]});
+  const replay=button('',()=>speak(idx),'g-replay');
+  replay.title='從選項 '+char+' 開始重聽';replay.setAttribute('aria-label',replay.title);
+  replay.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg>';
+  row.append(b,replay);box.append(row)
  });
- options.append(node('p','☆ 選讀謎題　✦ 已收集　綠底線表示讀過'));
- const here=options.querySelector('[aria-current]');if(here)here.scrollIntoView({block:'nearest'});
+ box.append(feedback,el('p','自由挑戰・不必作答也可直接按下一頁，之後可以回來挑戰。','quiet'));
+ if(state.answers[p.id]===correct)solved()
 }
-function settings(){
- open('閱讀設定');
- function group(title,values,prop,format=x=>x){
-  options.append(node('h3',title));const row=node('div',null,'row opt');
-  for(const v of values){
-   const b=btn(format(v),()=>{
-    state[prop]=v;mode();save();
-    for(const other of row.children)other.setAttribute('aria-pressed',String(other===b));
-    if(state.page&&prop==='mode')picture(pages[state.page-1].art);
-   });
-   b.setAttribute('aria-pressed',String(state[prop]===v));row.append(b);
-  }options.append(row);
- }
- group('閱讀模式',['動態朗讀','靜態閱讀','省電模式'],'mode');
- group('紙色',[false,true],'day',v=>v?'晨光':'星夜');
- group('字型',[false,true],'song',v=>v?'黑體':'明體');
- group('字級',[16,19,22,25,28,31,34],'font',v=>v+'');
- group('朗讀速度',[.75,1,1.25,1.5],'speed',v=>v+'×');
- options.append(node('p','使用裝置中文語音。離線朗讀需先安裝本機語音。靜態閱讀和省電模式會關閉插畫光效，仍可點句子重聽。'));
- options.append(btn('完成',()=>menu.close()));
+function showModal(title,...body){
+ pause();modal.classList.remove('character-modal');$('modalBody').replaceChildren(el('h2',title),...body);
+ modal.showModal();motion()
 }
-by('prefs').onclick=settings;by('index').onclick=by('page').onclick=toc;
-by('close').onclick=()=>menu.close();
-by('scene').onclick=()=>{
- stop();const art=by('plate').parentNode.cloneNode(true);art.firstElementChild.removeAttribute('id');
- zoom.style.setProperty('--ratio',art.style.getPropertyValue('--ratio'));by('large').replaceChildren(art);zoom.showModal();
+$('inventory').onclick=inventory;
+$('characters').onclick=()=>{
+ const cast=[['小宇','會把問題寫進功課簿的國字咒術師。'],['墨球','一顆愛插嘴、也愛吃魚乾的墨精靈。'],['以安','筆記本裡裝滿線索，還有大家一起訂的隊規。'],['阿哲','帶著工具箱，腦袋裡總有沒試過的點子。'],['辰辰','口袋裡有一張隊伍合照，擅長從不同角度觀察。'],['小滿','在雲海城的成語觀測站學修鐘。'],['紀老師','守著星墨學院大門，等大家回來。']];
+ showModal('角色圖鑑',...cast.map(([n,t])=>{const row=el('p',null,'cast-line');row.append(el('strong',n),t);return row}))
 };
-zoom.onclick=()=>zoom.close();
-menu.addEventListener('click',e=>{if(e.target===menu&&e.clientX<menu.getBoundingClientRect().left)menu.close()});
-addEventListener('keydown',e=>{
- if(menu.open||zoom.open||e.altKey||e.ctrlKey||e.metaKey)return;
- if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft'&&state.page)turn(state.page-1);
- if(e.key==='Escape')stop();
+frame.onclick=()=>{
+ const box=el('div',null,'cloud-picture');box.style.cssText=frame.style.cssText;
+ const image=img.cloneNode();image.removeAttribute('id');box.append(image);
+ box.onclick=()=>modal.close();showModal(img.alt,box);modal.classList.add('character-modal')
+};
+$('close').onclick=()=>modal.close();$('closeWord').onclick=()=>wordDialog.close();
+modal.addEventListener('close',motion);
+wordDialog.addEventListener('close',()=>{wordAudio.pause();motion()});
+function textMode(){
+ near.classList.toggle('text-mode',state.textMode);$('viewMode').textContent=state.textMode?'回到圖文頁':'文字模式';
+ $('viewMode').setAttribute('aria-pressed',String(state.textMode));motion()
+}
+function render(){
+ const n=state.page,p=current(),ch=chapter(),intro=state.chapterIntro;
+ const title=p?p.title:intro?titles[ch]:'雲海城的成語風暴';
+ $('bookTitle').textContent='國字咒術師Ⅱ';
+ $('chapter').textContent=n?chapters[ch].title+(intro?'・扉頁':''):'第二季｜雲海城的成語風暴';
+ $('pageNum').value=n||'';$('pageNum').placeholder='封面';$('pageTotal').textContent=' / 80';
+ $('progressBar').style.width=((intro?n-1:n)*1.25)+'%';$('prev').disabled=!n;
+ $('next').textContent=n===80?'完成・回書架':!n?'開始冒險 →':intro?'進入本章 →':'下一頁 →';
+ paint=null;canvas.hidden=true;
+ picture(n?pages[n-1].art:0);
+ if(state.mode==='live')frame.classList.add('turn');
+ const paras=$('paragraphs'),vocab=$('vocabWords'),heading=$('pageTitle');
+ lines=[];paras.replaceChildren();vocab.replaceChildren();heading.replaceChildren();
+ const titleLine={text:title,targets:[]};lines.push(titleLine);heading.append(phrase(title,titleLine));
+ const cast=[...(roles[n]||'')];
+ if(p){
+  for(const text of p.p){const row=el('p');prose(p,text,row,cast);paras.append(row)}
+  const b=button(p.word+'　'+p.sound,()=>showWord(p),'');b.append(el('span',p.meaning));vocab.append(b)
+ }else{
+  const row=el('p');prose(null,intro?intros[ch]:'金色信封裡傳來第七聲鐘響。「請等我……」四顆星一亮，後半句就不見了。',row,[]);
+  paras.append(row,el('small',intro?'故事第 '+n+'–'+(n+9)+' 頁':'8 章 · 80 個故事頁 · 16 道選讀謎題'))
+ }
+ count();challenge(p);loadTrack();textMode();save();
+ window.ReaderUI?.render();
+ paint=window.cloudScore(canvas,n,p?.word,lines);
+ start=performance.now()-320;syncMode();transport()
+}
+function go(n,opening=false,resume=false){
+ stop();state.page=clamp(n,0,80);state.chapterIntro=!!opening&&state.page%10===1;
+ render();window.scrollTo(0,0);
+ if(resume&&auto){
+  if(state.chapterIntro){
+   status.textContent='章節扉頁・即將進入本章';
+   timer=setTimeout(()=>go(state.page,false,true),2300)
+  }else speak()
+ }
+}
+function forward(resume=false){
+ const n=state.page,again=resume||gate||!!timer;
+ if(state.chapterIntro)go(n,false,again);
+ else if(n>=80)back();
+ else go(n+1,n%10===0,again)
+}
+function backward(){const n=state.page;if(n)go(!state.chapterIntro&&n%10===1?n:n-1,!state.chapterIntro&&n%10===1)}
+function back(){stop();location.href='index.html#home'}
+function jump(){const n=$('pageNum').valueAsNumber;if(Number.isFinite(n))go(clamp(n,1,80));else $('pageNum').value=state.page||''}
+window.storyIndex={current:()=>state.page,opening:()=>state.chapterIntro,source:()=>contents,record:()=>state,save,go,hold:pause};
+$('back').onclick=back;$('prev').onclick=backward;$('next').onclick=()=>forward();$('go').onclick=jump;
+$('pageNum').onkeydown=e=>{if(e.key==='Enter')jump()};
+$('viewMode').onclick=()=>{state.textMode=!state.textMode;textMode();save()};
+$('selectedSpeak').onclick=()=>{
+ const text=window.ReaderUI?.selection()||window.getSelection()?.toString().trim();
+ const combined=lines.map(l=>l.text).join('');
+ const at=text?combined.indexOf(text):-1;
+ if(at<0){status.textContent='請先選取正文裡要重聽的句子。';return}
+ let first=0,last=0,pos=0;
+ for(const [i,l] of lines.entries()){
+  if(pos<=at)first=i;
+  if(pos<at+text.length)last=i;
+  pos+=l.text.length
+ }
+ speak(first,track.cues[last+1]??track.duration)
+};
+$('full').onclick=async()=>{
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+  else status.textContent='可用 Safari 加入主畫面，或轉動裝置橫向閱讀。'
+ }catch{status.textContent='此瀏覽器目前不支援全螢幕。'}
+};
+$('autoRead').onclick=()=>{
+ auto=!auto;gate=false;if(!auto&&timer)stop();transport();
+ status.textContent=auto?'連續播放已開啟，遇到互動挑戰會暫停。':'連續播放已關閉。'
+};
+$('stop').onclick=()=>stop('朗讀已停止');$('repeatPage').onclick=()=>speak(0);
+
+document.addEventListener('keydown',e=>{
+ if(inDialog()||e.altKey||e.ctrlKey||e.metaKey||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;
+ if(e.key==='ArrowRight')forward();if(e.key==='ArrowLeft')backward();if(e.key==='Escape')stop()
 });
 let finger;
-by('spread').addEventListener('touchstart',e=>{finger=e.touches.length===1?e.touches[0]:null},{passive:true});
-by('spread').addEventListener('touchend',e=>{
+near.addEventListener('touchstart',e=>{finger=e.touches.length===1?e.touches[0]:null},{passive:true});
+near.addEventListener('touchcancel',()=>{finger=null});
+near.addEventListener('touchend',e=>{
  if(!finger||e.changedTouches.length!==1||e.touches.length)return;
  const dx=e.changedTouches[0].clientX-finger.clientX,dy=e.changedTouches[0].clientY-finger.clientY;finger=null;
- if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2){if(dx>0)turn(state.page-1);else if(state.page<80)next()}
+ if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2){if(dx>0)backward();else if(state.page<80)forward()}
 },{passive:true});
-addEventListener('pagehide',()=>stop());
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop('已暫停，點句子接著讀。')});
-for(const k of ['voice','replay','auto'])by(k).disabled=!canSpeak;
-turn(state.page);
+window.addEventListener('pagehide',()=>{stop();cancelAnimationFrame(frameId)});
+window.addEventListener('pageshow',motion);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();motion()});
+render();
+// reader-v2 creates its shared transport, then we bind the speech source.
+document.addEventListener('DOMContentLoaded',()=>{
+ const seek=$('audioSeek'),speed=$('speed');
+ seek.addEventListener('input',()=>{endAt=Infinity;desired=null;timeSync()});
+ speed.addEventListener('change',()=>{audio.playbackRate=rate()});
+ if(!prefs.speed&&[.75,1,1.25,1.5].includes(previous.speed))speed.value=String(previous.speed);
+ if(!prefs.face&&previous.song)$('serif').click();
+ for(const id of ['readingPrefs','contentsDialog'])$(id).addEventListener('close',motion);
+ $('settings').addEventListener('click',()=>{pause();motion()});
+ $('tocButton').addEventListener('click',motion);
+ transport();syncMode();
+
+});
 })();

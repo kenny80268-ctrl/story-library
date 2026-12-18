@@ -1,0 +1,24 @@
+name: Guozi II - reader, sound and offline release checks
+on:
+  push:
+    branches: [guozi-s2-reader-check]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check all narration hashes, cues, and the complete offline library
+        run: |
+          python3 tools/guozi_s2_audio.py --check
+          python3 tools/build_offline.py --check
+      - name: Exercise the two readers with real recordings in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/reader-test"
+          source "$RUNNER_TEMP/reader-test/bin/activate"
+          pip install -q playwright
+          python3 tools/test_guozi_s2_browser.py

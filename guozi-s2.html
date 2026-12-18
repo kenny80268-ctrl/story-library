@@ -3,71 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a1833">
+<meta name="theme-color" content="#101b30">
 <title>國字咒術師Ⅱ｜雲海城的成語風暴・奇想故事館</title>
 <link rel="icon" href="icons/story-192.png">
-<link rel="stylesheet" href="books/guozi-s2/sky.css?v=1">
-<script src="books/guozi-s2/book.js?v=1" defer></script>
-<script src="books/guozi-s2/sky.js?v=1" defer></script>
+<link rel="stylesheet" href="style.css?v=1.3">
+<link rel="stylesheet" href="guozi-reader.css?v=5.0">
+<link rel="stylesheet" href="reader-v2.css?v=2">
+<link rel="stylesheet" href="contents.css?v=2.2">
+<link rel="stylesheet" href="books/guozi-s2/sky.css?v=2">
+<script defer id="bookdata" src="books/guozi-s2/book.js?v=1"></script>
+<script defer src="books/guozi-s2/audio/manifest.js?v=1"></script>
+<script defer src="contents.js?v=2.2"></script>
+<script defer src="books/guozi-s2/scenes.js?v=2"></script>
+<script defer src="books/guozi-s2/sky.js?v=2"></script>
+<script defer src="reader-v2.js?v=2.2"></script>
 </head>
-<body>
-<header>
-<a class="back" href="index.html#home"><img src="icons/story-180.png" width="34" height="34" alt="">書架</a>
-<div class="series">國字咒術師Ⅱ <span>雲海城的成語風暴</span></div>
-<button id="index" aria-haspopup="dialog">☰　目錄</button><button id="prefs" aria-haspopup="dialog">字<span>　設定</span></button>
-</header>
-<main>
-<section id="jacket">
-<div class="cover"><img src="books/previews/guozi-s2.webp" alt="小宇和墨球乘著一匹雪白飛馬，穿越雲海城。" width="900" height="1200"></div>
-<div class="invitation">
-<div class="seal" aria-hidden="true">✧</div>
-<p class="eyebrow">星 墨 學 院　✧　第 二 季</p>
-<h1>雲海城的<br>成語風暴</h1>
-<p class="hook">信封裡傳來第七聲鐘響。<br>「請等我……」<br>四顆星一亮，後半句就不見了。</p>
-<p class="meta">八章　／　80 頁　／　16 道選讀謎題</p>
-<button id="start" class="gold">拆開金色信封　→</button>
-<p class="small">可點句子重聽，也能安靜地自己讀。</p>
+<body class="reading">
+<header class="top"><a class="brand" href="index.html#home" aria-label="回到書架"><span class="logo">✧</span><span>奇想故事館<small>THE STORY LIBRARY</small></span></a>
+<button id="theme" class="ghost" aria-label="切換閱讀色調">☾ 夜間</button></header>
+<main id="reader">
+<p id="warn" role="alert" hidden></p>
+<div class="readerhead">
+<button id="back" class="ghost">← 書架</button>
+<div class="reader-title"><b id="bookTitle"></b><small id="chapter"></small></div>
+<button id="tocButton" class="ghost" aria-expanded="false">☰ 目錄</button></div>
+<div class="read-tools">
+<button id="viewMode" class="ghost" aria-pressed="false">文字模式</button>
+<button hidden id="speak" class="ghost">▶ 朗讀</button>
+<button id="stop" class="ghost">■ 停止</button>
+<button id="full" class="ghost">⛶ 全螢幕</button>
+<button id="characters" class="ghost">角色圖鑑</button>
+<button id="inventory" class="ghost">咒術收藏</button>
+<button id="audioPlay" class="primary">🎧 朗讀</button>
+<button id="autoRead" class="ghost" aria-pressed="false">連續播放：關</button></div><audio id="aiAudio" controls preload="none" hidden aria-label="朗讀控制"></audio><nav id="toc" hidden aria-label="章節目錄"></nav>
+<div id="listenModes">
+<div class="z-modes" role="group" aria-label="朗讀模式">
+<button type="button" data-mode="still">靜態閱讀</button>
+<button type="button" data-mode="live">動態朗讀</button>
+<button type="button" data-mode="eco">省電模式</button>
 </div>
-</section>
-<section id="spread" hidden>
-<div class="illustrated">
-<button id="scene" aria-label="放大插畫" aria-haspopup="dialog">
-<span class="picture"><img alt="" id="plate" decoding="sync"></span>
-<span id="effects" aria-hidden="true"></span>
-<span class="lens" aria-hidden="true">⛶</span>
-</button>
-<div class="legend"><span id="location"></span><b>✧</b><span id="artnum"></span></div>
-<div id="lex"><button id="word"><span>今日字詞</span> <b></b> <small></small> <i>▷</i></button><p id="meaning"></p></div>
+<small id="cueHint">點句子重聽</small>
+<button type="button" id="repeatPage" aria-label="從本頁開頭重播" title="從本頁開頭重播"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.4 7"/></svg>重播</button>
 </div>
-<article>
-<div id="chapter"></div>
-<h2 id="heading" tabindex="-1"></h2>
-<div id="paragraphs"></div>
-<aside id="quiz" hidden>
-<div class="row"><b>✧　觀測站小謎題</b><small>可直接翻頁</small></div>
-<p id="ask"></p><div id="answers"></div><p id="feedback" role="status"></p>
-</aside>
-<div class="tail" id="endnote"></div>
-</article>
-</section>
-<p id="warn" role="alert"></p>
-</main>
-<nav id="dock" aria-label="閱讀控制" hidden>
-<div id="meter"><i></i></div>
-<div class="controls">
-<button id="prev" aria-label="上一頁">‹</button>
-<button id="page" aria-label="選擇頁碼" aria-haspopup="dialog"></button>
-<button id="voice" class="voice">▶ 朗讀</button>
-<button id="replay" aria-label="本頁重播">↺ <span>重播</span></button>
-<button id="auto" aria-pressed="false">連播</button>
-<button id="next" class="gold" aria-label="下一頁">下一頁 ›</button>
-</div>
-<div id="status" role="status"></div>
-</nav>
-<dialog id="menu" aria-labelledby="label">
-<div class="row"><h2 id="label"></h2><button id="close" aria-label="關閉">✕</button></div>
-<div id="options"></div>
-</dialog>
-<dialog id="zoom" aria-label="放大插畫"><button id="unzoom" aria-label="關閉大圖">✕</button><div id="large"></div></dialog>
-</body>
-</html>
+<div id="readerBody" class="reader-body">
+<div id="pageStage" class="page-stage">
+<button type="button" id="artFrame" aria-label="放大插圖" aria-haspopup="dialog">
+<img id="pageImage" alt="" draggable="false">
+<canvas id="kinetic" aria-hidden="true" hidden></canvas>
+</button></div><article id="textPage" class="text-page">
+<div class="text-options">
+<button id="smaller" class="ghost">A−</button>
+<button id="larger" class="ghost">A＋</button>
+<button id="selectedSpeak" class="ghost">重聽選取的句子</button></div><h2 id="pageTitle"></h2>
+<div id="paragraphs"></div><section id="vocabBox" class="vocab" hidden><h3>✧ 字詞小助手</h3>
+<div id="vocabWords"></div></section></article></div><section id="challenge" hidden></section>
+<div id="voiceStatus" class="voice-status" role="status"></div>
+<div class="bottom" role="navigation" aria-label="閱讀控制">
+<div class="progress-track">
+<div id="progressBar"></div></div>
+<div class="nav">
+<button id="prev" class="ghost nav-button">← 上一頁</button>
+<div class="page-counter"><label for="pageNum" class="sr-only">頁碼</label><input id="pageNum" type="number" max="80" min="1" inputmode="numeric"><span id="pageTotal"></span>
+<button id="go" class="ghost small">跳頁</button></div>
+<button id="next" class="primary nav-button">下一頁 →</button></div></div></main>
+<dialog id="wordDialog">
+<div class="dialog-inner">
+<button id="closeWord" class="ghost close" aria-label="關閉">×</button><p class="eyebrow">字詞小助手</p><h2 id="wordTitle"></h2><p id="zhuyin"></p><p id="meaning"></p>
+<button id="wordSpeak" class="primary">▶ 聽發音</button></div></dialog>
+<dialog id="modal">
+<div class="dialog-inner">
+<button id="close" class="ghost close" aria-label="關閉">×</button>
+<div id="modalBody"></div></div></dialog>
+<noscript>請開啟 JavaScript 以使用電子書閱讀器。</noscript>
+</body></html>

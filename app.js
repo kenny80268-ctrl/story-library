@@ -47,7 +47,7 @@ function say(t,kind='story'){
 const interactiveBooks = [
   {
     id:'guozi-s2',title:'國字咒術師Ⅱ：雲海城的成語風暴',genre:'成語奇幻・動態朗讀',
-    subtitle:'8 章 · 80 頁 · 裝置朗讀',
+    subtitle:'8 章 · 80 頁 · AI 多角色配音',
     description:'小宇一說「天馬行空」，畫在空中的路就變成了一匹飛馬。雲海城裡，誰把成語都變成真的了？跟著墨球和星墨四人隊，去找金色信封裡沒說完的那句話。',
     cover:'books/previews/guozi-s2.webp',url:'guozi-s2.html',total:80,
     key:'guozi-s2-v1',records:'answers',loss:'解謎紀錄和觀測星',
