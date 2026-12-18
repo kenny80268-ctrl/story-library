@@ -1,0 +1,47 @@
+name: Second pronunciation audit and offline verification
+on:
+  push:
+    branches: [pronunciation-reaudit-20261218]
+    paths: ['.github/workflows/reaudit-pronunciation.yml']
+permissions:
+  contents: write
+concurrency:
+  group: pronunciation-reaudit-20261218
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.repository == 'kenny80268-ctrl/story-library' && github.ref == 'refs/heads/pronunciation-reaudit-20261218'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Prepare verification tools
+        run: |
+          python3 -m pip install numpy playwright --quiet
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+      - name: Compare every spoken row with the previous published rules
+        run: python3 tools/reaudit_pronunciation.py
+      - name: Re-record changed phrases only with the existing F0 resource
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: python3 -u tools/reaudit_pronunciation.py --generate
+      - name: Verify release files and all 169 Season II recordings
+        run: |
+          python3 tools/build_offline.py --check
+          python3 tools/guozi_s2_audio.py --check
+          for f in books/*/cues.js books/*/audio/manifest.js audio-catalog.js; do node --check "$f"; done
+      - name: Verify offline playback and search in browser
+        run: python3 -u tools/test_reaudit.py
+      - name: Save result on audit branch after all tests pass
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add books audio-catalog.js index.html zero.html dino.html island.html starcrew.html guozi-s2.html offline-library.json reaudit-plan.json reaudit-release.json pronunciation-results.json
+          git commit -m "Verified second pronunciation pass and rebuilt offline files"
+          git push origin HEAD:refs/heads/pronunciation-reaudit-20261218
