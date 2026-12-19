@@ -16,7 +16,7 @@ def assets():
     paths.add('icons/keeper.webp')
     # The released sequel keeps its original preview cover.
     paths.add('books/previews/guozi-s2.webp')
-    paths.update(f'books/guozi-s2/sky-{i}.webp' for i in range(1,5))
+    paths.update(f'books/guozi-s2/art-v2/{i:03}.webp' for i in range(1,81))
     # Season II uses recorded page, vocabulary and opening tracks.
     season='books/guozi-s2/audio/'
     tracks=json.loads((ROOT/season/'manifest.js').read_text().split('=',1)[1].strip().rstrip(';'))

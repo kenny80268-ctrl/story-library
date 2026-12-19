@@ -24,7 +24,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "墨球的證詞",
-   "art": 1,
+   "art": 2,
    "word": "湊近",
    "sound": "ㄘㄡˋ ㄐㄧㄣˋ",
    "meaning": "把身體移得更靠近一些。",
@@ -36,7 +36,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "功課檢查員",
-   "art": 1,
+   "art": 3,
    "word": "赴約",
    "sound": "ㄈㄨˋ ㄩㄝ",
    "meaning": "到約好的地方跟人見面。",
@@ -48,7 +48,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "一扇沒帶牆的門",
-   "art": 2,
+   "art": 4,
    "word": "懸空",
    "sound": "ㄒㄩㄢˊ ㄎㄨㄥ",
    "meaning": "離開地面，停在半空中。",
@@ -60,7 +60,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "請畫一條路",
-   "art": 2,
+   "art": 5,
    "word": "航線",
    "sound": "ㄏㄤˊ ㄒㄧㄢˋ",
    "meaning": "船隻或飛行器行進的路線。",
@@ -72,7 +72,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "沒有畫煞車",
-   "art": 3,
+   "art": 6,
    "word": "天馬行空",
    "sound": "ㄊㄧㄢ ㄇㄚˇ ㄒㄧㄥˊ ㄎㄨㄥ",
    "meaning": "形容想像力奔放，不受拘束。",
@@ -94,7 +94,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "馬的另一頭",
-   "art": 3,
+   "art": 7,
    "word": "鬃毛",
    "sound": "ㄗㄨㄥ ㄇㄠˊ",
    "meaning": "馬脖子後面長長的毛。",
@@ -106,7 +106,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "屋頂上的早餐",
-   "art": 4,
+   "art": 8,
    "word": "俯衝",
    "sound": "ㄈㄨˇ ㄔㄨㄥ",
    "meaning": "從高處快速往下衝。",
@@ -118,7 +118,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "拜託你用寫的",
-   "art": 4,
+   "art": 9,
    "word": "雞飛狗跳",
    "sound": "ㄐㄧ ㄈㄟ ㄍㄡˇ ㄊㄧㄠˋ",
    "meaning": "形容場面混亂，大家不得安寧。",
@@ -131,7 +131,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "一個人的掌聲",
-   "art": 4,
+   "art": 10,
    "word": "線索",
    "sound": "ㄒㄧㄢˋ ㄙㄨㄛˇ",
    "meaning": "能幫助人查明一件事的跡象。",
@@ -153,7 +153,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "打結的招呼",
-   "art": 5,
+   "art": 11,
    "word": "學徒",
    "sound": "ㄒㄩㄝˊ ㄊㄨˊ",
    "meaning": "跟著有經驗的人學習手藝的人。",
@@ -166,7 +166,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "屋簷有耳朵",
-   "art": 5,
+   "art": 12,
    "word": "收集",
    "sound": "ㄕㄡ ㄐㄧˊ",
    "meaning": "把散在各處的事物聚在一起。",
@@ -178,7 +178,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "一齣只有一秒的戲",
-   "art": 5,
+   "art": 13,
    "word": "投影",
    "sound": "ㄊㄡˊ ㄧㄥˇ",
    "meaning": "把影像映到另一個表面上。",
@@ -190,7 +190,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "四顆珠子",
-   "art": 6,
+   "art": 14,
    "word": "截斷",
    "sound": "ㄐㄧㄝˊ ㄉㄨㄢˋ",
    "meaning": "把原本連續的事物從中間切開。",
@@ -213,7 +213,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "小滿的慢半拍",
-   "art": 6,
+   "art": 15,
    "word": "遲疑",
    "sound": "ㄔˊ ㄧˊ",
    "meaning": "拿不定主意，停了一下。",
@@ -225,7 +225,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "飛不回去的雞",
-   "art": 4,
+   "art": 16,
    "word": "本意",
    "sound": "ㄅㄣˇ ㄧˋ",
    "meaning": "原來想表達的意思。",
@@ -237,7 +237,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "還差一整群",
-   "art": 4,
+   "art": 17,
    "word": "分辨",
    "sound": "ㄈㄣ ㄅㄧㄢˋ",
    "meaning": "看出或聽出彼此的不同。",
@@ -259,7 +259,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "六點鐘的約定",
-   "art": 5,
+   "art": 18,
    "word": "預演",
    "sound": "ㄩˋ ㄧㄢˇ",
    "meaning": "正式演出前，先試著演一遍。",
@@ -273,7 +273,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "最先不見的聲音",
-   "art": 6,
+   "art": 19,
    "word": "刻度",
    "sound": "ㄎㄜˋ ㄉㄨˋ",
    "meaning": "用來表示數量或位置的一格格記號。",
@@ -286,7 +286,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "茶裡的牙齒",
-   "art": 7,
+   "art": 20,
    "word": "倒影",
    "sound": "ㄉㄠˋ ㄧㄥˇ",
    "meaning": "東西映在水面或鏡子裡的影子。",
@@ -299,7 +299,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "第二條蛇",
-   "art": 7,
+   "art": 21,
    "word": "盤旋",
    "sound": "ㄆㄢˊ ㄒㄩㄢˊ",
    "meaning": "繞著一處打轉。",
@@ -311,7 +311,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "一塊藍桌巾",
-   "art": 8,
+   "art": 22,
    "word": "杯弓蛇影",
    "sound": "ㄅㄟ ㄍㄨㄥ ㄕㄜˊ ㄧㄥˇ",
    "meaning": "把映在杯中的弓看成蛇，比喻因疑心而自己嚇自己。",
@@ -333,7 +333,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "辰辰的小祕密",
-   "art": 8,
+   "art": 23,
    "word": "疑惑",
    "sound": "ㄧˊ ㄏㄨㄛˋ",
    "meaning": "心裡有不明白的地方。",
@@ -346,7 +346,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "誰在吸鼻子",
-   "art": 9,
+   "art": 24,
    "word": "循聲",
    "sound": "ㄒㄩㄣˊ ㄕㄥ",
    "meaning": "沿著聲音傳來的方向尋找。",
@@ -359,7 +359,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "牠只看得見一點",
-   "art": 9,
+   "art": 25,
    "word": "井底之蛙",
    "sound": "ㄐㄧㄥˇ ㄉㄧˇ ㄓ ㄨㄚ",
    "meaning": "比喻眼界狹窄、見識有限的人。",
@@ -371,7 +371,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "把地圖翻過來",
-   "art": 9,
+   "art": 26,
    "word": "背面",
    "sound": "ㄅㄟˋ ㄇㄧㄢˋ",
    "meaning": "物體朝向後方或翻過去的那一面。",
@@ -393,7 +393,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "綠色的郵差",
-   "art": 9,
+   "art": 27,
    "word": "凹槽",
    "sound": "ㄠ ㄘㄠˊ",
    "meaning": "表面向內凹下去的細長溝道。",
@@ -406,7 +406,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "半張船票",
-   "art": 10,
+   "art": 28,
    "word": "摺痕",
    "sound": "ㄓㄜˊ ㄏㄣˊ",
    "meaning": "紙張等物品摺過之後留下的痕跡。",
@@ -418,7 +418,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "最後一個字的家",
-   "art": 10,
+   "art": 29,
    "word": "整齊",
    "sound": "ㄓㄥˇ ㄑㄧˊ",
    "meaning": "排得有次序，不凌亂。",
@@ -431,7 +431,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "一張尋針啟事",
-   "art": 10,
+   "art": 30,
    "word": "筆跡",
    "sound": "ㄅㄧˇ ㄐㄧ",
    "meaning": "寫在紙上留下的字跡。",
@@ -444,7 +444,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "會把風吸進去的箱子",
-   "art": 10,
+   "art": 31,
    "word": "逆轉",
    "sound": "ㄋㄧˋ ㄓㄨㄢˇ",
    "meaning": "朝相反的方向轉動，或讓情勢反過來。",
@@ -457,7 +457,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "船頭朝哪裡",
-   "art": 11,
+   "art": 32,
    "word": "逆水行舟",
    "sound": "ㄋㄧˋ ㄕㄨㄟˇ ㄒㄧㄥˊ ㄓㄡ",
    "meaning": "逆著水流划船，常用來比喻不努力前進就會後退。",
@@ -469,7 +469,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "多出來的兩隻手",
-   "art": 10,
+   "art": 33,
    "word": "畫蛇添足",
    "sound": "ㄏㄨㄚˋ ㄕㄜˊ ㄊㄧㄢ ㄗㄨˊ",
    "meaning": "做了多餘的事，反而把原來的成果弄壞。",
@@ -491,7 +491,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "一口氣的長度",
-   "art": 11,
+   "art": 34,
    "word": "節拍",
    "sound": "ㄐㄧㄝˊ ㄆㄞ",
    "meaning": "有規律的強弱或快慢，像音樂裡的一拍一拍。",
@@ -504,7 +504,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "一朵沒有開的花",
-   "art": 12,
+   "art": 35,
    "word": "花苞",
    "sound": "ㄏㄨㄚ ㄅㄠ",
    "meaning": "還沒開放的花朵。",
@@ -516,7 +516,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "小滿沒有寄出的信",
-   "art": 12,
+   "art": 36,
    "word": "委屈",
    "sound": "ㄨㄟˇ ㄑㄩ",
    "meaning": "心裡受了冤枉或有難處，覺得不好受。",
@@ -529,7 +529,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "少了一個人",
-   "art": 11,
+   "art": 37,
    "word": "清點",
    "sound": "ㄑㄧㄥ ㄉㄧㄢˇ",
    "meaning": "一個個仔細數清楚。",
@@ -542,7 +542,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "票上的兩個孔",
-   "art": 12,
+   "art": 38,
    "word": "重疊",
    "sound": "ㄔㄨㄥˊ ㄉㄧㄝˊ",
    "meaning": "兩樣東西有一部分或全部疊在一起。",
@@ -564,7 +564,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "往下落的天空",
-   "art": 11,
+   "art": 39,
    "word": "穿梭",
    "sound": "ㄔㄨㄢ ㄙㄨㄛ",
    "meaning": "來來回回地通過。",
@@ -576,7 +576,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "最後一班船",
-   "art": 13,
+   "art": 40,
    "word": "下弦月",
    "sound": "ㄒㄧㄚˋ ㄒㄧㄢˊ ㄩㄝˋ",
    "meaning": "農曆每月二十二、二十三日前後，形狀像半圓的月亮。",
@@ -589,7 +589,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "阿嬤的第八碗湯",
-   "art": 14,
+   "art": 41,
    "word": "水窪",
    "sound": "ㄕㄨㄟˇ ㄨㄚ",
    "meaning": "地面凹下去、積了水的地方。",
@@ -602,7 +602,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "沒說完的「可是」",
-   "art": 14,
+   "art": 42,
    "word": "嘀咕",
    "sound": "ㄉㄧˊ ˙ㄍㄨ",
    "meaning": "小聲地說話。",
@@ -615,7 +615,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "針眼裡的星星",
-   "art": 14,
+   "art": 43,
    "word": "縫合",
    "sound": "ㄈㄥˊ ㄏㄜˊ",
    "meaning": "用針和線把分開的地方連起來。",
@@ -627,7 +627,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "倒著下的雨",
-   "art": 13,
+   "art": 44,
    "word": "屋簷",
    "sound": "ㄨ ㄧㄢˊ",
    "meaning": "屋頂伸出牆壁外面的邊緣。",
@@ -639,7 +639,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "一千顆假星星",
-   "art": 15,
+   "art": 45,
    "word": "海底撈針",
    "sound": "ㄏㄞˇ ㄉㄧˇ ㄌㄠ ㄓㄣ",
    "meaning": "到大海底下找一根針，比喻很難找到。",
@@ -662,7 +662,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "誰還有話要說",
-   "art": 15,
+   "art": 46,
    "word": "熄滅",
    "sound": "ㄒㄧˊ ㄇㄧㄝˋ",
    "meaning": "火或亮光暗下去，完全不亮了。",
@@ -674,7 +674,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "請先別說完",
-   "art": 15,
+   "art": 47,
    "word": "屏息",
    "sound": "ㄅㄧㄥˇ ㄒㄧˊ",
    "meaning": "暫時停止呼吸，形容十分專注或緊張。",
@@ -686,7 +686,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "一個也不能少",
-   "art": 15,
+   "art": 48,
    "word": "牢牢",
    "sound": "ㄌㄠˊ ㄌㄠˊ",
    "meaning": "抓得很緊，不容易鬆開。",
@@ -710,7 +710,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "照片裡的第九位",
-   "art": 16,
+   "art": 49,
    "word": "模糊",
    "sound": "ㄇㄛˊ ㄏㄨˊ",
    "meaning": "看不清楚，輪廓不明顯。",
@@ -723,7 +723,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "請把聲音放慢",
-   "art": 16,
+   "art": 50,
    "word": "紋路",
    "sound": "ㄨㄣˊ ㄌㄨˋ",
    "meaning": "物體表面一條一條的痕跡。",
@@ -737,7 +737,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "多轉半圈",
-   "art": 17,
+   "art": 51,
    "word": "倒轉",
    "sound": "ㄉㄠˋ ㄓㄨㄢˇ",
    "meaning": "朝著和原來相反的方向轉動。",
@@ -750,7 +750,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "電話的另一頭",
-   "art": 17,
+   "art": 52,
    "word": "一事無成",
    "sound": "ㄧ ㄕˋ ㄨˊ ㄔㄥˊ",
    "meaning": "一件事也沒做成，沒有成果。",
@@ -773,7 +773,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "八艘船一起開花",
-   "art": 14,
+   "art": 53,
    "word": "道歉",
    "sound": "ㄉㄠˋ ㄑㄧㄢˋ",
    "meaning": "向別人說明自己做錯的地方，表達歉意。",
@@ -785,7 +785,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "四顆星的用處",
-   "art": 16,
+   "art": 54,
    "word": "警報",
    "sound": "ㄐㄧㄥˇ ㄅㄠˋ",
    "meaning": "提醒人們有危險或緊急狀況的訊號。",
@@ -797,7 +797,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "照片少拍到的地方",
-   "art": 16,
+   "art": 55,
    "word": "推測",
    "sound": "ㄊㄨㄟ ㄘㄜˋ",
    "meaning": "根據已經知道的線索，想想可能的原因。",
@@ -809,7 +809,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "被勾住的袖子",
-   "art": 17,
+   "art": 56,
    "word": "斷章取義",
    "sound": "ㄉㄨㄢˋ ㄓㄤ ㄑㄩˇ ㄧˋ",
    "meaning": "只取一小段話來解釋，忽略前後原本的意思。",
@@ -831,7 +831,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "來不及的五分鐘",
-   "art": 13,
+   "art": 57,
    "word": "末班",
    "sound": "ㄇㄛˋ ㄅㄢ",
    "meaning": "一天或一段時間裡最後出發的那一班。",
@@ -844,7 +844,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "風暴的第一頁",
-   "art": 18,
+   "art": 58,
    "word": "漩渦",
    "sound": "ㄒㄩㄢˊ ㄨㄛ",
    "meaning": "流動的水或氣流旋轉時形成的形狀。",
@@ -856,7 +856,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "少停的一站",
-   "art": 18,
+   "art": 59,
    "word": "分工",
    "sound": "ㄈㄣ ㄍㄨㄥ",
    "meaning": "把不同的工作分給適合的人，一起完成。",
@@ -868,7 +868,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "要不要飛",
-   "art": 19,
+   "art": 60,
    "word": "選擇",
    "sound": "ㄒㄩㄢˇ ㄗㄜˊ",
    "meaning": "想過幾種可能後，決定自己要哪一種。",
@@ -881,7 +881,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "不直的近路",
-   "art": 19,
+   "art": 61,
    "word": "縫隙",
    "sound": "ㄈㄥˋ ㄒㄧˋ",
    "meaning": "兩樣東西中間窄窄的空間。",
@@ -894,7 +894,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "跟風借一個空檔",
-   "art": 19,
+   "art": 62,
    "word": "空檔",
    "sound": "ㄎㄨㄥˋ ㄉㄤˇ",
    "meaning": "兩件事之間空下來的一小段時間。",
@@ -916,7 +916,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "天上有個大麻煩",
-   "art": 18,
+   "art": 63,
    "word": "鋪天蓋地",
    "sound": "ㄆㄨ ㄊㄧㄢ ㄍㄞˋ ㄉㄧˋ",
    "meaning": "形容數量多、聲勢大，到處都是。",
@@ -929,7 +929,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "一個還沒喝到的下午",
-   "art": 19,
+   "art": 64,
    "word": "零散",
    "sound": "ㄌㄧㄥˊ ㄙㄢˇ",
    "meaning": "分散在不同地方，還沒有聚在一起。",
@@ -943,7 +943,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "第一位聽眾",
-   "art": 20,
+   "art": 65,
    "word": "傾聽",
    "sound": "ㄑㄧㄥ ㄊㄧㄥ",
    "meaning": "專心聽別人說話。",
@@ -956,7 +956,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "最後一根羽毛",
-   "art": 20,
+   "art": 66,
    "word": "輪廓",
    "sound": "ㄌㄨㄣˊ ㄎㄨㄛˋ",
    "meaning": "物體外圍的形狀或線條。",
@@ -969,7 +969,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "給我一分鐘",
-   "art": 20,
+   "art": 67,
    "word": "珍惜",
    "sound": "ㄓㄣ ㄒㄧˊ",
    "meaning": "知道人或事物很可貴，好好放在心上。",
@@ -982,7 +982,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "一匹叫作逗號的馬",
-   "art": 20,
+   "art": 68,
    "word": "逗號",
    "sound": "ㄉㄡˋ ㄏㄠˋ",
    "meaning": "讓一句話在中間稍作停頓的標點。",
@@ -1005,7 +1005,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "四顆星和一朵花",
-   "art": 21,
+   "art": 69,
    "word": "歸位",
    "sound": "ㄍㄨㄟ ㄨㄟˋ",
    "meaning": "回到原來應該在的位置。",
@@ -1018,7 +1018,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "一個沒說完的請求",
-   "art": 21,
+   "art": 70,
    "word": "寂靜",
    "sound": "ㄐㄧˊ ㄐㄧㄥˋ",
    "meaning": "非常安靜，幾乎沒有聲音。",
@@ -1031,7 +1031,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "別替她填空",
-   "art": 21,
+   "art": 71,
    "word": "耐心",
    "sound": "ㄋㄞˋ ㄒㄧㄣ",
    "meaning": "願意花時間等待或好好完成一件事。",
@@ -1054,7 +1054,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "六聲鐘響",
-   "art": 22,
+   "art": 72,
    "word": "此起彼落",
    "sound": "ㄘˇ ㄑㄧˇ ㄅㄧˇ ㄌㄨㄛˋ",
    "meaning": "這裡剛停，那裡又開始，接連不斷。",
@@ -1067,7 +1067,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "不趕時間的茶",
-   "art": 22,
+   "art": 73,
    "word": "不約而同",
    "sound": "ㄅㄨˋ ㄩㄝ ㄦˊ ㄊㄨㄥˊ",
    "meaning": "事先沒有約好，卻做了相同的事。",
@@ -1080,7 +1080,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "整座城的縫線",
-   "art": 22,
+   "art": 74,
    "word": "齊心協力",
    "sound": "ㄑㄧˊ ㄒㄧㄣ ㄒㄧㄝˊ ㄌㄧˋ",
    "meaning": "大家朝著同一個目標一起出力。",
@@ -1092,7 +1092,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "還有一個人在等",
-   "art": 21,
+   "art": 75,
    "word": "微弱",
    "sound": "ㄨㄟˊ ㄖㄨㄛˋ",
    "meaning": "非常小或非常輕，不容易察覺。",
@@ -1107,7 +1107,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "第七聲",
-   "art": 22,
+   "art": 76,
    "word": "回覆",
    "sound": "ㄏㄨㄟˊ ㄈㄨˋ",
    "meaning": "回答對方的問題或來信。",
@@ -1129,7 +1129,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "一雙不肯丟掉的耳朵",
-   "art": 23,
+   "art": 77,
    "word": "摺紙",
    "sound": "ㄓㄜˊ ㄓˇ",
    "meaning": "把紙摺成不同形狀的手藝。",
@@ -1142,7 +1142,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "牠的第一份工作",
-   "art": 23,
+   "art": 78,
    "word": "輕巧",
    "sound": "ㄑㄧㄥ ㄑㄧㄠˇ",
    "meaning": "動作靈活，或東西很輕便。",
@@ -1155,7 +1155,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "第二張隊伍照片",
-   "art": 23,
+   "art": 79,
    "word": "留念",
    "sound": "ㄌㄧㄡˊ ㄋㄧㄢˋ",
    "meaning": "留下可以讓人日後想起這一刻的東西。",
@@ -1168,7 +1168,7 @@ window.CLOUD_BOOK = {
   },
   {
    "title": "今天的功課",
-   "art": 24,
+   "art": 80,
    "word": "如願以償",
    "sound": "ㄖㄨˊ ㄩㄢˋ ㄧˇ ㄔㄤˊ",
    "meaning": "終於實現了原來的願望。",

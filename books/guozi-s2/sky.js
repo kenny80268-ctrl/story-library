@@ -63,28 +63,14 @@ const stars=()=>Object.keys(state.answers).length;
 const chapter=()=>Math.floor((state.page-1)/10);
 const current=()=>!state.chapterIntro&&pages[state.page-1]||null;
 const rate=()=>Number($('speed')?.value)||1;
-const positions=[
-'星墨學院','雲上的門','金色航線','麵包店屋頂','成語觀測站','玻璃鐘的細管',
-'露天茶座','牆上的弓','石井旁','地下摺紙室','雲河','橘花紙船',
-'下弦街','花燈店','聽雨臺','聽針與銅筒','電話的另一頭','風暴中心',
-'鐘塔上空','露臺上的約定','中央鐘室','雲海城','花燈下的逗號','星墨學院'
-];
-// Sprite viewports are independent paintings. Clip inside each edge to avoid seams.
-const sheets=[
- [[3,515,1021],[3,515,1027,1533]],
- [[4,772,1532],[3,319,653,1021]],
- [[3,772,1533],[3,329,662,1021]],
- [[4,775,1532],[3,341,682,1021]]
-];
-const cuts=[6,6,6,9];
+// Each story page owns an individual square WebP illustration.
 function picture(no){
  let ratio=.75,style='--x:0%;--y:0%;--w:100%;--h:100%',src='books/previews/guozi-s2.webp',alt='國字咒術師Ⅱ封面';
  if(no){
-  const idx=no-1,k=Math.floor(idx/6),col=idx%2,row=Math.floor(idx%6/2);
-  const [xs,ys]=sheets[k],gap=cuts[k],x=xs[col],y=ys[row],w=xs[col+1]-x-gap,h=ys[row+1]-y-gap;
-  ratio=w/h;
-  style='--x:'+(-100*x/w)+'%;--y:'+(-100*y/h)+'%;--w:'+(100*(k?1536:1024)/w)+'%;--h:'+(100*(k?1024:1536)/h)+'%';
-  src='books/guozi-s2/sky-'+(k+1)+'.webp';alt=positions[idx]+'，故事插畫第 '+no+' 幅';
+  if(!Number.isInteger(no)||no<1||no>80)throw new Error('Unknown story illustration: '+no);
+  ratio=1;
+  src='books/guozi-s2/art-v2/'+String(no).padStart(3,'0')+'.webp';
+  alt='第 '+no+' 頁・'+pages[no-1].title;
  }
  frame.style.cssText='--ratio:'+ratio+';'+style;
  if(img.getAttribute('src')!==src)img.src=src;
