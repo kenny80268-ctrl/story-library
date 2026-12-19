@@ -35,15 +35,6 @@
         }
       }
     ],
-    "13": [
-      {
-        "cue": 7,
-        "text": "阿洛卻沒有把大叔當成壞人。",
-        "marks": {
-          "8": "ㄉㄤˋ"
-        }
-      }
-    ],
     "18": [
       {
         "cue": 0,
@@ -68,7 +59,7 @@
         "cue": 8,
         "text": "而是不能把預言當成命令。",
         "marks": {
-          "7": "ㄉㄤˋ"
+          "7": "ㄉㄤ"
         }
       },
       {
@@ -293,12 +284,6 @@
       "seconds": 63.6
     },
     {
-      "page": 13,
-      "phrases": 1,
-      "sha256": "a59f0faa9a2f492fe0d2c5d08f07354a07b0d2333a64a657ff8e573e04a220e2",
-      "seconds": 62.766
-    },
-    {
       "page": 18,
       "phrases": 1,
       "sha256": "76463bbd6fd939bf41d89ad001091304c0d387e82837630ba59abde7ad9b19b0",
@@ -313,7 +298,7 @@
     {
       "page": 24,
       "phrases": 3,
-      "sha256": "5ebe40715febdbdb9cd0a06df621352496a6ec5d5b07cdbb56cf3d200ffe086b",
+      "sha256": "70a1959b904753c9275dca0b0042061f0a84a773e49dcdfaa43c1ea70d5683a6",
       "seconds": 59.928
     },
     {
@@ -397,16 +382,18 @@
     },
     {
       "page": "53",
-      "sha256": "d6e105c569c10cdd92eca0b16ccac2bcb5e7943dd36c977434aa1408f077e02d",
-      "seconds": 165.585
+      "sha256": "c92b24a8d12eda33769b6b217176a5bbd931c64bb9e9f3499db8a117e51a52d3",
+      "seconds": 165.627
     },
     {
       "page": "53-original",
-      "sha256": "bdcff945f0e1ac10d4dfd3912adc8d22a81c2a8ad5ae76846e55434f39181253",
-      "seconds": 62.042
+      "sha256": "37bf4cf9a24ad02206763f71645f59ed392bda5a748f37a6b0ffe3430efd8345",
+      "seconds": 62.085
     }
   ],
   "user-confirmed-unchanged": {
-    "46": "先轉太陽。原音經使用者確認正確，保留。"
-  }
+    "46": "先轉太陽。原音經使用者確認正確，保留。",
+    "13": "當成壞人原音使用者已確認為ㄉㄤ；只變更插畫。"
+  },
+  "user-pronunciation-override": "當成 ㄉㄤ ㄔㄥˊ, applies across all future stories."
 }
