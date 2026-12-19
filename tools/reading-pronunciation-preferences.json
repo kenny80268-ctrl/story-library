@@ -7,20 +7,67 @@
       "term": "當成",
       "meaning": "把某事物視為另一事物、認作",
       "pronunciation_zhuyin": "ㄉㄤ ㄔㄥˊ",
-      "examples": ["當成命令", "當成壞人", "當成敵人"],
+      "examples": [
+        "當成命令",
+        "當成壞人",
+        "當成敵人"
+      ],
       "note": "2026-12-19 使用者明確指定一聲，其他本相同語境也照此讀法。教育部《國語辭典簡編本》條目8127為四聲，本專案依使用者選擇覆寫。勿改變不相關語境的當字。"
     },
     {
       "term": "轉動",
       "meaning": "旋動、扭動物體",
       "pronunciation_zhuyin": "ㄓㄨㄢˇ ㄉㄨㄥˋ",
-      "examples": ["轉動鑰匙", "轉動把手", "轉動碎片"]
+      "examples": [
+        "轉動鑰匙",
+        "轉動把手",
+        "轉動碎片"
+      ]
     },
     {
       "term": "答應",
       "meaning": "承諾、應允、答應",
       "pronunciation_zhuyin": "ㄉㄚ ㄧㄥˋ",
-      "examples": ["館員答應", "外婆答應", "妳答應過黑貓"]
+      "examples": [
+        "館員答應",
+        "外婆答應",
+        "妳答應過黑貓"
+      ]
+    },
+    {
+      "term": "雲縫",
+      "meaning": "雲層的空隙",
+      "pronunciation_zhuyin": "ㄩㄣˊ ㄈㄥˋ",
+      "examples": [
+        "月光從雲縫照下來"
+      ]
+    },
+    {
+      "term": "校鈴",
+      "meaning": "學校的鈴聲或鐘鈴",
+      "pronunciation_zhuyin": "ㄒㄧㄠˋ ㄌㄧㄥˊ",
+      "examples": [
+        "校鈴響起",
+        "拿起校鈴"
+      ]
+    },
+    {
+      "term": "不願",
+      "meaning": "不願意；不在四聲願前的實際朗讀變調",
+      "pronunciation_zhuyin": "ㄅㄨˊ ㄩㄢˋ",
+      "examples": [
+        "阿洛不願就此失去朋友"
+      ]
+    },
+    {
+      "term": "倒數",
+      "meaning": "從後向前數的計時情境",
+      "pronunciation_zhuyin": "ㄉㄠˋ ㄕㄨˇ",
+      "examples": [
+        "停止倒數",
+        "倒數只剩十三分鐘",
+        "核心仍在倒數"
+      ]
     }
   ],
   "release_policy": "本次只修改霧鎮怪奇事件簿；逐本回報後才修其他現有書籍，不提前改動正式書架其他書。"
