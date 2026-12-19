@@ -1,0 +1,51 @@
+name: Foggy Town - scoped pronunciation and missing narration
+on:
+  push:
+    branches: [fix-mist-review-20261219]
+    paths: ['.github/workflows/mist-audio-repair.yml']
+permissions:
+  contents: write
+concurrency:
+  group: fix-mist-review-20261219
+  cancel-in-progress: false
+jobs:
+  repair:
+    if: github.repository == 'kenny80268-ctrl/story-library' && github.ref == 'refs/heads/fix-mist-review-20261219'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check exact published text and selected cues
+        run: |
+          python3 -m pip install numpy --quiet
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          python3 tools/mist_audio_repair.py
+          node --check app.js
+      - name: Correct selected phrases and record missing pages using existing F0 resource
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: python3 -u tools/mist_audio_repair.py --generate
+      - name: Rebuild offline manifest and validate scope
+        run: |
+          cp offline-library.json /tmp/mist-original-manifest.json
+          python3 tools/build_offline.py
+          python3 tools/build_offline.py --check
+          node --check audio-catalog.js
+          node --check books/mist/cues.js
+          python3 - <<'PY'
+          import json
+          a=json.load(open('/tmp/mist-original-manifest.json'))['files']
+          b=json.load(open('offline-library.json'))['files']
+          changed={p for p in a if a[p]!=b[p]}
+          added=set(b)-set(a)
+          assert set(a)<=set(b)
+          assert all(p.startswith('books/mist/') or p in {'app.js','index.html','audio-catalog.js'} for p in changed|added),changed|added
+          print('Changed:',sorted(changed),'Added:',sorted(added))
+          PY
+      - name: Save verified repair on isolated branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add books/mist/audio books/mist/cues.js audio-catalog.js offline-library.json mist-audio-repair-report.json
+          git commit -m "Repair Foggy Town contextual narration and all missing page recordings"
+          git push origin HEAD:refs/heads/fix-mist-review-20261219

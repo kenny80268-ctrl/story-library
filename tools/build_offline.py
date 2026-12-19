@@ -46,13 +46,15 @@ def assets():
     paths.update(f'books/island/a{n}.webp' for n in range(1,6))
     paths.update('books/dino/'+name+'.webp' for name in ('cover','a1','a2','a3','a4','z1','z2'))
     paths.update('books/zero/'+name+'.webp' for name in ('cover','a1','a2','a3','a4','a5'))
-    for book, first, last in (('zero',1,102),('dino',1,64), ('mist',4,51), ('guozi-s1',1,80), ('starcrew',1,80), ('island',1,82)):
+    for book, first, last in (('zero',1,102),('dino',1,64), ('mist',1,54), ('guozi-s1',1,80), ('starcrew',1,80), ('island',1,82)):
         src = 'audio-catalog.js' if book == 'mist' else f'books/{book}/audio/manifest.js'
         tracks = json.loads((ROOT / src).read_text().split('=',1)[1].strip().rstrip(';'))
         for n in range(first,last+1):
             if not tracks.get(f'mist/{n}' if book=='mist' else str(n)):
                 raise ValueError(f'Missing audio index for {book}, track {n}')
             paths.add(f'books/{book}/audio/{n:03}.mp3')
+    assert json.loads((ROOT/'audio-catalog.js').read_text().split('=',1)[1].strip().rstrip(';')).get('mist/53-original')
+    paths.add('books/mist/audio/053-original.mp3')
     return sorted(paths)
 
 
