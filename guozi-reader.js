@@ -50,9 +50,8 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
 }
 function current() { return page && !intro ? pages[page - 1] : null; }
-function track() {
-  return current() && /^[a-f0-9]{64}$/.test(tracks[page]) ? tracks[page] : null;
-}
+function trackKey() { return intro ? 'open-' + pages[page-1].number : page ? String(page) : 'open-0'; }
+function track() { const key=trackKey(); return /^[a-f0-9]{64}$/.test(tracks[key]) ? tracks[key] : null; }
 
 // As in Mist, each visit starts in single-page mode. No audio on page load.
 let continuous = false;
@@ -78,7 +77,8 @@ function stopVoice() { resetAudio(); }
 function syncControls() {
   const hasAi = !!track();
   $('speak').hidden = hasAi;
-  $('audioPlay').hidden = $('autoRead').hidden = !hasAi;
+  $('audioPlay').hidden = !hasAi;
+  $('autoRead').hidden = !hasAi || !page;
   $('autoRead').setAttribute('aria-pressed', String(continuous));
   $('autoRead').textContent = '連續播放：' + (continuous ? '開' : '關');
 }
@@ -112,6 +112,8 @@ function playAi(offset = 0) {
   audio.onerror = () => { if (audio.error) failed(); };
   audio.onended = () => {
     if (!valid() || !audio.ended) return;
+    if (!page) { status.textContent='封面朗讀完畢'; return; }
+    if (intro) { if (continuous) forward(true); else status.textContent='章節扉頁朗讀完畢'; return; }
     if (page === last || !continuous) {
       status.textContent = page === last ? '第一季朗讀完畢！' : 'AI 配音播放完畢';
     } else if (current().interaction) {
@@ -122,7 +124,7 @@ function playAi(offset = 0) {
       forward(true);
     }
   };
-  audio.src = 'books/guozi-s1/audio/' + String(n).padStart(3, '0') + '.mp3?v=' + digest.slice(0,12);
+  audio.src = 'books/guozi-s1/audio/' + (trackKey().startsWith('open-') ? trackKey() : String(n).padStart(3, '0')) + '.mp3?v=' + digest.slice(0,12);
   if (Number.isFinite(offset) && offset > 0) audio.currentTime = offset;
   audio.hidden = false;
   status.textContent = '載入 AI 配音…';
@@ -176,7 +178,7 @@ function say(t,kind='story'){
 function pageText() {
   const p = current();
   if (p) return p.paragraphs.join('\n');
-  return [$('pageTitle').textContent, $('paragraphs').textContent].join('\n');
+  return [intro ? pages[page-1].chapter : data.title, $('pageTitle').textContent, ...Array.from($('paragraphs').children).map(p=>p.textContent)].join('\n');
 }
 $('speak').onclick = () => say(pageText());
 $('selectedSpeak').onclick = () => {
@@ -327,9 +329,10 @@ function render() {
     b.append(el('span',v.meaning));
     $('vocabWords').append(b);
   }
-  $('pageNum').value = page || '';
-  $('pageNum').placeholder = '封面';
-  $('pageTotal').textContent = ' / ' + last;
+  $('pageNum').value = intro ? '' : page || '';
+  $('pageNum').placeholder = intro ? '扉頁' : '封面';
+  $('pageNum').setAttribute('aria-label', intro ? '第 '+entry.number+' 章扉頁，輸入正文頁碼跳頁' : '正文頁碼');
+  $('pageTotal').textContent = intro ? ' · 第 '+entry.number+' 章 / '+last+' 頁' : ' / ' + last;
   $('progressBar').style.width = (intro ? page - 1 : page) / last * 100 + '%';
   $('prev').disabled = page === 0;
   $('next').textContent = page === last ? '完成・回書架' : !page ? '開始冒險 →' : intro ? '進入本章 →' : '下一頁 →';
@@ -348,10 +351,7 @@ function go(n, opener = false, resume = false) {
   render();
   window.scrollTo(0, 0);
   if (!resume || !continuous || !page) return;
-  if (intro) {
-    status.textContent = '章節扉頁・即將進入本章';
-    transition = setTimeout(() => go(page, false, true), 2500);
-  } else if (track()) playAi();
+  if (track()) playAi();
   else status.textContent = '此頁沒有 AI 配音，可以使用裝置朗讀。';
 }
 function forward(auto = false) {
@@ -370,7 +370,7 @@ function back() { resetAudio(); location.href = home; }
 function jump() {
   const n = $('pageNum').valueAsNumber;
   if (Number.isFinite(n)) go(clamp(n, 1, last));
-  else $('pageNum').value = page || '';
+  else $('pageNum').value = intro ? '' : page || '';
 }
 function playFrom(t) {
   if (!track() || document.querySelector('dialog[open]')) return;
@@ -450,7 +450,7 @@ render();
     urls.push('contents.js?v=2.1','reader-v2.js?v=2.1');
   }
   // Preserve execution order so the speaker labels exist when binding cues.
-  urls.push('books/guozi-s1/cues.js?v=2','books/guozi-s1/scenes.js?v=1','books/guozi-s1/motion.js?v=1');
+  urls.push('books/guozi-s1/cues.js?v=contextual-pronunciation-20261219','books/guozi-s1/scenes.js?v=1','books/guozi-s1/motion.js?v=1');
   for (const url of urls) {
     const script=document.createElement('script');
     script.async=false;

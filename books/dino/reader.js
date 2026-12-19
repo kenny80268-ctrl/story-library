@@ -302,9 +302,10 @@ function render(){
   if(!p)extra.append(make('span','3 位夥伴　·　30 張圖鑑　·　4 個結局'));
   $('next').textContent=!page?'翻開故事 ›':last.includes(page)?'回地圖 ›':blocked()?(puzzles[page]?'先解謎':'請選擇'):'下一頁 ›';
   $('next').disabled=!!blocked();$('prev').disabled=!page;
-  $('deck').hidden=$('audioPlay').hidden=!page;
-  $('voiceStatus').textContent=page?(auto?'連播開啟 · 遇到任務會暫停':'多角色配音 · 點朗讀開始'):'自動存檔 · 每次選擇都會改變旅程';
-  if(p){
+  $('deck').hidden=$('audioPlay').hidden=false;
+  $('auto').parentElement.hidden=!page;
+  $('voiceStatus').textContent=page?(auto?'連播開啟 · 遇到任務會暫停':'多角色配音 · 點朗讀開始'):'封面介紹 · 點朗讀開始';
+  if(p || window.DINO_AUDIO?.[0]){
     const src='books/dino/audio/'+String(page).padStart(3,'0')+'.mp3?v='+(window.DINO_AUDIO?.[page]||'').slice(0,12);
     if(voice.getAttribute('src')!==src)voice.src=src;
   }else{voice.removeAttribute('src');voice.load()}
@@ -314,14 +315,16 @@ let seq=0;
 function pause(){seq++;voice.pause();window.speechSynthesis?.cancel()}
 function stop(){pause();try{voice.currentTime=0}catch{}}
 function play(){
-  if(!page||sheet.open)return;
+  if(sheet.open||(!page&&!window.DINO_AUDIO?.[0]))return;
   const ticket=++seq;
   voice.play().catch(()=>{if(ticket===seq)$('voiceStatus').textContent='請再點一次朗讀，或連線檢查離線下載。'});
 }
 voice.onplay=()=>{$('audioPlay').textContent='Ⅱ 暫停';$('voiceStatus').textContent=auto?'連播中 · 遇到任務會暫停':'正在朗讀本頁'};
 voice.onpause=()=>{$('audioPlay').textContent='▶ 朗讀';$('voiceStatus').textContent=auto?'連播開啟':'多角色配音'};
 voice.onended=()=>{
-  if(!voice.ended||!page||!auto||sheet.open)return;
+  if(!voice.ended)return;
+  if(!page){$('voiceStatus').textContent='封面朗讀完畢';return;}
+  if(!auto||sheet.open)return;
   if(pages[page-1].task||page>=61||last.includes(page)){
     $('voiceStatus').textContent='朗讀完畢，換你決定下一步。';return;
   }

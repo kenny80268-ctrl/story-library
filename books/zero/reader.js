@@ -56,7 +56,7 @@ const tickets = window.createTickets({data,state,save,go,el,button,$,cast,audio}
 function current() { return page===last ? tickets.finalPage() : page ? pages[page - 1] : null; }
 function trackId() { return page===last ? last+tickets.result() : page; }
 function track() {
-  return current() && /^[a-f0-9]{64}$/.test(tracks[trackId()]) ? tracks[trackId()] : null;
+  return /^[a-f0-9]{64}$/.test(tracks[trackId()]) ? tracks[trackId()] : null;
 }
 
 // As in Mist, each visit starts in single-page mode. No audio on page load.
@@ -81,7 +81,8 @@ function stopVoice() { resetAudio(); }
 function syncControls() {
   const hasAi = !!track();
   $('speak').hidden = hasAi;
-  $('audioPlay').hidden = $('autoRead').hidden = !hasAi;
+  $('audioPlay').hidden = !hasAi;
+  $('autoRead').hidden = !hasAi || !page;
   $('autoRead').setAttribute('aria-pressed', String(continuous));
   $('autoRead').textContent = '連續播放：' + (continuous ? '開' : '關');
 }
@@ -115,6 +116,7 @@ function playAi(offset=0) {
   audio.onerror = () => { if (audio.error) failed(); };
   audio.onended = () => {
     if (!valid() || !audio.ended) return;
+    if (!page) { status.textContent = '封面朗讀完畢'; return; }
     if (current().task && !continuous) {
       status.textContent = '下方還有故事線索。';
       $('challenge').scrollIntoView({block:'center'});
@@ -194,7 +196,7 @@ function say(t,kind='story'){
 function pageText() {
   const p = current();
   if (p) return [p.title,...p.lines.map(row=>row[1])].concat(p.task?.prompt || '').join('\n');
-  return [$('pageTitle').textContent, $('paragraphs').textContent].join('\n');
+  return [data.title, $('pageTitle').textContent, ...Array.from($('paragraphs').querySelectorAll('p')).map(p=>p.textContent)].join('\n');
 }
 $('speak').onclick = () => say(pageText());
 $('selectedSpeak').onclick = () => {
@@ -283,11 +285,11 @@ function render() {
   $('progressBar').style.width = page/last*100+'%';
   renderMode();
   syncControls();
-  $('speak').hidden = !page || !!track();
-  $('stop').hidden = !page;
+  $('speak').hidden = !!track();
+  $('stop').hidden = false;
 
   save();
-  motion?.page(page,trackId(),p,Boolean(track()));
+  motion?.page(page,trackId(),p,Boolean(page && track()));
   window.ReaderUI?.render();
 }
 function go(n, resume=false) {

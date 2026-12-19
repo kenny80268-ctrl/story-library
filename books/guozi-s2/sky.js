@@ -311,7 +311,7 @@ function render(){
  const title=p?p.title:intro?titles[ch]:'雲海城的成語風暴';
  $('bookTitle').textContent='國字咒術師Ⅱ';
  $('chapter').textContent=n?chapters[ch].title+(intro?'・扉頁':''):'第二季｜雲海城的成語風暴';
- $('pageNum').value=n||'';$('pageNum').placeholder='封面';$('pageTotal').textContent=' / 80';
+ $('pageNum').value=intro?'':n||'';$('pageNum').placeholder=intro?'扉頁':'封面';$('pageNum').setAttribute('aria-label',intro?'第 '+(ch+1)+' 章扉頁，輸入正文頁碼跳頁':'正文頁碼');$('pageTotal').textContent=intro?' · 第 '+(ch+1)+' 章 / 80 頁':' / 80';
  $('progressBar').style.width=((intro?n-1:n)*1.25)+'%';$('prev').disabled=!n;
  $('next').textContent=n===80?'完成・回書架':!n?'開始冒險 →':intro?'進入本章 →':'下一頁 →';
  paint=null;canvas.hidden=true;
@@ -337,10 +337,7 @@ function go(n,opening=false,resume=false){
  stop();state.page=clamp(n,0,80);state.chapterIntro=!!opening&&state.page%10===1;
  render();window.scrollTo(0,0);
  if(resume&&auto){
-  if(state.chapterIntro){
-   status.textContent='章節扉頁・即將進入本章';
-   timer=setTimeout(()=>go(state.page,false,true),2300)
-  }else speak()
+  speak()
  }
 }
 function forward(resume=false){
@@ -351,7 +348,7 @@ function forward(resume=false){
 }
 function backward(){const n=state.page;if(n)go(!state.chapterIntro&&n%10===1?n:n-1,!state.chapterIntro&&n%10===1)}
 function back(){stop();location.href='index.html#home'}
-function jump(){const n=$('pageNum').valueAsNumber;if(Number.isFinite(n))go(clamp(n,1,80));else $('pageNum').value=state.page||''}
+function jump(){const n=$('pageNum').valueAsNumber;if(Number.isFinite(n))go(clamp(n,1,80));else $('pageNum').value=state.chapterIntro?'':state.page||''}
 window.storyIndex={current:()=>state.page,opening:()=>state.chapterIntro,source:()=>contents,record:()=>state,save,go,hold:pause};
 $('back').onclick=back;$('prev').onclick=backward;$('next').onclick=()=>forward();$('go').onclick=jump;
 $('pageNum').onkeydown=e=>{if(e.key==='Enter')jump()};

@@ -49,6 +49,12 @@ def assets():
     for book, first, last in (('zero',1,102),('dino',1,64), ('mist',1,54), ('guozi-s1',1,80), ('starcrew',1,80), ('island',1,82)):
         src = 'audio-catalog.js' if book == 'mist' else f'books/{book}/audio/manifest.js'
         tracks = json.loads((ROOT / src).read_text().split('=',1)[1].strip().rstrip(';'))
+        if book=='guozi-s1' and tracks.get('open-0'):
+            for j in range(9):
+                assert tracks.get('open-'+str(j))
+                paths.add(f'books/guozi-s1/audio/open-{j}.mp3')
+        if book in ('dino','island','starcrew','zero') and tracks.get('0'):
+            paths.add(f'books/{book}/audio/000.mp3')
         for n in range(first,last+1):
             if not tracks.get(f'mist/{n}' if book=='mist' else str(n)):
                 raise ValueError(f'Missing audio index for {book}, track {n}')

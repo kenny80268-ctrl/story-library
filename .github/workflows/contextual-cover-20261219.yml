@@ -1,0 +1,45 @@
+name: Contextual pronunciation and separate cover and chapter tracks
+on:
+  push:
+    branches: [contextual-cover-20261219]
+    paths: ['.github/workflows/contextual-cover-20261219.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.repository == 'kenny80268-ctrl/story-library' && github.ref == 'refs/heads/contextual-cover-20261219'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare verification
+        run: |
+          python3 -m pip install numpy playwright --quiet
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+      - name: Contextual audit and source digest preflight
+        run: python3 -u tools/contextual_pronunciation_audit.py
+      - name: Record selected sentences only - F0 no retry
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: python3 -u tools/contextual_pronunciation_audit.py --generate
+      - name: Install verified authoring rules
+        run: python3 tools/contextual_pronunciation_integrate.py
+      - name: Record independent cover and S1 chapter openers
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: python3 -u tools/cover_narration.py
+      - name: Verify complete offline library and S2 recordings
+        run: |
+          python3 tools/build_offline.py --check
+          python3 tools/guozi_s2_audio.py --check
+          git diff --exit-code -- books/mist audio-catalog.js index.html
+          for f in books/*/cues.js books/*/audio/manifest.js books/*/reader.js guozi-reader.js books/guozi-s2/sky.js; do node --check "$f"; done
+      - name: Commit verified audio on isolated branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add books guozi_s1_full_color.html guozi-s2.html starcrew.html island.html zero.html dino.html offline-library.json contextual-pronunciation-plan.json contextual-pronunciation-release.json cover-narration-report.json pronunciation-results.json tools/pronunciation_rules.py tools/reading-pronunciation-preferences.json
+          git commit -m "Correct contextual readings and add independent cover and chapter audio tracks"
+          git push origin HEAD:refs/heads/contextual-cover-20261219
+      - name: Verify real reader cover playback and chapter jumps
+        run: python3 -u tools/test_contextual_cover.py
