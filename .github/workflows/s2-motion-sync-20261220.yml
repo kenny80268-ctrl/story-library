@@ -1,0 +1,31 @@
+name: Verify S2 narration-driven motion
+on:
+  push:
+    branches: [s2-motion-sync-20261220]
+    paths: ['.github/workflows/s2-motion-sync-20261220.yml']
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    if: github.repository == 'kenny80268-ctrl/story-library'
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare tests
+        run: python3 -m pip install playwright --quiet
+      - name: Verify source and offline manifest
+        run: |
+          node --check books/guozi-s2/sky.js
+          node --check books/guozi-s2/scenes.js
+          python3 tools/build_offline.py
+          python3 tools/build_offline.py --check
+      - name: Verify all pages and actual narration
+        run: python3 -u tools/test_s2_motion_sync.py
+      - name: Save offline manifest after validation
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add offline-library.json
+          git commit -m "Refresh verified offline manifest for S2 narration-synced effects"
+          git push origin HEAD:refs/heads/s2-motion-sync-20261220

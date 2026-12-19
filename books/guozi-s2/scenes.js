@@ -683,42 +683,11 @@ Object.assign(poses,{
  golden:'fish 25 110 145 -3 17|spark 166 109 18 a',collapse:'blank 99 22 成語 a',
  whistle:'moko 30 110 40 1|.24 wave 69 99 18 0',stormglass:'storm 95 96|flash 167 16 8 a'
 });
-const plan=[
- 'wings letter towers',
- // 1
- 'letter hiccup bell seven', 'hiccup fish four note', 'team book mark moko', 'open doorStep go start', 'nib map east tool',
- 'wings four @天馬行空 yes', 'wings roll arc beam','flock jump paw four','flock @雞飛狗跳 moko pen','copy find four speech',
- // 2
- 'whistle team sad heart','network voice call towers','towers gear paper book','four fork cut note','gear bloom four alarm',
- 'flock note voice free','paw four yes happy','sixth clockwork down run','time find note surprise','snake wave question splash',
- // 3
- 'snake spin west spot','snake @杯弓蛇影 fade yes','photo find jump fish','echo find water question','water @井底之蛙 towers mist',
- 'map find boat towers','map jump line down','card key speech jump','river gear four towers','letter find pen note',
- // 4
- 'gear team spin burst','uphill @逆水行舟 water towers','tool gear @畫蛇添足 fix','river voice bloom tideway','bloom river memory love',
- 'letter call sad copy','card boat moko ticketing','card two spot gate','river mist wings beam','moon boat flood voice',
- // 5
- 'river water three moko','uphill letter voice splash','thread gear star echo','rainup bridge star water','spark @海底撈針 four moko',
- 'flash memory wait star','jump link soft mist','roll thread photo heart','photo wings memory spot','thread gear sad call',
- // 6
- 'spin voice memory heart','call @一事無成 love happy','bloom river answer heart','fork four bloom question','find spot thread question',
- 'thread note @斷章取義 cut','time boat wings go','storm network spin alarm','key card map team','wings fork love happy',
- // 7
- 'wings storm west voice','stormglass voice wait wings','storm towers wow question','bloom sound soft love','thread heart towers link',
- 'wings fade tear love','time wings wait heart','wings @逗號 heart fade','gear four bloom thread','voice soft wait love',
- // 8
- 'bloom wave wait happy','sixth snake stormglass light','bloom love network link','thread @齊心協力 fish towers','mail star soft wait',
- 'answer bell time love','paperhorse nib star happy','letter jump gate open','photo moko wings team','golden nib @如願以償 finish'
-];
-Object.assign(poses,{wave:poses.say,doorStep:poses.down,clockwork:poses.time,tideway:poses.water,ticketing:poses.note,flood:poses.water,burst:poses.yes});
-const special=[
- [/雞飛狗跳|母雞|隻雞/,'flock'],[/金色信封|寄信|信封|回信/,'letter'],[/扯掉|一根針|金針|聽針|縫合/,'thread'],
- [/紙馬/,'paperhorse'],[/白馬|飛馬|翅膀|鬃毛|匹馬/,'wings'],[/開花|橘花|花苞|花朵/,'bloom'],
- [/風暴|漩渦|吹走|龍捲/,'storm'],[/紙船|艘船|船頭/,'river'],[/魚乾/,'golden'],[/四點|四顆|亮了四下/,'four'],
- [/第七聲/,'seven'],[/噹|鐘聲/,'bell'],[/雨珠|雨滴|下雨/,'rainup'],[/拍照|合照|照片/,'photo'],[/紙票|船票/,'card'],
- [/知道|找到|發現|放大鏡/,'find'],[/開門|大門|金色門扇/,'open'],[/阿嬤|溫暖/,'love'],[/唱歌|聲音/,'voice'],
- [/紙帶/,'note'],[/怎麼|嗎？|呢？/,'question'],[/墨球/,'moko'],[/藍蛇|黑蛇|蛇影/,'snake']
-];
+// Verified against the actual prose, not title, vocabulary, or page modulo.
+// An anchor must occur in a story sentence on this exact page. Unmatched
+// sentences stay on the original still illustration; no unrelated props.
+// "=" denotes a purpose-built effect using the existing drawing vocabulary.
+const storyCues=[[],[["書包裡立刻有人打了個嗝","echo"],["金色信封，正鼓著肚子","echo"],["「噹！」","bell"]],[["四顆光珠輪流亮起","four"],["用小手敲敲信封","knock"]],[["別好星形徽章","mark"]],[["信封背面的門就飛了出來","open"],["墨球蹦上第一階","jump"]],[["以安畫了一道弧","arc"]],[["門頂叮叮叮叮亮了四下","four"],["一匹長著雪白翅膀的馬","wings"]],[["牠拍了一下翅膀","wings"]],[["白馬俯衝","wings"],["一群雞追著一條小黃狗","flock"],["四點金光一閃","four"]],[["六隻新冒出來的雞從煙囪噴出","=chick 16 115 105|.18 chick 32 114 118"],["屋頂上又多了六隻雞和一隻狗","flock"]],[["以安在紙上圈起兩條線索","copy"]],[],[],[["小滿轉動一枚舊銅筒","spin"]],[["四顆金珠一一亮起","four"],["一條藍紙帶滑出來","note"]],[],[["屋頂上六隻雞同時倒著飛，縮成六顆亮點","=dots 77 18 6 a 16"],["變回一個小小的金句點","one"]],[["另一隻背上浮著四點金光","four"]],[],[],[["一條蛇從裡面抬起頭","snake"]],[["藍蛇在空中盤旋","snake"],["黑蛇不見了","fade"]],[["茶裡的黑影立刻消失","fade"],["藍蛇慢慢消散","fade"]],[["辰辰掏出合照","photo"]],[],[],[["請大家把地圖翻到背面","map"]],[["小蛙化成一顆綠點","=glow 172 109 9 g"],["恰好點出一條沒畫過的路","map"]],[["用學徒鑰匙打開觀測站的地下室","open"]],[["立刻變成一艘船","river"]],[["紙上畫著一根細細的金針","thread"]],[],[["窗外的雲河猛地起了波浪","water"],["竟沿著瀑布往上爬","uphill"]],[["在紙上寫下「畫蛇添足」","copy"]],[["紙帶尾端的小花才慢慢張開","bloom"],["接著順流而下","river"]],[],[["我寫了七封道歉信","copy"]],[["紙票打了兩個孔","=dots 165 22 2 a 12"]],[],[["一陣濃霧迎面撲來","fog"],["右邊翅膀的尖端，悄悄散成了一條金線","=spark 170 110 8 a"]],[["家家戶戶都已亮起了花燈","light"],["水面飄著七艘空船","river"]],[["腳下的水窪一個接著一個冒出藍紙船","river"]],[["第八艘船立刻撞上小滿的鞋","river"]],[["把成語和前後的話縫合起來","thread"],["針眼裡的星星都會亮著","star"]],[["橋邊的雨從腳下飛上來","rainup"]],[["滿是亮晶晶的星點","spark"]],[["亮點熄滅了一大半","fade"],["只有遠處一點金光，穩穩亮著","light"]],[],[["墨球牢牢抱住金針","=glow 160 110 10 a"],["金星柔柔地暗下來","fade"]],[["喀嚓","photo"]],[["金色的人影立刻站直","light"]],[["銅筒倒轉了半圈","spin"]],[["銅筒又轉了一圈","spin"]],[["小滿手裡那朵橘色的，開得最大","bloom"]],[["小滿在地板上畫出兩條路","fork"]],[["阿哲在放大鏡下轉動金針","find"]],[["在筆記本上寫下「斷章取義」","copy"]],[["船長把自己的懷錶高高舉起","time"],["右邊的羽毛一根接著一根鬆成金線","=spark 170 110 8 a"]],[["它們在鐘塔外繞成一個大漩渦","storm"]],[["以安畫路","map"]],[],[["白馬起飛後","wings"],["鑽過一條剛剛好的縫隙","wings"]],[["白馬鑽過第一個空檔","wings"],["把鬆脫的金線一圈一圈捲好","thread"]],[],[["一朵橘花亮起來","bloom"]],[["它在針盒裡穿過了一小截藍紙","thread"]],[["牠只剩一圈發亮的輪廓","=glow 100 105 12 a"]],[],[["兩手之間只剩一束金光","light"],["直到那點溫暖也散了","=glow 100 105 7 a"]],[["四顆星也在警報管旁各自歸位","four"]],[["秒針就要爬到最上面了","time"]],[["在每一扇窗前放了一盞橘花燈","light"]],[["噹！","bell"],["第一盞燈亮了","light"],["紙帶此起彼落","storm"]],[["一盞接一盞的橘光","light"]],[["金針穿過藍紙","thread"],["在上下兩座城之間縫出一條發亮的路","map"]],[["玻璃鐘的針眼裡，卻還亮著微弱的星光","light"]],[["吐出第七聲「叮」","=ping 173 24 14 a"]],[["一匹小紙馬站在小宇的掌心","=glow 95 108 8 a"]],[["小紙馬輕巧地躍上墨球的頭頂","=pegasus 32 111"],["信封咻地飛進了雲裡","letter"],["金色門扇從雲裡打開","open"]],[["大家在花燈下又拍了一張照片留念","photo"],["小心地寫了第二行","copy"]],[["魚乾長了兩片紙翅膀，在屋裡繞了三圈","golden"]]];
 const decode=code=>code.split('|').map(str=>{
   const parts=str.split(' '),wait=parts[0].startsWith('.')?+parts.shift():0;
   const [name,x,y,...p]=parts;
@@ -726,24 +695,23 @@ const decode=code=>code.split('|').map(str=>{
 });
 window.cloudScore=function(canvas,n,word,lines){
  const c=canvas.getContext('2d');if(!c)return null;
- const {cue,ambient}=paint(c), W=200,H=W*canvas.height/canvas.width;
- const theme=n>=39&&n<=75?'night':'gold',beats=plan[n].split(' ');
+ const {cue}=paint(c), W=200,H=W*canvas.height/canvas.width;
+ const anchors=storyCues[n]||[];
  const timeline=lines.map(({text,choice,question},i)=>{
-   if(choice)return decode('tiles 171 22 '+choice+' b|wave 154 23 12 180');
-   if(question)return decode(poses.question);
-   const match=special.find(([pattern])=>pattern.test(text));
-   const name=i===0?beats[0]:word&&text.includes(word)?'@'+word:match?match[1]:beats[i%beats.length];
-   return decode(name[0]==='@'?'tiles 100 22 '+name.slice(1)+' a':poses[name])
+   if(!n||!i||choice||question)return [];
+   const match=anchors.find(([anchor])=>text.includes(anchor));
+   if(!match)return [];
+   const code=match[1];
+   return decode(code.startsWith('=')?code.slice(1):poses[code]);
  });
- const idle=beats.map(b=>decode(b[0]==='@'?'tiles 100 22 '+b.slice(1)+' a':poses[b]));
  function draw(t,i,elapsed,seconds){
-   const isIdle=i<0;
-   const s=isIdle?t/3.45:elapsed/seconds;
-   const actions=isIdle?idle[Math.floor(s)%idle.length]:timeline[i];
-   const t0=isIdle?t%3.45:elapsed,span=isIdle?3.45:seconds;
-   const u=s%1,scale=canvas.width/W,sz=Math.min(1,H/130);
+   const actions=timeline[i]||[],scale=canvas.width/W,sz=Math.min(1,H/130);
    c.setTransform(scale,0,0,scale,0,0);
-   c.clearRect(0,0,W,H);c.lineCap='round';c.lineJoin='round';ambient(theme,t,n,H);
+   c.clearRect(0,0,W,H);
+   // No animated overlay until the audio cue has a corresponding visual event.
+   if(!actions.length||!Number.isFinite(seconds)||seconds<=0)return false;
+   const u=Math.min(.999999,Math.max(0,elapsed/seconds));
+   c.lineCap='round';c.lineJoin='round';
    for(const a of actions){
      if(u<a.wait)continue;
      const pos=(u-a.wait)/(1-a.wait);
@@ -752,10 +720,11 @@ window.cloudScore=function(canvas,n,word,lines){
      const wide=/^(mail|pegasus|sew|sail|chick|pup|fish|upRain)$/.test(a.name);
      const left=wide&&sz<1?100+(a.x-100)*sz:a.x;
      c.save();c.translate(left,y);c.scale(sz,sz);
-     c.globalAlpha=fade(pos,Math.min(.16,.24/span));
-     cue(a.name,t0-a.wait*span,pos,a.args);c.restore()
+     c.globalAlpha=fade(pos,Math.min(.16,.24/seconds));
+     cue(a.name,elapsed-a.wait*seconds,pos,a.args);c.restore();
    }
+   return true;
  }
- return draw
+ return draw;
 };
 })();

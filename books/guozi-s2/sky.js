@@ -78,34 +78,34 @@ function picture(no){
  frame.classList.remove('turn');void frame.offsetWidth;
  canvas.width=960;canvas.height=Math.round(960/ratio);
 }
-// The same three modes apply to the narration, text and canvas. Silence never
-// prevents a live preview. Stop all drawing off screen and in the other modes.
-let lines=[],paint=null,frameId=0,visible=true,start=0,last=-Infinity,cueTime=0,cueSpan=2;
-let active=-1,paused=false,auto=false,gate=false,timer,sequence=0;
+// Effects follow the decoded audio clock, never a silent wall-clock preview.
+// Pause/buffering freezes the last matching frame; stop/end/page turn clears it.
+let lines=[],paint=null,frameId=0,visible=true,last=-Infinity,cueSpan=2;
+let active=-1,narrating=false,auto=false,gate=false,timer,sequence=0;
 function allowed(){return paint&&state.mode==='live'&&!state.textMode&&visible&&!document.hidden&&!inDialog()&&img.complete&&img.naturalWidth}
-function draw(now){
- if(!allowed())return;
- if(!audio.paused)timeSync();
- const synced=active>=0&&track&&desired==null;
- const dt=synced?Math.max(0,Math.min(cueSpan-.001,audio.currentTime-track.cues[active])):(now-cueTime)/1000;
- const sec=synced?audio.currentTime:(now-start)/1000;
- paint(sec,active,dt,cueSpan);
- canvas.hidden=false;
+function running(){return !!(allowed()&&narrating&&audio.hasAttribute('src')&&!audio.paused&&!audio.ended&&!audio.seeking&&audio.readyState>=2&&desired==null&&active>=0)}
+function hideMotion(){cancelAnimationFrame(frameId);frameId=0;canvas.hidden=true}
+function draw(){
+ if(!running())return;
+ timeSync();
+ if(!running())return;
+ const dt=Math.max(0,Math.min(cueSpan-.001,audio.currentTime-track.cues[active]));
+ canvas.hidden=!paint(audio.currentTime,active,dt,cueSpan);
 }
 function loop(now){
- frameId=0;if(!allowed()||paused)return;
- if(now-last>=32){last=now;draw(now)}
- frameId=requestAnimationFrame(loop)
+ frameId=0;if(!running())return;
+ if(now-last>=32){last=now;draw()}
+ if(running())frameId=requestAnimationFrame(loop)
 }
 function motion(){
  cancelAnimationFrame(frameId);frameId=0;last=-Infinity;
- if(!allowed()){canvas.hidden=true;return}
- if(!paused)loop(performance.now())
+ if(!allowed()||!audio.hasAttribute('src')||audio.ended||audio.seeking||active<0){canvas.hidden=true;return}
+ if(running())loop(performance.now())
 }
 img.addEventListener('load',motion);
 if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;motion()}).observe(frame);
 function mark(i){
- active=i;cueTime=performance.now();
+ active=i;
  const on=state.mode!=='still';
  lines.forEach((l,k)=>l.targets.forEach(e=>e.classList.toggle('z-current',k===i&&on)));
  if(i<0)return;
@@ -152,10 +152,10 @@ function stop(msg=''){
  ++sequence;clearTimer();gate=false;endAt=Infinity;desired=null;
  wordAudio.pause();audio.pause();
  if(audio.hasAttribute('src')){audio.removeAttribute('src');audio.load()}
- paused=false;mark(-1);status.textContent=msg;motion()
+ narrating=false;mark(-1);status.textContent=msg;hideMotion()
 }
 function pause(){
- clearTimer();audio.pause();wordAudio.pause();
+ clearTimer();narrating=false;audio.pause();wordAudio.pause();motion();
 }
 function timeSync(){
  if(!track||!audio.hasAttribute('src')||audio.ended||desired!=null)return;
@@ -175,8 +175,10 @@ function ready(){
 }
 function speak(index=0,limit=Infinity){
  if(!canSpeak)return;
- clearTimer();wordAudio.pause();gate=false;paused=false;
+ clearTimer();wordAudio.pause();gate=false;
  const token=++sequence,k=trackName(),src=path(k);
+ const alreadyPlaying=narrating&&!audio.paused&&!audio.ended&&audio.getAttribute('src')===src;
+ narrating=alreadyPlaying;hideMotion();
  from=clamp(index,0,lines.length-1);endAt=limit;desired=track.cues[from];
  status.textContent='正在載入 AI 配音…';
  if(audio.getAttribute('src')!==src||audio.error){
@@ -191,17 +193,20 @@ speaking.onclick=()=>speak();
 audio.addEventListener('loadedmetadata',ready);
 audio.addEventListener('playing',()=>{
  if(!audio.hasAttribute('src'))return;
- paused=false;ready();motion();status.textContent='正在播放 AI 多角色配音'
+ narrating=true;ready();motion();status.textContent='正在播放 AI 多角色配音'
 });
 audio.addEventListener('pause',()=>{
  if(!audio.hasAttribute('src')||audio.ended||!audio.paused)return;
- paused=true;motion();status.textContent='已暫停'
+ narrating=false;motion();status.textContent='已暫停'
 });
-for(const e of ['timeupdate','seeked'])audio.addEventListener(e,timeSync);
+audio.addEventListener('timeupdate',timeSync);
+audio.addEventListener('waiting',()=>{narrating=false;motion()});
+audio.addEventListener('seeking',hideMotion);
+audio.addEventListener('seeked',()=>{timeSync();motion()});
 audio.addEventListener('error',()=>{if(audio.hasAttribute('src'))stop('讀不到本頁配音。請連線更新離線書籍後再試。')});
 audio.addEventListener('ended',()=>{
  if(!audio.ended||!audio.hasAttribute('src'))return;
- paused=false;mark(-1);motion();
+ narrating=false;mark(-1);hideMotion();
  if(Number.isFinite(endAt)){stop('已讀完選取的句子。');return}
  gate=!!current()?.quiz&&auto;
  if(gate){status.textContent='已停在互動關卡。按「下一頁」繼續朗讀。';return}
@@ -316,7 +321,6 @@ function render(){
  $('next').textContent=n===80?'完成・回書架':!n?'開始冒險 →':intro?'進入本章 →':'下一頁 →';
  paint=null;canvas.hidden=true;
  picture(n?pages[n-1].art:0);
- if(state.mode==='live')frame.classList.add('turn');
  const paras=$('paragraphs'),vocab=$('vocabWords'),heading=$('pageTitle');
  lines=[];paras.replaceChildren();vocab.replaceChildren();heading.replaceChildren();
  const titleLine={text:title,targets:[]};lines.push(titleLine);heading.append(phrase(title,titleLine));
@@ -330,8 +334,8 @@ function render(){
  }
  count();challenge(p);loadTrack();textMode();save();
  window.ReaderUI?.render();
- paint=window.cloudScore(canvas,n,p?.word,lines);
- start=performance.now()-320;syncMode();transport()
+ paint=window.cloudScore(canvas,p?n:0,p?.word,lines);
+ syncMode();transport()
 }
 function go(n,opening=false,resume=false){
  stop();state.page=clamp(n,0,80);state.chapterIntro=!!opening&&state.page%10===1;
