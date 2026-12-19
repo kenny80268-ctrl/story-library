@@ -1,0 +1,164 @@
+{
+  "results": [
+    {
+      "book": "starcrew",
+      "key": "0",
+      "path": "books/starcrew/audio/000.mp3",
+      "seconds": 27.44,
+      "sha256": "bbf5b52040acebd23d7fe8a0a2c56643e3fbcb584e9aa27a92e2ba08d87d6b2b",
+      "text": [
+        "星際維修小隊。第一季，消失的星際郵路。",
+        "郵船打了個嗝，二十四封信全飛了回來。好不容易送出生日禮物，通往外婆家的星星卻一顆顆熄滅了。跟阿澈和豆豆一起出發，找回消失的郵路！",
+        "八章，八十頁，十七個維修任務，多角色配音。"
+      ]
+    },
+    {
+      "book": "island",
+      "key": "0",
+      "path": "books/island/audio/000.mp3",
+      "seconds": 32.68,
+      "sha256": "0ab46b16bdcdf2243c4d609962cd549f14c083283d155261eeb37293581cea66",
+      "text": [
+        "無人島生存一百天。海螺裡的約定。",
+        "海螺輕輕敲了三下，把阿禾和小米捲到一座島上。回家的船一百天後才開，船上的小抽屜，卻只裝得下一個心願。",
+        "沿路收集物資，在背包與營地建造木屋、花園和觀星塔。你的選擇會決定最後帶回家的禮物。",
+        "八章，八十頁，二十四個任務，三種結局。"
+      ]
+    },
+    {
+      "book": "zero",
+      "key": "0",
+      "path": "books/zero/audio/000.mp3",
+      "seconds": 24.27,
+      "sha256": "9c2956abfd7d1625f52573e81a382e18f9cc982160d0978f7283a5719dec2dd9",
+      "text": [
+        "第零號月台。消失的十三分鐘。",
+        "七點半，水花停在半空。下一秒，阿澈又站在十三分鐘前的月台上。口袋裡多了一張字條。",
+        "這已經是你第七次搭這班車了。字是他自己寫的。",
+        "十章，一百頁，三十條線索，三種結局。"
+      ]
+    },
+    {
+      "book": "dino",
+      "key": "0",
+      "path": "books/dino/audio/000.mp3",
+      "seconds": 24.31,
+      "sha256": "7a77224f91bd73eee6a414ffa812d37dedae79d587420f1b76f3013c534f4505",
+      "text": [
+        "恐龍島。失落的實驗室。",
+        "爸爸出差帶回的襪子，半夜打了個嗝。裡頭躺著一顆石頭，還有一封遲到三千年的信。",
+        "選一顆蛋，帶著小恐龍找回爸爸忘記的約定。",
+        "共六十四幕，三位夥伴，三十張圖鑑，四個結局。"
+      ]
+    },
+    {
+      "book": "guozi-s1",
+      "key": "open-0",
+      "path": "books/guozi-s1/audio/open-0.mp3",
+      "seconds": 18.52,
+      "sha256": "55406eb79766827c9e261d24bbd7104568dc42a701594154ff8b84aa27a70336",
+      "text": [
+        "國字咒術師。第一季，消失的神祕文字。",
+        "當學院的國字逐漸消失，小宇與墨球必須召集夥伴，找回文字真正的力量。",
+        "八章，八十個故事頁，十七個互動關卡。"
+      ]
+    },
+    {
+      "book": "guozi-s1",
+      "key": "open-1",
+      "path": "books/guozi-s1/audio/open-1.mp3",
+      "seconds": 11.37,
+      "sha256": "66d6049fa0f02c71bb55947e0f2c0971c27dd9cc05986c67325d2110dc8deee0",
+      "text": [
+        "第一章，消失的神祕文字。",
+        "當第一個字消失時，學院裡的祕密也悄悄醒來了。",
+        "故事第一頁到第十頁。"
+      ]
+    },
+    {
+      "book": "guozi-s1",
+      "key": "open-2",
+      "path": "books/guozi-s1/audio/open-2.mp3",
+      "seconds": 11.41,
+      "sha256": "00388ded021700fc49d7e107216d3aa5c1e8a9d96439fee7f2f1780e8fc6b14e",
+      "text": [
+        "第二章，禁忌圖書館。",
+        "被金鍊鎖住的古書，究竟藏著誰不願留下的祕密？",
+        "故事第十一頁到第二十頁。"
+      ]
+    },
+    {
+      "book": "guozi-s1",
+      "key": "open-3",
+      "path": "books/guozi-s1/audio/open-3.mp3",
+      "seconds": 10.8,
+      "sha256": "69698f4d4d48b4b6268bf4c6ff1e27697cb57cdbea1b4f1a74ca7d5249f095a9",
+      "text": [
+        "第三章，部首的力量。",
+        "看似普通的字，竟然藏著五種不同的力量。",
+        "故事第二十一頁到第三十頁。"
+      ]
+    },
+    {
+      "book": "guozi-s1",
+      "key": "open-4",
+      "path": "books/guozi-s1/audio/open-4.mp3",
+      "seconds": 12.27,
+      "sha256": "0a8ce201505f92b532f656fe8dcf8d391c4c8405a15923ddbba5f46e515cb373",
+      "text": [
+        "第四章，咒術師競技大會。",
+        "比誰更強之前，他們必須先學會成為真正的隊友。",
+        "故事第三十一頁到第四十頁。"
+      ]
+    },
+    {
+      "book": "guozi-s1",
+      "key": "open-5",
+      "path": "books/guozi-s1/audio/open-5.mp3",
+      "seconds": 12.07,
+      "sha256": "41a05ad6c24a793cc5024a1277cc2ca0fa36a75a37e28ad93d8a1bbd86033aa2",
+      "text": [
+        "第五章，黑暗文字的入侵。",
+        "白霧開始吞噬名字，連最熟悉的文字也變得陌生。",
+        "故事第四十一頁到第五十頁。"
+      ]
+    },
+    {
+      "book": "guozi-s1",
+      "key": "open-6",
+      "path": "books/guozi-s1/audio/open-6.mp3",
+      "seconds": 12.19,
+      "sha256": "5718210aed1edb7531c3d938ce245adc0ddebbd21b8afafe8d418758b0a9d06f",
+      "text": [
+        "第六章，被封印的成語。",
+        "四個字能成為一道咒術，但理解才是打開封印的鑰匙。",
+        "故事第五十一頁到第六十頁。"
+      ]
+    },
+    {
+      "book": "guozi-s1",
+      "key": "open-7",
+      "path": "books/guozi-s1/audio/open-7.mp3",
+      "seconds": 11.86,
+      "sha256": "1cd17c45b8b95d24a9c4af0d3a919f4dee85bb26e1f33207ef128ed4b8dc7f27",
+      "text": [
+        "第七章，墨球的真正身分。",
+        "墨球一直找不到的那一頁，藏著牠不敢面對的過去。",
+        "故事第六十一頁到第七十頁。"
+      ]
+    },
+    {
+      "book": "guozi-s1",
+      "key": "open-8",
+      "path": "books/guozi-s1/audio/open-8.mp3",
+      "seconds": 12.37,
+      "sha256": "52b1b8faa4e710a83c1582c9af162ea323d8a47ca54464f8fe16be572ee19fb9",
+      "text": [
+        "第八章，最後的文字之戰。",
+        "當所有文字都將消失，最後的力量來自理解與信任。",
+        "故事第七十一頁到第八十頁。"
+      ]
+    }
+  ],
+  "version": "06b331ea7af6efe8c4d106eea0d3158ebd5dad3f02d58a16895194c5a6533786"
+}

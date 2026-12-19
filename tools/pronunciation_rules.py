@@ -134,3 +134,15 @@ def marks(text):
             if word=='倒數' and re.search(r'互為倒數|倒數乘|乘以倒數|分數的倒數|除數的倒數',text):continue
             for i,phone in enumerate(phones):out[m.start()+i]=phone
     return out
+
+# Contextual extension 2026-12-19: reviewed different phrases, never blanket substitutions.
+_context_previous_marks=marks
+CONTEXTUAL_RULES=[(0, 'ㄓㄨㄢˇ', '轉盤 轉一格 轉送'), (2, 'ㄓㄨㄢˇ', '朝上轉 朝下轉'), (0, 'ㄓㄨㄢˇ', '轉那對大翅膀'), (1, 'ㄓㄨㄢˇ', '快轉鈕'), (0, 'ㄓㄨㄢˋ', '轉不動的輪子 轉了， 轉了！ 轉個不停'), (1, 'ㄓㄨㄢˋ', '試轉'), (3, 'ㄓㄨㄢˋ', '陀螺一轉'), (2, 'ㄓㄨㄢˋ', '一邊轉， 一起轉。 一直轉，'), (3, 'ㄓㄨㄢˋ', '順時針轉 逆時針轉'), (1, 'ㄓㄨㄢˋ', '再轉一次 多轉半圈'), (4, 'ㄓㄨㄢˋ', '指針慢慢轉'), (2, 'ㄓㄨㄢˋ', '還在轉'), (4, 'ㄓㄨㄢˋ', '車輪漸漸轉'), (0, 'ㄉㄤ', '當證據 當營地 當標記 當蠟燭 當指揮棒 當工具 當廣播員 當了老師'), (1, 'ㄉㄤˋ', '便當 不當操作'), (0, 'ㄉㄚˊ', '答錯'), (2, 'ㄉㄚˊ', '自己答 還沒答'), (3, 'ㄉㄚˊ', '方伯伯答'), (1, 'ㄉㄚˊ', '回答'), (0, 'ㄉㄚˊ', '答案'), (1, 'ㄧㄥˋ', '供應 感應'), (0, 'ㄧㄥ', '應選 應該'), (1, 'ㄧㄥ', '理應'), (1, 'ㄈㄥˋ', '小縫 紙縫 細縫'), (0, 'ㄈㄥˊ', '縫起來 縫著 縫合 縫一句話 縫出'), (0, 'ㄐㄧㄠˋ', '校準'), (0, 'ㄒㄧㄠˋ', '校門 校園 校內 校長 校名'), (1, 'ㄒㄧㄠˋ', '全校 學校'), (0, 'ㄉㄠˋ', '倒覺得 倒有 倒是'), (0, 'ㄕㄨˋ', '數量 數學'), (1, 'ㄕㄨˋ', '計數器 格數 無數 人數'), (2, 'ㄕㄨˇ', '自己數'), (1, 'ㄕㄨˇ', '各數各的')]
+def marks(text):
+    out=_context_previous_marks(text)
+    for offset,phone,words in CONTEXTUAL_RULES:
+        for word in words.split():
+            for m in re.finditer(re.escape(word),text):
+                index=m.start()+offset
+                if index not in out or word=='轉盤':out[index]=phone
+    return out

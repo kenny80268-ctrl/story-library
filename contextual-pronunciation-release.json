@@ -1,0 +1,634 @@
+{
+  "before": "8e9b006ed4177ece3ed901506a6f75fbc16ef44b0ef8b5e317276794080b8c53",
+  "after": "aabf57f599cdb98d128db745a19b975bb884af3ac7dcada8292d8b210257b6fa",
+  "results": [
+    {
+      "path": "books/dino/audio/010.mp3",
+      "phrases": 1,
+      "sha256": "95214e88057430fa59d07c0f8123212ea872f5bdbff33953587ae8969a3a5c83",
+      "seconds": 23.654
+    },
+    {
+      "path": "books/dino/audio/016.mp3",
+      "phrases": 1,
+      "sha256": "1bfc5a4f4493512d7c40ae81490e95703cc9214a632682e4bdbeaa5eb75967cd",
+      "seconds": 32.382
+    },
+    {
+      "path": "books/dino/audio/020.mp3",
+      "phrases": 1,
+      "sha256": "126acf765e6359b5393022a36c69613bb177680f7524d7c1c2831105441e41c5",
+      "seconds": 31.856
+    },
+    {
+      "path": "books/dino/audio/023.mp3",
+      "phrases": 1,
+      "sha256": "a7121f3090c3e4ee8d5e5ef5349420873befc202c7450da9a5d4914bbcd35167",
+      "seconds": 23.836
+    },
+    {
+      "path": "books/dino/audio/033.mp3",
+      "phrases": 1,
+      "sha256": "82fc37171d8084795d5311259f68c1dbf2217c1adf77ba282dc66a7265040bdf",
+      "seconds": 22.232
+    },
+    {
+      "path": "books/dino/audio/038.mp3",
+      "phrases": 2,
+      "sha256": "b8bc79b4d890b75fd48ad6dabffc78d8a74d951f382ffa8dd6fa73f7018ed7c5",
+      "seconds": 29.846
+    },
+    {
+      "path": "books/dino/audio/042.mp3",
+      "phrases": 1,
+      "sha256": "ca61ab6c33fd97c6ec1687c709793465b83bd1367c68d1b0447068bafd9b4bbf",
+      "seconds": 27.052
+    },
+    {
+      "path": "books/dino/audio/044.mp3",
+      "phrases": 2,
+      "sha256": "f71c0d8bcd07d6d1ad6c4004d1e3450d86c7eee452ba0f1c77bd5fa7404b5441",
+      "seconds": 26.536
+    },
+    {
+      "path": "books/dino/audio/050.mp3",
+      "phrases": 1,
+      "sha256": "43c4ee459281fcc372c0e42ead1fb24859ebcc8fdcb3380af691da6e6eab367a",
+      "seconds": 31.24
+    },
+    {
+      "path": "books/dino/audio/055.mp3",
+      "phrases": 1,
+      "sha256": "c1d00487d3e1cf7f0f6ffe5909c884625f67c77735b6c397c56deaca1e07cb43",
+      "seconds": 25.16
+    },
+    {
+      "path": "books/dino/audio/056.mp3",
+      "phrases": 1,
+      "sha256": "cb59661a0648e865051dc477d7e36ffbb5457c22a77f37ff78b0af2468fb51ad",
+      "seconds": 28.736
+    },
+    {
+      "path": "books/dino/audio/058.mp3",
+      "phrases": 1,
+      "sha256": "19c41d98723d79b11e3e52a070d5419993884d122e0e60eb7af8756b1dec0923",
+      "seconds": 26.96
+    },
+    {
+      "path": "books/dino/audio/062.mp3",
+      "phrases": 1,
+      "sha256": "b5d053d8083988ada54c958d63264ad82776e58c571de3ff5aefc84148ca5006",
+      "seconds": 28.972
+    },
+    {
+      "path": "books/island/audio/002.mp3",
+      "phrases": 1,
+      "sha256": "ff2d8dc00a50de38656211ac8d5adf092c7d0d2957c764b49ae62cdd6f8c9710",
+      "seconds": 23.314
+    },
+    {
+      "path": "books/island/audio/004.mp3",
+      "phrases": 1,
+      "sha256": "72d9c5446917aed3d4928f46e9acba35ab64c181cee036d377314902487a40a0",
+      "seconds": 32.076
+    },
+    {
+      "path": "books/island/audio/007.mp3",
+      "phrases": 1,
+      "sha256": "d97296e99d0525a4fb55e5a333360730ce74068f47035d6bd93d93bfe763ba12",
+      "seconds": 34.192
+    },
+    {
+      "path": "books/island/audio/013.mp3",
+      "phrases": 3,
+      "sha256": "a2c7e7a560e2497bc7e9209f8597f07d4e1547919c9166de62ba1195fd974159",
+      "seconds": 32.61
+    },
+    {
+      "path": "books/island/audio/031.mp3",
+      "phrases": 1,
+      "sha256": "743e3df9d868a72c4e6af08a0bd271413c7030eabf2968cafb8860d4bf5b5d5b",
+      "seconds": 26.038
+    },
+    {
+      "path": "books/island/audio/034.mp3",
+      "phrases": 1,
+      "sha256": "63edcf02681cdf633537d8ebb73f7d368ccbd104b8c2e509fb3bdca4f31ffac6",
+      "seconds": 28.756
+    },
+    {
+      "path": "books/island/audio/060.mp3",
+      "phrases": 1,
+      "sha256": "2f4714eabbc80f420470217267e72bd2ec8ceac9069509dab2de6280a15acd39",
+      "seconds": 27.458
+    },
+    {
+      "path": "books/island/audio/069.mp3",
+      "phrases": 2,
+      "sha256": "79ebaa3a86a6acc5c829eab28965245f6e306f03489a24bd87e0f568ccc01d8c",
+      "seconds": 34.5
+    },
+    {
+      "path": "books/starcrew/audio/003.mp3",
+      "phrases": 2,
+      "sha256": "12e7e5002de0502fab65ed7aa64b9a7ea0584e0fb8738240013320b355bd0984",
+      "seconds": 39.066
+    },
+    {
+      "path": "books/starcrew/audio/005.mp3",
+      "phrases": 3,
+      "sha256": "5902959736361247c9ce7452c68700dc3b1a57bf7ad37e15746975bf72c9419b",
+      "seconds": 38.64
+    },
+    {
+      "path": "books/starcrew/audio/006.mp3",
+      "phrases": 5,
+      "sha256": "951515ec3f25af1d1e515b950cb9dff435b244634c8c53bbe37e11b922e3f375",
+      "seconds": 49.264
+    },
+    {
+      "path": "books/starcrew/audio/008.mp3",
+      "phrases": 1,
+      "sha256": "63068a54269669dfb623af71af915e2e892122d04c247933b15abca651dc5068",
+      "seconds": 46.284
+    },
+    {
+      "path": "books/starcrew/audio/013.mp3",
+      "phrases": 1,
+      "sha256": "1a3cafc152ee15566ff5a0c9f35004cc09feba13e637cf8d43ef28c1f4c65591",
+      "seconds": 26.564
+    },
+    {
+      "path": "books/starcrew/audio/016.mp3",
+      "phrases": 1,
+      "sha256": "1682c315ec76258630cb9eecae8a1854d6d1413c84d3895d510ba3e4aba07100",
+      "seconds": 30.932
+    },
+    {
+      "path": "books/starcrew/audio/023.mp3",
+      "phrases": 2,
+      "sha256": "ab2f1d2f4de0b02f6755d60f4e65d8051ab529e52e590d1eba907f3341419e01",
+      "seconds": 30.34
+    },
+    {
+      "path": "books/starcrew/audio/027.mp3",
+      "phrases": 1,
+      "sha256": "7ea7116b5c84a7d5cb00fe10cb0ef8163b3de1a7b1095c94bd3518435a45c00f",
+      "seconds": 31.35
+    },
+    {
+      "path": "books/starcrew/audio/051.mp3",
+      "phrases": 1,
+      "sha256": "b125b0b97f12732a0f90ecfd68f243580584fffee44675ffb773c41cff54c1b8",
+      "seconds": 31.906
+    },
+    {
+      "path": "books/starcrew/audio/055.mp3",
+      "phrases": 1,
+      "sha256": "70f8a29d70b2bd5e90d0f0c719d48bddeed96b60a75dc24656bdac0f207ecbef",
+      "seconds": 39.268
+    },
+    {
+      "path": "books/starcrew/audio/061.mp3",
+      "phrases": 2,
+      "sha256": "c72b229a3df45f1ea155699ec43a0da1b6fedf521783e4f423f85c2a28a79016",
+      "seconds": 34.252
+    },
+    {
+      "path": "books/starcrew/audio/065.mp3",
+      "phrases": 1,
+      "sha256": "2e226cb46bc744385f6ffe1b359b5ccfae8bd91c0791d1c975614990c367ef3c",
+      "seconds": 36.646
+    },
+    {
+      "path": "books/starcrew/audio/071.mp3",
+      "phrases": 1,
+      "sha256": "1153b473095f7e221df36622ba4906f504ed5157a6d647cfb65bf3a5868b8d1a",
+      "seconds": 32.962
+    },
+    {
+      "path": "books/starcrew/audio/078.mp3",
+      "phrases": 1,
+      "sha256": "dc969a877d3bea4e5f8f1abe599e181f3427b6f318d398239e544fd3eff4daef",
+      "seconds": 41.43
+    },
+    {
+      "path": "books/zero/audio/001.mp3",
+      "phrases": 1,
+      "sha256": "3b7153ff48d67076e0069afae5a76b8a712619897c5dbb621c970f15d37c1e7e",
+      "seconds": 26.076
+    },
+    {
+      "path": "books/zero/audio/002.mp3",
+      "phrases": 1,
+      "sha256": "828befd546a037c8fa4609cb881c0009a8a207ddb6e3e0266c6f66b79d1c8783",
+      "seconds": 22.2
+    },
+    {
+      "path": "books/zero/audio/007.mp3",
+      "phrases": 1,
+      "sha256": "a3fadce89f10b5701db7d504694646b430c97f09276e7d7c276a6641ab2e5443",
+      "seconds": 22.898
+    },
+    {
+      "path": "books/zero/audio/028.mp3",
+      "phrases": 1,
+      "sha256": "063e65652d539c6cf80bbbeab6104bf0f28dfd7dae810ecc07d9090d6b31849d",
+      "seconds": 17.168
+    },
+    {
+      "path": "books/zero/audio/031.mp3",
+      "phrases": 1,
+      "sha256": "3e417ae4886bcd11c08897e0757559ad5ac0b6fe76ca7dcacf73a6ab892266d6",
+      "seconds": 19.44
+    },
+    {
+      "path": "books/zero/audio/040.mp3",
+      "phrases": 1,
+      "sha256": "c294ddd5e6270975d6b1d44bddd8363d25d46fe5e907a9ac18b0d80b7ca744c4",
+      "seconds": 23.584
+    },
+    {
+      "path": "books/zero/audio/042.mp3",
+      "phrases": 1,
+      "sha256": "ae5a35798c86ccf48e20dc9e44f99920080874c869e6235189cc86923e4ca6d6",
+      "seconds": 20.472
+    },
+    {
+      "path": "books/zero/audio/047.mp3",
+      "phrases": 2,
+      "sha256": "a16f9ea66c3126a052271fd5110aaa62a0c83b68c9385aa94c06b80c7fb0b59e",
+      "seconds": 23.308
+    },
+    {
+      "path": "books/zero/audio/048.mp3",
+      "phrases": 1,
+      "sha256": "cc28b4d462f5c4877bb8d3926582ad7abac363f8d919e0e486cdd0e7df3dc343",
+      "seconds": 22.668
+    },
+    {
+      "path": "books/zero/audio/050.mp3",
+      "phrases": 1,
+      "sha256": "4220e83517f8d5c136e594fcdd4c806f431991b90a93517dbfec4146413b0581",
+      "seconds": 26.208
+    },
+    {
+      "path": "books/zero/audio/054.mp3",
+      "phrases": 1,
+      "sha256": "75de79bc2a77881984c90f9c6c96035e8224c12d4cb4afbbaf415009939ad324",
+      "seconds": 22.318
+    },
+    {
+      "path": "books/zero/audio/056.mp3",
+      "phrases": 1,
+      "sha256": "0a4beb72485f21ddd347d7660222e9a5ec02a75f9f5a4aeeac082898c162e59b",
+      "seconds": 20.344
+    },
+    {
+      "path": "books/zero/audio/058.mp3",
+      "phrases": 1,
+      "sha256": "85439fadd998dd21866d30747563fd39cd750cf36117b8525b1b459492ed90d3",
+      "seconds": 23.296
+    },
+    {
+      "path": "books/zero/audio/059.mp3",
+      "phrases": 1,
+      "sha256": "b198aab6a7467c649f9b685843ad9149e03822ed6dcf56b95e45ba2c097564d3",
+      "seconds": 22.81
+    },
+    {
+      "path": "books/zero/audio/060.mp3",
+      "phrases": 2,
+      "sha256": "658614e82d88464466f8bf7b574bec21fc5c1345c6eca1e2195dafacfa5ee17a",
+      "seconds": 24.93
+    },
+    {
+      "path": "books/zero/audio/069.mp3",
+      "phrases": 1,
+      "sha256": "66a8e17b9da20ba9013bdce42a7f1396d5150ebefeb40fc0c9f552425499712c",
+      "seconds": 24.56
+    },
+    {
+      "path": "books/zero/audio/078.mp3",
+      "phrases": 1,
+      "sha256": "d89d292a7ab7e595d7d5a0edd966530a75f7aa832beaaebfff22cd5a80172ee4",
+      "seconds": 22.028
+    },
+    {
+      "path": "books/zero/audio/086.mp3",
+      "phrases": 1,
+      "sha256": "890a4e0e55d643e6eb30b71c78054518d41e44396ce8ce347eac3427fe9272fa",
+      "seconds": 21.836
+    },
+    {
+      "path": "books/zero/audio/092.mp3",
+      "phrases": 1,
+      "sha256": "8db08e115bcec603adf2a1e2e3f6755bd9ae6e73f102426b88c3bd3657af07b5",
+      "seconds": 20.738
+    },
+    {
+      "path": "books/zero/audio/099.mp3",
+      "phrases": 1,
+      "sha256": "f4fbb7b20b83ded600cf44234f9d84db512afada41c73c021a41a6e4ab336a6c",
+      "seconds": 25.15
+    },
+    {
+      "path": "books/zero/audio/100.mp3",
+      "phrases": 1,
+      "sha256": "fc75c8fb1d9768badb15cb5590ccc253582186a89c21ab35a0de3fdf11639a56",
+      "seconds": 31.364
+    },
+    {
+      "path": "books/zero/audio/101.mp3",
+      "phrases": 2,
+      "sha256": "1c7c9c565cd7cc88e4f79c7f2096c172720f00e0d508b78ad516eea8884f1425",
+      "seconds": 26.49
+    },
+    {
+      "path": "books/zero/audio/102.mp3",
+      "phrases": 1,
+      "sha256": "8cf6e35ac9867757c97e57b82c52a342e714ec5efe7f654df1fb000924bc5525",
+      "seconds": 29.478
+    },
+    {
+      "path": "books/guozi-s1/audio/006.mp3",
+      "phrases": 1,
+      "sha256": "89a8dc7969623c3e2bc5033cd112fb61bd1997c1fd5218f123678dacbdc5c80e",
+      "seconds": 22.246
+    },
+    {
+      "path": "books/guozi-s1/audio/012.mp3",
+      "phrases": 1,
+      "sha256": "23f292eef753a778c2a354b14450bdbf0b11db6898c0d9e9762138479d31bf8a",
+      "seconds": 42.58
+    },
+    {
+      "path": "books/guozi-s1/audio/018.mp3",
+      "phrases": 1,
+      "sha256": "e583034817dded565e98d8a0523a979a1f9b13cea91315c6f61c9997b0bb3324",
+      "seconds": 39.73
+    },
+    {
+      "path": "books/guozi-s1/audio/020.mp3",
+      "phrases": 1,
+      "sha256": "bcd553869a1cfba83d9816bfb10402d7b46572ce41e763aa41af5594400f8028",
+      "seconds": 42.716
+    },
+    {
+      "path": "books/guozi-s1/audio/026.mp3",
+      "phrases": 1,
+      "sha256": "69543026cb40a0683498b6219b2656092cebe7ee81cca415b4fc0c6d57fc1361",
+      "seconds": 43.962
+    },
+    {
+      "path": "books/guozi-s1/audio/027.mp3",
+      "phrases": 1,
+      "sha256": "db687a8c071cd20569a9c94d3e4b2b1888a561d64cc029f09909bedefa4edaac",
+      "seconds": 56.92
+    },
+    {
+      "path": "books/guozi-s1/audio/029.mp3",
+      "phrases": 1,
+      "sha256": "06b40100ac770e6e265abc73e89e0ba46e32df649ff85d67e681e2a029d7b17d",
+      "seconds": 45.064
+    },
+    {
+      "path": "books/guozi-s1/audio/032.mp3",
+      "phrases": 1,
+      "sha256": "2cf249786e0f949d0e9a3d0538140455907744d727fe444e37cbb75f3c397928",
+      "seconds": 58.406
+    },
+    {
+      "path": "books/guozi-s1/audio/035.mp3",
+      "phrases": 1,
+      "sha256": "425e8f4cd4ddfbc0570f8a87d4ca76d05c3ce70d6b44dd79526a5170fd3df36c",
+      "seconds": 43.9
+    },
+    {
+      "path": "books/guozi-s1/audio/036.mp3",
+      "phrases": 1,
+      "sha256": "e0f5d2b948975da6014b4319772a6de20fec225540ef1283e88f628bcf84f6b6",
+      "seconds": 40.314
+    },
+    {
+      "path": "books/guozi-s1/audio/039.mp3",
+      "phrases": 1,
+      "sha256": "c5c880f3b0364cea7144d2e1f9330dbba967958ed728f4765571953c945f89a6",
+      "seconds": 41.086
+    },
+    {
+      "path": "books/guozi-s1/audio/045.mp3",
+      "phrases": 1,
+      "sha256": "193a7f9baaa123bf32d1f85b607ccf7ebef396344544eac026242815394e86e8",
+      "seconds": 48.028
+    },
+    {
+      "path": "books/guozi-s1/audio/046.mp3",
+      "phrases": 1,
+      "sha256": "d97511a32b6215dd9828a0c1db384ca51acabe6f4effce917f936d2a2f1528af",
+      "seconds": 48.232
+    },
+    {
+      "path": "books/guozi-s1/audio/050.mp3",
+      "phrases": 1,
+      "sha256": "a76a690338d524b58cad46c089e83767de5483b77d9fccdb9d40e0b60662c9ca",
+      "seconds": 45.39
+    },
+    {
+      "path": "books/guozi-s1/audio/052.mp3",
+      "phrases": 1,
+      "sha256": "797dc825b136424dc0ffec2fb416111b30b46f2df4745e195dadeecbf83a4109",
+      "seconds": 63.462
+    },
+    {
+      "path": "books/guozi-s1/audio/054.mp3",
+      "phrases": 1,
+      "sha256": "86966d0a4dec1dd4ff5bc7a4e324f6b068ad53940936956ff07a93857e047c9c",
+      "seconds": 43.758
+    },
+    {
+      "path": "books/guozi-s1/audio/062.mp3",
+      "phrases": 1,
+      "sha256": "75ba869a839ea48cb8c5d91b4a715f246389b8274700ac74d45ee0733ad1e143",
+      "seconds": 43.238
+    },
+    {
+      "path": "books/guozi-s1/audio/064.mp3",
+      "phrases": 1,
+      "sha256": "26d2858cabc24fed96923ae23ec71fa47733d77773e6b853c90977560c480123",
+      "seconds": 49.538
+    },
+    {
+      "path": "books/guozi-s1/audio/066.mp3",
+      "phrases": 1,
+      "sha256": "c9c2792699428fcbce70ba42a117852d0b14548302bbe72591ed12d4efa31947",
+      "seconds": 45.456
+    },
+    {
+      "path": "books/guozi-s1/audio/069.mp3",
+      "phrases": 1,
+      "sha256": "5f1ec4f31aa95f3f0bbb81960facecc9a1ab37e7dcd26cc6ea12b3a7783096ff",
+      "seconds": 49.04
+    },
+    {
+      "path": "books/guozi-s1/audio/070.mp3",
+      "phrases": 1,
+      "sha256": "a6ffdb5acfccf26b6af7655edcfa338fd698469c1d15b1c32cfe9deb8582c129",
+      "seconds": 52.65
+    },
+    {
+      "path": "books/guozi-s1/audio/071.mp3",
+      "phrases": 1,
+      "sha256": "22f5531c95cc44ea030fdab0593cadf5f5fa43c105aa2caad7f87dc3498371fa",
+      "seconds": 45.524
+    },
+    {
+      "path": "books/guozi-s1/audio/078.mp3",
+      "phrases": 1,
+      "sha256": "3c2fef9d96dcdd119adeefd3e01c9190910c4e7da40f8678bc5bdb6184425a57",
+      "seconds": 52.58
+    },
+    {
+      "path": "books/guozi-s2/audio/003.mp3",
+      "phrases": 1,
+      "sha256": "17e23f81dbce6635d915d9f53c8e452dfb58ea0bf79418ca9f7c69d389d5a15b",
+      "seconds": 34.18
+    },
+    {
+      "path": "books/guozi-s2/audio/011.mp3",
+      "phrases": 1,
+      "sha256": "aaaa6cb3949919557e3e5a90cb7fbbc764c29d0b33c5f9b80067abf37de37b6a",
+      "seconds": 32.68
+    },
+    {
+      "path": "books/guozi-s2/audio/015.mp3",
+      "phrases": 1,
+      "sha256": "d10b7d4547205b45138bf0b135f9c48d4b48715cacdbb5a3e61fd68e1d2b5dbf",
+      "seconds": 30.35
+    },
+    {
+      "path": "books/guozi-s2/audio/word-019.mp3",
+      "phrases": 1,
+      "sha256": "5f107bb05702b368198be50d807d614d8fdf11337d19501a565b571072aa7fc7",
+      "seconds": 5.17
+    },
+    {
+      "path": "books/guozi-s2/audio/033.mp3",
+      "phrases": 1,
+      "sha256": "dd09c9b99631dce042f0f5b7bb23256b59b7e9b4f8d673e72d852bbbcb0a49c4",
+      "seconds": 43.63
+    },
+    {
+      "path": "books/guozi-s2/audio/035.mp3",
+      "phrases": 1,
+      "sha256": "a3bfcf2ee8d4bf598ecfa076a2225dd566393c8d71d73f8ab574d1b883583045",
+      "seconds": 30.81
+    },
+    {
+      "path": "books/guozi-s2/audio/037.mp3",
+      "phrases": 1,
+      "sha256": "92957adb61e9d90f37245d269b0cf7f0f06841ebade730d8eb9ffa3816e78cf9",
+      "seconds": 27.7
+    },
+    {
+      "path": "books/guozi-s2/audio/043.mp3",
+      "phrases": 1,
+      "sha256": "ac36efc008664047fa2def12f5721f7b514d2368bb7980ef4dd870d296b62dc1",
+      "seconds": 29.79
+    },
+    {
+      "path": "books/guozi-s2/audio/word-043.mp3",
+      "phrases": 1,
+      "sha256": "dfd994f7c10138f5fec1d95f1d0889ab4bee5c48989f97a804974fe21b2af270",
+      "seconds": 4.9
+    },
+    {
+      "path": "books/guozi-s2/audio/051.mp3",
+      "phrases": 1,
+      "sha256": "cbe78eca5e70461c46963d4a130a71e49fe037d225c6a4d2db67eb7b3c984e28",
+      "seconds": 29.66
+    },
+    {
+      "path": "books/guozi-s2/audio/052.mp3",
+      "phrases": 1,
+      "sha256": "8a21b605457c238e96bb56a6f59ec543aa2d128754a4c75597a958393632b69f",
+      "seconds": 45.74
+    },
+    {
+      "path": "books/guozi-s2/audio/053.mp3",
+      "phrases": 1,
+      "sha256": "1de5121dc482c60c2001f68568249c5d058edbb267f9f054b7632b1d97037c2b",
+      "seconds": 31.46
+    },
+    {
+      "path": "books/guozi-s2/audio/054.mp3",
+      "phrases": 1,
+      "sha256": "750f23bc0412cdb52009e4070d1c77c03253668777e7f68c399709884e6689dd",
+      "seconds": 30.87
+    },
+    {
+      "path": "books/guozi-s2/audio/056.mp3",
+      "phrases": 1,
+      "sha256": "19741aa1618190813f8f8bd9bdfac5865ab6361d4cd844c01d7d96eeacfbfc53",
+      "seconds": 50.39
+    },
+    {
+      "path": "books/guozi-s2/audio/word-063.mp3",
+      "phrases": 1,
+      "sha256": "58477ac6f2ff19bf272cf6b54e3284fde7a64fbca3eaacb9aed860b29ec23cba",
+      "seconds": 5.92
+    },
+    {
+      "path": "books/guozi-s2/audio/065.mp3",
+      "phrases": 1,
+      "sha256": "f584059b590bb541d46c4f366f95b6da35162ed2f76ba97774063729e82339de",
+      "seconds": 29.22
+    },
+    {
+      "path": "books/guozi-s2/audio/069.mp3",
+      "phrases": 1,
+      "sha256": "8258174f8569fbc3a8540b239b342968ca1f6c189fba4368c6cd8daed4fae0ab",
+      "seconds": 31.92
+    },
+    {
+      "path": "books/guozi-s2/audio/word-069.mp3",
+      "phrases": 1,
+      "sha256": "4e91368144e7ef35fdafdf8542bcc02dfba1f6897b07459206b296f43ff89ae1",
+      "seconds": 4.11
+    },
+    {
+      "path": "books/guozi-s2/audio/073.mp3",
+      "phrases": 2,
+      "sha256": "f2219b116957e6545fa17bbcb7e4d114ea57dbb683c75f59353700e62812d543",
+      "seconds": 23.81
+    },
+    {
+      "path": "books/guozi-s2/audio/074.mp3",
+      "phrases": 1,
+      "sha256": "db759258885c4d12142431d60f2141ab79ce692c09bfec38cf11be8e2615ab03",
+      "seconds": 29.78
+    },
+    {
+      "path": "books/guozi-s2/audio/word-076.mp3",
+      "phrases": 1,
+      "sha256": "6babf4d5dd626c64452d3d972a2ece626d5968e99fc6dd4ab29efc537fa1cbe2",
+      "seconds": 4.15
+    }
+  ],
+  "tracks": {
+    "dino": 13,
+    "island": 8,
+    "starcrew": 14,
+    "zero": 23,
+    "guozi-s1": 23,
+    "guozi-s2": 21
+  },
+  "phrases": {
+    "dino": 15,
+    "island": 11,
+    "starcrew": 23,
+    "zero": 26,
+    "guozi-s1": 23,
+    "guozi-s2": 22
+  }
+}
