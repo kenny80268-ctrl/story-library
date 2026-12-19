@@ -1,0 +1,22 @@
+name: Guozi Season II - 80 independent illustrations
+on:
+  push:
+    branches: [fix-guozi-s2-art-20261219]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate full offline manifest
+        run: python3 tools/build_offline.py --check
+      - name: Check release browser and animation
+        run: |
+          python3 -m venv "$RUNNER_TEMP/art-test"
+          source "$RUNNER_TEMP/art-test/bin/activate"
+          pip install -q playwright
+          python3 tools/test_guozi_s2_art.py
