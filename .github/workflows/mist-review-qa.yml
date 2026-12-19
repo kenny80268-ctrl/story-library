@@ -1,0 +1,33 @@
+name: Foggy Town - full reader regression
+on:
+  push:
+    branches: [fix-mist-review-20261219]
+    paths: ['.github/workflows/mist-review-qa.yml']
+permissions:
+  contents: write
+jobs:
+  qa:
+    if: github.repository == 'kenny80268-ctrl/story-library' && github.ref == 'refs/heads/fix-mist-review-20261219'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Prepare browser and verify offline
+        run: |
+          python3 -m pip install playwright --quiet
+          python3 -m playwright install chromium --with-deps
+          if ! command -v ffprobe >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          python3 tools/build_offline.py
+          python3 tools/build_offline.py --check
+          node --check books/mist/scenes.js
+      - name: Real browser test of every page
+        run: python3 -u tools/test_mist_review.py
+      - name: Commit verified offline manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add offline-library.json
+          git commit -m "Finalize verified Foggy Town offline assets"
+          git push origin HEAD:refs/heads/fix-mist-review-20261219
