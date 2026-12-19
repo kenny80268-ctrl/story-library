@@ -245,6 +245,52 @@ function paint(c){
         }
         line(p,'#ffac2388',4);line(p,pale,1.15);twinkle(x,y,5);break
       }
+      case 'flyingFish': {
+        // A golden dried fish with folded-paper wings, making three loops.
+        const angle=-PI/2+6*PI*u,rx=49,ry=23,flap=sin(t*12);
+        c.translate(rx*cos(angle),ry*sin(angle));c.rotate(Math.atan2(ry*cos(angle),-rx*sin(angle)));
+        c.save();c.rotate(.35*flap);
+        line([-2,-1,-15,-12,-9,-14,4,-4],pale,.55,'#e6f5ff');
+        line([-15,-12,-5,-4],blue,.45);c.restore();
+        c.save();c.rotate(-.35*flap);
+        line([-2,1,-13,12,-7,14,4,3],pale,.55,'#c9e6ff');
+        line([-13,12,-5,4],blue,.45);c.restore();
+        line([-6,0,-13,-3,-12,3,-6,0],ink,.5,'#c9873b');
+        oval(0,0,8,3.6,'#d99a41',pale,.7);line([-4,-2,2,-2],pale,.4);
+        dot(4,-.7,.75,ink);twinkle(-9,0,1.4,gold);break
+      }
+      case 'paperPony': {
+        // A small folded-paper horse, not the original full-size white steed.
+        c.translate(12*sin(PI*u),-12*sin(PI*u));
+        const f=sin(t*8),fold='#c2a46c',paper='#fff4cc';
+        c.rotate(-.12*sin(PI*u));
+        line([-12,0,-7,-5,6,-5,12,0,6,5,-8,4,-12,0],fold,.7,paper);
+        line([-7,-5,-2,1,6,5,6,-5],fold,.5);
+        line([6,-5,9,-13,12,-14,17,-8,13,-4,10,-7,6,-5],fold,.6,paper);
+        line([10,-13,10,-17,13,-13],fold,.6,paper);
+        line([-8,3,-6,10,-3,3,6,5,9,11,11,3],fold,.75,paper);
+        line([-12,0,-18,-4,-16,1],fold,.6,paper);
+        c.save();c.rotate(.25*f);line([-1,0,-13,-14,-6,-13,5,-4],fold,.55,'#e4f2ff');
+        line([-13,-14,-4,-5],fold,.45);c.restore();dot(14,-9,.85,ink);break
+      }
+      case 'rollPaper': {
+        // Unrolling paper tumbles down the stairs, rather than unrelated steps.
+        const x=-21+42*u,y=-22+43*u;
+        c.save();c.translate(x,y);c.rotate(u*PI*4);
+        oval(0,0,10,5,pale,'#a78a56',.7);oval(6,0,4,5,'#e1c58d','#a78a56',.6);
+        oval(6,0,1.7,2.5,'#816b4e');c.restore();
+        line([-26,-26,x-12,y-1,x-3,y+4], '#c9b27a',1.2,'#fff5db88');break
+      }
+      case 'fallBlanket': {
+        // Cloth billows downward from above the tower; no magic creatures.
+        const y=-35+u*62;
+        const cloth=c.createLinearGradient(-38,y,38,y);
+        cloth.addColorStop(0,'#b9c8e1b3');cloth.addColorStop(.5,'#e4e9f2cc');cloth.addColorStop(1,'#afc2dcc0');
+        c.beginPath();c.moveTo(-42,y+4*sin(t*3));
+        for(let j=0;j<8;j++)c.lineTo(-42+j*12,y+4*sin(t*3+j*.9));
+        for(let j=7;j>=0;j--)c.lineTo(-42+j*12,y+38+6*sin(t*3+j*.9));
+        c.closePath();shape(cloth,'#ecf4ff99',.8);break
+      }
       case 'fish':{
         const [x,y]=fly(u,0,0,a,b,h);c.translate(x,y+sin(t*4)*2);c.scale(a<0?-1:1,1);
         line([-5,0,-12,-4*sin(7*t),-11,5*sin(7*t),-5,0],ink,.5,gold);
@@ -687,7 +733,7 @@ Object.assign(poses,{
 // An anchor must occur in a story sentence on this exact page. Unmatched
 // sentences stay on the original still illustration; no unrelated props.
 // "=" denotes a purpose-built effect using the existing drawing vocabulary.
-const storyCues=[[],[["書包裡立刻有人打了個嗝","echo"],["金色信封，正鼓著肚子","echo"],["「噹！」","bell"]],[["四顆光珠輪流亮起","four"],["用小手敲敲信封","knock"]],[["別好星形徽章","mark"]],[["信封背面的門就飛了出來","open"],["墨球蹦上第一階","jump"]],[["以安畫了一道弧","arc"]],[["門頂叮叮叮叮亮了四下","four"],["一匹長著雪白翅膀的馬","wings"]],[["牠拍了一下翅膀","wings"]],[["白馬俯衝","wings"],["一群雞追著一條小黃狗","flock"],["四點金光一閃","four"]],[["六隻新冒出來的雞從煙囪噴出","=chick 16 115 105|.18 chick 32 114 118"],["屋頂上又多了六隻雞和一隻狗","flock"]],[["以安在紙上圈起兩條線索","copy"]],[],[],[["小滿轉動一枚舊銅筒","spin"]],[["四顆金珠一一亮起","four"],["一條藍紙帶滑出來","note"]],[],[["屋頂上六隻雞同時倒著飛，縮成六顆亮點","=dots 77 18 6 a 16"],["變回一個小小的金句點","one"]],[["另一隻背上浮著四點金光","four"]],[],[],[["一條蛇從裡面抬起頭","snake"]],[["藍蛇在空中盤旋","snake"],["黑蛇不見了","fade"]],[["茶裡的黑影立刻消失","fade"],["藍蛇慢慢消散","fade"]],[["辰辰掏出合照","photo"]],[],[],[["請大家把地圖翻到背面","map"]],[["小蛙化成一顆綠點","=glow 172 109 9 g"],["恰好點出一條沒畫過的路","map"]],[["用學徒鑰匙打開觀測站的地下室","open"]],[["立刻變成一艘船","river"]],[["紙上畫著一根細細的金針","thread"]],[],[["窗外的雲河猛地起了波浪","water"],["竟沿著瀑布往上爬","uphill"]],[["在紙上寫下「畫蛇添足」","copy"]],[["紙帶尾端的小花才慢慢張開","bloom"],["接著順流而下","river"]],[],[["我寫了七封道歉信","copy"]],[["紙票打了兩個孔","=dots 165 22 2 a 12"]],[],[["一陣濃霧迎面撲來","fog"],["右邊翅膀的尖端，悄悄散成了一條金線","=spark 170 110 8 a"]],[["家家戶戶都已亮起了花燈","light"],["水面飄著七艘空船","river"]],[["腳下的水窪一個接著一個冒出藍紙船","river"]],[["第八艘船立刻撞上小滿的鞋","river"]],[["把成語和前後的話縫合起來","thread"],["針眼裡的星星都會亮著","star"]],[["橋邊的雨從腳下飛上來","rainup"]],[["滿是亮晶晶的星點","spark"]],[["亮點熄滅了一大半","fade"],["只有遠處一點金光，穩穩亮著","light"]],[],[["墨球牢牢抱住金針","=glow 160 110 10 a"],["金星柔柔地暗下來","fade"]],[["喀嚓","photo"]],[["金色的人影立刻站直","light"]],[["銅筒倒轉了半圈","spin"]],[["銅筒又轉了一圈","spin"]],[["小滿手裡那朵橘色的，開得最大","bloom"]],[["小滿在地板上畫出兩條路","fork"]],[["阿哲在放大鏡下轉動金針","find"]],[["在筆記本上寫下「斷章取義」","copy"]],[["船長把自己的懷錶高高舉起","time"],["右邊的羽毛一根接著一根鬆成金線","=spark 170 110 8 a"]],[["它們在鐘塔外繞成一個大漩渦","storm"]],[["以安畫路","map"]],[],[["白馬起飛後","wings"],["鑽過一條剛剛好的縫隙","wings"]],[["白馬鑽過第一個空檔","wings"],["把鬆脫的金線一圈一圈捲好","thread"]],[],[["一朵橘花亮起來","bloom"]],[["它在針盒裡穿過了一小截藍紙","thread"]],[["牠只剩一圈發亮的輪廓","=glow 100 105 12 a"]],[],[["兩手之間只剩一束金光","light"],["直到那點溫暖也散了","=glow 100 105 7 a"]],[["四顆星也在警報管旁各自歸位","four"]],[["秒針就要爬到最上面了","time"]],[["在每一扇窗前放了一盞橘花燈","light"]],[["噹！","bell"],["第一盞燈亮了","light"],["紙帶此起彼落","storm"]],[["一盞接一盞的橘光","light"]],[["金針穿過藍紙","thread"],["在上下兩座城之間縫出一條發亮的路","map"]],[["玻璃鐘的針眼裡，卻還亮著微弱的星光","light"]],[["吐出第七聲「叮」","=ping 173 24 14 a"]],[["一匹小紙馬站在小宇的掌心","=glow 95 108 8 a"]],[["小紙馬輕巧地躍上墨球的頭頂","=pegasus 32 111"],["信封咻地飛進了雲裡","letter"],["金色門扇從雲裡打開","open"]],[["大家在花燈下又拍了一張照片留念","photo"],["小心地寫了第二行","copy"]],[["魚乾長了兩片紙翅膀，在屋裡繞了三圈","golden"]]];
+const storyCues=[[],[["書包裡立刻有人打了個嗝","echo"],["金色信封，正鼓著肚子","echo"],["「噹！」","bell"]],[["四顆光珠輪流亮起","four"],["用小手敲敲信封","knock"]],[["別好星形徽章","mark"]],[["信封背面的門就飛了出來","open"],["墨球蹦上第一階","jump"]],[["以安畫了一道弧","arc"]],[["門頂叮叮叮叮亮了四下","four"],["一匹長著雪白翅膀的馬","wings"]],[["牠拍了一下翅膀","wings"]],[["白馬俯衝","wings"],["一群雞追著一條小黃狗","flock"],["四點金光一閃","four"]],[["六隻新冒出來的雞從煙囪噴出","=chick 16 115 105|.18 chick 32 114 118"],["屋頂上又多了六隻雞和一隻狗","flock"]],[["以安在紙上圈起兩條線索","copy"]],[],[["底下藏著一顆比房子還大的玻璃鐘","=glow 100 70 18 b"]],[["小滿轉動一枚舊銅筒","spin"]],[["四顆金珠一一亮起","four"],["一條藍紙帶滑出來","note"]],[],[["屋頂上六隻雞同時倒著飛，縮成六顆亮點","=dots 77 18 6 a 16"],["變回一個小小的金句點","one"]],[["另一隻背上浮著四點金光","four"]],[["紙卷滾過地板，滾下樓梯","=rollPaper 100 90"]],[],[["一條蛇從裡面抬起頭","snake"]],[["藍蛇在空中盤旋","snake"],["黑蛇不見了","fade"]],[["茶裡的黑影立刻消失","fade"],["藍蛇慢慢消散","fade"]],[["辰辰掏出合照","photo"]],[],[],[["請大家把地圖翻到背面","map"]],[["小蛙化成一顆綠點","=glow 172 109 9 g"],["恰好點出一條沒畫過的路","map"]],[["用學徒鑰匙打開觀測站的地下室","open"]],[["立刻變成一艘船","river"]],[["紙上畫著一根細細的金針","thread"]],[["機器就連打了三個大噴嚏","=ping 98 90 14 a|.33 ping 98 90 14 a|.66 ping 98 90 14 a"]],[["窗外的雲河猛地起了波浪","water"],["竟沿著瀑布往上爬","uphill"]],[["在紙上寫下「畫蛇添足」","copy"]],[["紙帶尾端的小花才慢慢張開","bloom"],["接著順流而下","river"]],[],[["我寫了七封道歉信","copy"]],[["紙票打了兩個孔","=dots 165 22 2 a 12"]],[["前面一個孔完全重合","=dots 165 22 2 a 9"]],[["一陣濃霧迎面撲來","fog"],["右邊翅膀的尖端，悄悄散成了一條金線","=spark 170 110 8 a"]],[["家家戶戶都已亮起了花燈","light"],["水面飄著七艘空船","river"]],[["腳下的水窪一個接著一個冒出藍紙船","river"]],[["第八艘船立刻撞上小滿的鞋","river"]],[["把成語和前後的話縫合起來","thread"],["針眼裡的星星都會亮著","star"]],[["橋邊的雨從腳下飛上來","rainup"]],[["滿是亮晶晶的星點","spark"]],[["亮點熄滅了一大半","fade"],["只有遠處一點金光，穩穩亮著","light"]],[["阿嬤打開專給墨精靈進出的小圓孔","=gateway 173 22 8 8 b"]],[["墨球牢牢抱住金針","=glow 160 110 10 a"],["金星柔柔地暗下來","fade"]],[["喀嚓","photo"]],[["金色的人影立刻站直","light"]],[["銅筒倒轉了半圈","=arc 171 23 13 -2"]],[["銅筒又轉了一圈","spin"]],[["小滿手裡那朵橘色的，開得最大","bloom"]],[["小滿在地板上畫出兩條路","fork"]],[["阿哲在放大鏡下轉動金針","find"]],[["在筆記本上寫下「斷章取義」","copy"]],[["船長把自己的懷錶高高舉起","time"],["右邊的羽毛一根接著一根鬆成金線","=spark 170 110 8 a"]],[["它們在鐘塔外繞成一個大漩渦","storm"]],[["以安畫路","map"]],[],[["白馬起飛後","wings"],["鑽過一條剛剛好的縫隙","wings"]],[["白馬鑽過第一個空檔","wings"],["把鬆脫的金線一圈一圈捲好","thread"]],[["一條巨大的棉被從天而降","=fallBlanket 100 45"]],[["一朵橘花亮起來","bloom"]],[["它在針盒裡穿過了一小截藍紙","thread"]],[["牠只剩一圈發亮的輪廓","=glow 100 105 12 a"]],[],[["兩手之間只剩一束金光","light"],["直到那點溫暖也散了","=glow 100 105 7 a"]],[["四顆星也在警報管旁各自歸位","four"]],[["秒針就要爬到最上面了","time"]],[["在每一扇窗前放了一盞橘花燈","light"]],[["噹！","bell"],["第一盞燈亮了","light"],["紙帶此起彼落","storm"]],[["一盞接一盞的橘光","light"]],[["金針穿過藍紙","thread"],["在上下兩座城之間縫出一條發亮的路","map"]],[["玻璃鐘的針眼裡，卻還亮著微弱的星光","light"]],[["吐出第七聲「叮」","=ping 173 24 14 a"]],[["一匹小紙馬站在小宇的掌心","=glow 95 108 8 a"]],[["小紙馬輕巧地躍上墨球的頭頂","=paperPony 85 105"],["信封咻地飛進了雲裡","letter"],["金色門扇從雲裡打開","open"]],[["大家在花燈下又拍了一張照片留念","photo"],["小心地寫了第二行","copy"]],[["魚乾長了兩片紙翅膀，在屋裡繞了三圈","=flyingFish 100 79"]]];
 const decode=code=>code.split('|').map(str=>{
   const parts=str.split(' '),wait=parts[0].startsWith('.')?+parts.shift():0;
   const [name,x,y,...p]=parts;

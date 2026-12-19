@@ -1,4 +1,4 @@
-name: Verify S2 narration-driven motion
+name: Verify S2 narration-driven motion and tailored story objects
 on:
   push:
     branches: [s2-motion-sync-20261220]
