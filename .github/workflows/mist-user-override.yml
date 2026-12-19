@@ -1,0 +1,39 @@
+name: Foggy Town - user specified dang1 and final review
+on:
+  push:
+    branches: [fix-mist-review-20261219]
+    paths: ['.github/workflows/mist-user-override.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    if: github.repository == 'kenny80268-ctrl/story-library' && github.ref == 'refs/heads/fix-mist-review-20261219'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install audio verification
+        run: |
+          python3 -m pip install numpy playwright --quiet
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+      - name: Record the user's requested one-tone reading
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: python3 -u tools/mist_user_override.py
+      - name: Rebuild and verify offline assets
+        run: |
+          python3 tools/build_offline.py
+          python3 tools/build_offline.py --check
+          node --check audio-catalog.js
+          node --check books/mist/cues.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add books/mist/audio books/mist/cues.js audio-catalog.js offline-library.json mist-audio-repair-report.json
+          git commit -m "Apply preferred first-tone dang and preserve verified original page 13 recording"
+          git push origin HEAD:refs/heads/fix-mist-review-20261219
+      - name: Real browser final verification
+        run: |
+          python3 -m playwright install chromium --with-deps
+          python3 -u tools/test_mist_review.py

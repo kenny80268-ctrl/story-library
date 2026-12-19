@@ -12,12 +12,12 @@ import mist_cues
 ROOT=r.ROOT
 OUT=ROOT/'books/mist/audio'
 MISSING=(1,2,3,52,53,54)
-# Each pattern was reviewed in all 54 pages, and is scoped to this title.
+# Each pattern was reviewed in all 54 pages. See reading-pronunciation-preferences.json; user-selected 當成 is ㄉㄤ.
 # MOE concise dictionary 30961 (轉動), 8127 (當成), 8128 (當作),
 # 6711 (答應), 6283 (縫 as gap), 27108 (校 as school), 7704 (倒數計時).
 OVERRIDES={
  '轉動': ((0,'ㄓㄨㄢˇ'),), '先轉太陽': ((1,'ㄓㄨㄢˇ'),),
- '雲縫': ((1,'ㄈㄥˋ'),), '當成': ((0,'ㄉㄤˋ'),), '當作': ((0,'ㄉㄤˋ'),),
+ '雲縫': ((1,'ㄈㄥˋ'),), '當成': ((0,'ㄉㄤ'),), '當作': ((0,'ㄉㄤˋ'),),
  '校鈴': ((0,'ㄒㄧㄠˋ'),), '答應': ((0,'ㄉㄚ'),(1,'ㄧㄥˋ')),
  '不願': ((0,'ㄅㄨˊ'),), '倒數': ((0,'ㄉㄠˋ'),(1,'ㄕㄨˇ')),
 }
@@ -51,7 +51,7 @@ old_tracks=dict(tracks)
 old_cue=json.loads(json.dumps(cue))
 plan=[]
 for b,n,xml,h in olddata['plan']:
-    if b!='mist' or n==46: continue # user listened: original 46 is already correct
+    if b!='mist' or n in (13,46): continue # user listened: these original narrations are correct
     rows=mist_cues.phrases(n); timings=cue[str(n)]
     assert [r.utf16(s) for s in rows]==[x[0] for x in timings],n
     hits=[j for j,row in enumerate(rows) if target_marks(row)]
