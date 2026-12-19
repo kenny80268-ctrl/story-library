@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-19",
+  "scope": "Four existing published books, six audited",
+  "verified_audio_commit": "94ff6d7323a5526ce7f3a7f4a01b9e662c6ef939",
+  "verified_azure_requests": 1,
+  "verified_spoken_characters": 131,
+  "verified_tracks": 10,
+  "verified_phrases": 11,
+  "preserved": "all other audio, all art and animations, reading templates, Mist, unpublished stock",
+  "legacy_workflow": "Manual dispatch only; no automatic re-synthesis on HTML cache updates"
+}

@@ -1,9 +1,7 @@
 name: Guozi Season 1 - AI audio
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'guozi_s1_full_color.html'
+  # Do not synthesize or run the retired bookshelf migration on cache-only HTML edits.
+  # New corrections are handled by scoped, tested pronunciation workflows.
   workflow_dispatch:
 permissions:
   contents: write
