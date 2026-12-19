@@ -123,3 +123,14 @@ group(1,'ㄗㄞˋ','滿載 只載')
 group(0,'ㄌㄧㄤˊ','量量看')
 EXTRA['量量看']=[(0,'ㄌㄧㄤˊ'),(1,'ㄌㄧㄤˊ')]
 RULE_PATTERN=re.compile('|'.join(map(re.escape,sorted(RULES,key=len,reverse=True))))
+
+# User-confirmed family reading preferences 2026-12-19
+_original_marks=marks
+FAMILY_PREFERRED={'當成': ('ㄉㄤ', 'ㄔㄥˊ'), '轉動': ('ㄓㄨㄢˇ', 'ㄉㄨㄥˋ'), '答應': ('ㄉㄚ', 'ㄧㄥˋ'), '雲縫': ('ㄩㄣˊ', 'ㄈㄥˋ'), '校鈴': ('ㄒㄧㄠˋ', 'ㄌㄧㄥˊ'), '不願': ('ㄅㄨˊ', 'ㄩㄢˋ'), '倒數': ('ㄉㄠˋ', 'ㄕㄨˇ')}
+def marks(text):
+    out=_original_marks(text)
+    for word,phones in FAMILY_PREFERRED.items():
+        for m in re.finditer(word,text):
+            if word=='倒數' and re.search(r'互為倒數|倒數乘|乘以倒數|分數的倒數|除數的倒數',text):continue
+            for i,phone in enumerate(phones):out[m.start()+i]=phone
+    return out

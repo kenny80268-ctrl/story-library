@@ -1,0 +1,78 @@
+{
+  "before": "a4d7f9a4b4199df6bc1471f8fbe2adf146e958c0be6bdb5bafd1aab055eda873",
+  "after": "8e9b006ed4177ece3ed901506a6f75fbc16ef44b0ef8b5e317276794080b8c53",
+  "results": [
+    {
+      "path": "books/island/audio/067.mp3",
+      "phrases": 2,
+      "sha256": "ec6cde288ac4fadca750687ca95dd9a2c80d5f0b486362145c4a1b01e9de8cd4",
+      "seconds": 29.538
+    },
+    {
+      "path": "books/starcrew/audio/001.mp3",
+      "phrases": 1,
+      "sha256": "246ae16d89eca9e2c67398097fc415ecc1470b8a86b25461c2b2e02b3360fb81",
+      "seconds": 42.926
+    },
+    {
+      "path": "books/starcrew/audio/018.mp3",
+      "phrases": 1,
+      "sha256": "dfe3f7b1a6e69d70f0221a92192fdda5ce8ba25e89b28b0e827808262df318a0",
+      "seconds": 31.596
+    },
+    {
+      "path": "books/starcrew/audio/053.mp3",
+      "phrases": 1,
+      "sha256": "bbb3dc12b23087d3dc988da2fd9a8cf4cd2a06dd7ebb3475a412f4e5ebc3ccc0",
+      "seconds": 31.252
+    },
+    {
+      "path": "books/guozi-s1/audio/066.mp3",
+      "phrases": 1,
+      "sha256": "4f14b505cb849059d8aa57f95b69f11efafe3efaaec793582e08521efcfb6aa8",
+      "seconds": 45.346
+    },
+    {
+      "path": "books/guozi-s2/audio/013.mp3",
+      "phrases": 1,
+      "sha256": "e36db687597060dc49bc9311d2df5d8aab6c9d71bb7fa99dc62099a3a58f7475",
+      "seconds": 30.65
+    },
+    {
+      "path": "books/guozi-s2/audio/word-031.mp3",
+      "phrases": 1,
+      "sha256": "73d23e7d5576090357c4072fd12bea934341b71d5379d0c569c183fe9ac67d90",
+      "seconds": 5.63
+    },
+    {
+      "path": "books/guozi-s2/audio/word-051.mp3",
+      "phrases": 1,
+      "sha256": "4d9355a8fab2e2f2bc026a6682b32bb03262d34e39dfd7511c21811c88f99742",
+      "seconds": 4.63
+    },
+    {
+      "path": "books/guozi-s2/audio/055.mp3",
+      "phrases": 1,
+      "sha256": "83a42f426155f047070a5cfc062a55c3ce204564ad93f7aa7a92a879c4b388d5",
+      "seconds": 29.44
+    },
+    {
+      "path": "books/guozi-s2/audio/061.mp3",
+      "phrases": 1,
+      "sha256": "963e18f5d10567a5dcf82b00619c45f04cb960f7a62129a96e0499d80d4b347a",
+      "seconds": 28.75
+    }
+  ],
+  "tracks": {
+    "island": 1,
+    "starcrew": 3,
+    "guozi-s1": 1,
+    "guozi-s2": 5
+  },
+  "phrases": {
+    "island": 2,
+    "starcrew": 3,
+    "guozi-s1": 1,
+    "guozi-s2": 5
+  }
+}
