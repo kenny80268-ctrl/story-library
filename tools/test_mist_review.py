@@ -12,6 +12,7 @@ assert all(p.startswith('books/mist/') or p in {'app.js','index.html','audio-cat
 assert {f'books/mist/audio/{n:03}.mp3' for n in range(1,55)}<=set(b)
 assert 'books/mist/audio/053-original.mp3' in b
 assert a['books/mist/013.webp']!=b['books/mist/013.webp']
+assert a['books/mist/audio/046.mp3']==b['books/mist/audio/046.mp3'], 'User confirmed original 46 pronunciation'
 assert all(p in b for p in a)
 for r in report['results']:
     n=r['page']; filename='053-original' if n=='53-original' else f'{int(n):03}'
@@ -70,7 +71,7 @@ try:
                 page.wait_for_function("document.getElementById('aiAudio').src.includes('/053.mp3') && document.getElementById('aiAudio').readyState>=1",timeout=8000)
                 page.locator('#autoRead').click()
                 page.locator('#audioPlay').click()
-                page.wait_for_function("!document.getElementById('aiAudio').paused")
+                page.wait_for_function("(()=>{const a=document.getElementById('aiAudio');return !a.paused&&Number.isFinite(a.duration)&&a.currentTime>0.1})()")
                 page.evaluate("const a=document.getElementById('aiAudio');a.currentTime=a.duration-0.15")
                 page.wait_for_function("document.getElementById('aiAudio').ended",timeout=5000)
                 assert page.evaluate("window.storyIndex.current()") == 53

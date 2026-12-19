@@ -1,4 +1,4 @@
-name: Foggy Town - full reader regression
+name: Foggy Town - full reader regression (updated after user confirmation)
 on:
   push:
     branches: [fix-mist-review-20261219]

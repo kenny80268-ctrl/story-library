@@ -168,15 +168,6 @@
         }
       }
     ],
-    "46": [
-      {
-        "cue": 2,
-        "text": "「先轉太陽」",
-        "marks": {
-          "2": "ㄓㄨㄢˇ"
-        }
-      }
-    ],
     "48": [
       {
         "cue": 23,
@@ -368,12 +359,6 @@
       "seconds": 68.5
     },
     {
-      "page": 46,
-      "phrases": 1,
-      "sha256": "1276cd1da51d984bc337112482dcfc2bf8e430813069f2847fb18065f93aef54",
-      "seconds": 62.906
-    },
-    {
       "page": 48,
       "phrases": 1,
       "sha256": "7dfb93d4e08ec88fae81b6676629eb29003d53b391215ee303b9bb0ff141c191",
@@ -420,5 +405,8 @@
       "sha256": "bdcff945f0e1ac10d4dfd3912adc8d22a81c2a8ad5ae76846e55434f39181253",
       "seconds": 62.042
     }
-  ]
+  ],
+  "user-confirmed-unchanged": {
+    "46": "先轉太陽。原音經使用者確認正確，保留。"
+  }
 }

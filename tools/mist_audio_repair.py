@@ -51,7 +51,7 @@ old_tracks=dict(tracks)
 old_cue=json.loads(json.dumps(cue))
 plan=[]
 for b,n,xml,h in olddata['plan']:
-    if b!='mist': continue
+    if b!='mist' or n==46: continue # user listened: original 46 is already correct
     rows=mist_cues.phrases(n); timings=cue[str(n)]
     assert [r.utf16(s) for s in rows]==[x[0] for x in timings],n
     hits=[j for j,row in enumerate(rows) if target_marks(row)]
