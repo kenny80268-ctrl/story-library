@@ -1,0 +1,32 @@
+/* The shared reader and the season one theme own all navigation and typography.
+   Only the sheet crop, story effects and inventory belong to this volume. */
+#readerBody #pageStage {background:transparent}
+#artFrame,.cloud-picture {
+  display:block;position:relative;overflow:hidden;isolation:isolate;
+  width:100%;max-width:calc(68vh * var(--ratio));max-width:calc(68dvh * var(--ratio));
+  padding:0;margin:auto;min-height:0;aspect-ratio:var(--ratio);border:none;
+  border-radius:14px;box-shadow:none;background:var(--r-page);
+  touch-action:pan-y pinch-zoom;cursor:zoom-in;
+}
+#artFrame.turn {animation:turn .22s ease-out}
+.r-active[data-reader=guozi] #reader #readerBody #artFrame #pageImage,
+#modal .cloud-picture img {
+  position:absolute;display:block;margin:0;max-width:none;max-height:none;
+  left:var(--x);top:var(--y);width:var(--w);height:var(--h);object-fit:fill;
+  border-radius:0;box-shadow:none;pointer-events:none;
+}
+#reader #artFrame #kinetic{width:100%;height:100%;inset:0}
+#modal .cloud-picture {max-width:calc(74dvh * var(--ratio));cursor:zoom-out}
+#modal .cast-line {display:flex;align-items:baseline;gap:12px;margin:13px 0}
+#modal .cast-line strong{flex:none;color:var(--gold)}
+#modal .collection button {white-space:normal;min-height:52px;line-height:1.5}
+#modal .earned {border-color:var(--gold);color:var(--gold)}
+#reader #warn{padding:10px;text-align:center;background:#863823;color:white}
+#challenge .option.miss {border-color:#dc8264}
+#reader .z-phrase:focus-visible {outline:2px solid var(--r-accent)}
+#reader #pageTitle .z-phrase {cursor:pointer}
+#reader #voiceStatus {line-height:1.4}
+@media (orientation:portrait),(max-width:720px) {
+  #artFrame{max-width:calc(43vh * var(--ratio));max-width:calc(43dvh * var(--ratio))}
+}
+@media(prefers-reduced-motion:reduce){#artFrame.turn{animation:none}}

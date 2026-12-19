@@ -1,0 +1,25 @@
+name: Christmas stock - original reader browser checks
+on:
+  push:
+    branches: [stock-christmas-whale-20261219]
+    paths:
+      - '.github/workflows/whale-stock-check.yml'
+      - 'tools/test_whale_stock_browser.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check complete existing F0 narration hashes and count
+        run: python3 tools/whale_stock_audio.py --check
+      - name: Check exact shared reader UI and real MP3 in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/reader-test"
+          source "$RUNNER_TEMP/reader-test/bin/activate"
+          pip install -q playwright
+          python3 tools/test_whale_stock_browser.py

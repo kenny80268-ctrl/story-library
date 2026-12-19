@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b30">
+<meta name="robots" content="noindex,nofollow">
+<title>聖誕夜，鯨魚來敲窗｜庫存試讀・奇想故事館</title>
+<link rel="icon" href="../../icons/story-192.png">
+<link rel="stylesheet" href="../../style.css?v=1.3">
+<link rel="stylesheet" href="../../guozi-reader.css?v=5.0">
+<link rel="stylesheet" href="../../reader-v2.css?v=2">
+<link rel="stylesheet" href="../../contents.css?v=2.2">
+<link rel="stylesheet" href="books/christmas-whale-2026/sky.css?v=2">
+<script defer id="bookdata" src="books/christmas-whale-2026/book.js?v=1"></script>
+<script defer src="books/christmas-whale-2026/audio/manifest.js?v=pronunciation-2"></script>
+<script defer src="../../contents.js?v=2.2"></script>
+<script defer src="books/christmas-whale-2026/scenes.js?v=2"></script>
+<script defer src="books/christmas-whale-2026/sky.js?v=pronunciation-1"></script>
+<script defer src="../../reader-v2.js?v=2.2"></script>
+</head>
+<body class="reading">
+<header class="top"><a class="brand" href="../../index.html#home" aria-label="回到書架"><span class="logo">✧</span><span>奇想故事館<small>THE STORY LIBRARY</small></span></a>
+<button id="theme" class="ghost" aria-label="切換閱讀色調">☾ 夜間</button></header>
+<main id="reader">
+<p id="warn" role="alert" hidden></p>
+<div class="readerhead">
+<button id="back" class="ghost">← 書架</button>
+<div class="reader-title"><b id="bookTitle"></b><small id="chapter"></small></div>
+<button id="tocButton" class="ghost" aria-expanded="false">☰ 目錄</button></div>
+<div class="read-tools">
+<button id="viewMode" class="ghost" aria-pressed="false">文字模式</button>
+<button hidden id="speak" class="ghost">▶ 朗讀</button>
+<button id="stop" class="ghost">■ 停止</button>
+<button id="full" class="ghost">⛶ 全螢幕</button>
+<button id="characters" class="ghost">角色圖鑑</button>
+<button id="inventory" class="ghost">星光收藏</button>
+<button id="audioPlay" class="primary">🎧 朗讀</button>
+<button id="autoRead" class="ghost" aria-pressed="false">連續播放：關</button></div><audio id="aiAudio" controls preload="none" hidden aria-label="朗讀控制"></audio><nav id="toc" hidden aria-label="章節目錄"></nav>
+<div id="listenModes">
+<div class="z-modes" role="group" aria-label="朗讀模式">
+<button type="button" data-mode="still">靜態閱讀</button>
+<button type="button" data-mode="live">動態朗讀</button>
+<button type="button" data-mode="eco">省電模式</button>
+</div>
+<small id="cueHint">點句子重聽</small>
+<button type="button" id="repeatPage" aria-label="從本頁開頭重播" title="從本頁開頭重播"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.4 7"/></svg>重播</button>
+</div>
+<div id="readerBody" class="reader-body">
+<div id="pageStage" class="page-stage">
+<button type="button" id="artFrame" aria-label="放大插圖" aria-haspopup="dialog">
+<img id="pageImage" alt="" draggable="false">
+<canvas id="kinetic" aria-hidden="true" hidden></canvas>
+</button></div><article id="textPage" class="text-page">
+<div class="text-options">
+<button id="smaller" class="ghost">A−</button>
+<button id="larger" class="ghost">A＋</button>
+<button id="selectedSpeak" class="ghost">重聽選取的句子</button></div><h2 id="pageTitle"></h2>
+<div id="paragraphs"></div><section id="vocabBox" class="vocab" hidden><h3>✧ 字詞小助手</h3>
+<div id="vocabWords"></div></section></article></div><section id="challenge" hidden></section>
+<div id="voiceStatus" class="voice-status" role="status"></div>
+<div class="bottom" role="navigation" aria-label="閱讀控制">
+<div class="progress-track">
+<div id="progressBar"></div></div>
+<div class="nav">
+<button id="prev" class="ghost nav-button">← 上一頁</button>
+<div class="page-counter"><label for="pageNum" class="sr-only">頁碼</label><input id="pageNum" type="number" max="80" min="1" inputmode="numeric"><span id="pageTotal"></span>
+<button id="go" class="ghost small">跳頁</button></div>
+<button id="next" class="primary nav-button">下一頁 →</button></div></div></main>
+<dialog id="wordDialog">
+<div class="dialog-inner">
+<button id="closeWord" class="ghost close" aria-label="關閉">×</button><p class="eyebrow">字詞小助手</p><h2 id="wordTitle"></h2><p id="zhuyin"></p><p id="meaning"></p>
+<button id="wordSpeak" class="primary">▶ 聽發音</button></div></dialog>
+<dialog id="modal">
+<div class="dialog-inner">
+<button id="close" class="ghost close" aria-label="關閉">×</button>
+<div id="modalBody"></div></div></dialog>
+<noscript>請開啟 JavaScript 以使用電子書閱讀器。</noscript>
+</body></html>
+
