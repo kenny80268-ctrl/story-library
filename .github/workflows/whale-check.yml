@@ -1,0 +1,26 @@
+name: Verify Christmas whale reader and catalog
+on:
+  push:
+    branches: [whale-check-20261220]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify JS and offline inventory
+        run: |
+          node --check books/christmas-whale-2026/sky.js
+          node --check books/christmas-whale-2026/scenes.js
+          python3 tools/whale_audio.py --check
+          python3 tools/build_offline.py --check
+      - name: Exercise full book and real MP3 tracks in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/s2"
+          source "$RUNNER_TEMP/s2/bin/activate"
+          pip install -q playwright
+          python3 -u tools/test_whale_reader.py
