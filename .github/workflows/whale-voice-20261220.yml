@@ -1,0 +1,41 @@
+name: Christmas whale - verify and refresh changed readings
+on:
+  push:
+    branches: [whale-voice-20261220]
+    paths:
+      - '.github/workflows/whale-voice-20261220.yml'
+permissions:
+  contents: write
+concurrency:
+  group: whale-stock-narration
+  cancel-in-progress: false
+jobs:
+  record:
+    if: github.ref == 'refs/heads/whale-voice-20261220' && github.repository == 'kenny80268-ctrl/story-library'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate the existing reader cue format and encoder
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          python3 tools/whale_audio.py --test
+      - name: Generate on the authorized F0 resource; stop on quota error
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: python3 tools/whale_audio.py --generate
+      - name: Validate all prerecorded narration
+        run: python3 tools/whale_audio.py --check
+      - name: Keep generated tracks on narration branch only
+        if: always()
+        run: |
+          D=books/christmas-whale-2026/audio
+          if [ ! -f "$D/manifest.js" ]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D"
+          if ! git diff --cached --quiet; then
+            git commit -m "Save verified Christmas whale narration"
+            git push origin HEAD:refs/heads/whale-voice-20261220
+          fi
+          git rev-parse "HEAD:$D"
