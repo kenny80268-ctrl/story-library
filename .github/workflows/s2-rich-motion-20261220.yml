@@ -1,0 +1,25 @@
+name: Verify S2 story-driven motion
+on:
+  push:
+    branches: [s2-rich-motion-20261220]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify JS and offline inventory
+        run: |
+          node --check books/guozi-s2/sky.js
+          node --check books/guozi-s2/scenes.js
+          python3 tools/build_offline.py --check
+      - name: Exercise full book and real MP3 tracks in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/s2"
+          source "$RUNNER_TEMP/s2/bin/activate"
+          pip install -q playwright
+          python3 -u tools/test_s2_motion_sync.py
