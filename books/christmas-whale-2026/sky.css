@@ -31,3 +31,12 @@
 #artFrame #pageImage,#artFrame #kinetic{transform-origin:center;transition:none!important}
 
 #reader #pageTitle,#reader #bookTitle{line-break:strict;text-wrap:balance}
+
+/* Leave space for both the picture and the current sentence in portrait. */
+@media (orientation:portrait) and (min-height:620px), (max-width:720px) and (min-height:620px) {
+  .r-active #reader:has([data-mode="live"][aria-pressed="true"]) .r-book:not(.text-mode) .r-scene {
+    position:sticky;top:0;z-index:2;background:var(--r-page);border-radius:18px;
+  }
+  #reader:has([data-mode="live"][aria-pressed="true"]) #artFrame {max-width:calc(34dvh * var(--ratio))}
+}
+#reader #paragraphs .speaker {white-space:nowrap}

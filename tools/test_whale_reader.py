@@ -28,7 +28,7 @@ server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}/christmas-whale.html'
 with sync_playwright() as api:
-    browser=api.chromium.launch(channel='chrome',headless=True,args=['--autoplay-policy=no-user-gesture-required'])
+    browser=api.chromium.launch(channel=os.getenv('CHROME_CHANNEL','chrome'),headless=True,args=['--autoplay-policy=no-user-gesture-required'])
     page=browser.new_page(viewport={'width':1360,'height':850})
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.set_default_timeout(12000)
@@ -124,8 +124,72 @@ with sync_playwright() as api:
       }
       return [results,samples]
     }""")
-    assert sum(out)==358 and min(out)>=3,out
+    assert sum(out)==383 and min(out)>=3,out
     print('PASS full 80-page sentence cue rendering:',sum(out),'actual matching sentences,',sum(x>0 for x in out),'pages with targeted effects',flush=True)
+    # Measure actual raster changes independently from any camera movement.
+    changed=page.evaluate("""()=>{
+      const c=document.createElement('canvas'); c.width=200;c.height=200;
+      const ctx=c.getContext('2d',{willReadFrequently:true});
+      const ink=()=>{const a=ctx.getImageData(0,0,200,200).data;let sum=0;for(let k=3;k<a.length;k+=4)sum+=a[k];return sum};
+      let stories=0,openings=0,frames=0;
+      for(let page=-8;page<=80;page++){
+        const n=Math.max(0,page),p=CLOUD_BOOK.pages[n-1],op=-page;
+        const t=CLOUD_AUDIO[n||Math.max(1,op*10-9)][n?String(n).padStart(3,'0'):'open-'+op];
+        const rows=[{text:'title'},...(n?p.p:[CLOUD_BOOK.openings[op]]).flatMap(s=>s.match(/[^。！？]+(?:[。！？]+[」』]*)?|[。！？]+[」』]*/gu).map(text=>({text})))];
+        const paint=cloudScore(c,n,null,rows,op);
+        for(let i=1;i<rows.length;i++){
+          const start=t.cues[i],len=(t.cues[i+1]??t.duration)-start;
+          const sums=new Set();
+          for(let j=1;j<20;j++){
+            const dt=len*j/20;
+            if(paint(start+dt,i,dt,len)){const a=ink();if(a>255)sums.add(a)}
+            frames++;
+          }
+          if(sums.size<2)throw Error('No visible change '+page+': '+rows[i].text);
+          if(n)stories++;else openings++;
+        }
+        if(paint(0,0,0,2)||ink()>0)throw Error('Residual pixels after cue '+page);
+      }
+      return {stories,openings,frames}
+    }""")
+    assert changed['stories']==383 and changed['openings']==12,changed
+    print('PASS distinct rendered animation frames',changed,flush=True)
+    # Silence between two flashes and the final flash is part of the clue.
+    beats=page.evaluate("""()=>{
+      const c=document.createElement('canvas');c.width=c.height=200;
+      const ctx=c.getContext('2d',{willReadFrequently:true});
+      const measured=[];
+      for(const [n,i,count,gap] of [[3,1,3,0],[7,6,3,.58],[45,3,3,.45],[49,2,3,.6],[59,2,3,.6],[77,1,2,0],[77,3,1,.27],[79,2,3,0],[80,2,2,0],[80,3,1,.3]]){
+        const p=CLOUD_BOOK.pages[n-1],tr=CLOUD_AUDIO[n][String(n).padStart(3,'0')];
+        const rows=[{text:'title'},...p.p.flatMap(s=>s.match(/[^。！？]+(?:[。！？]+[」』]*)?|[。！？]+[」』]*/gu).map(text=>({text})))];
+        const draw=cloudScore(c,n,null,rows);
+        const start=tr.cues[i],span=(tr.cues[i+1]??tr.duration)-start;
+        let was=false,pulses=0;
+        for(let j=0;j<100;j++){
+          draw(start+span*j/100,i,span*j/100,span);
+          const on=ctx.getImageData(0,0,200,200).data.some((val,k)=>k%4===3&&val>70);
+          if(on&&!was)pulses++;
+          if(gap&&j===Math.round(gap*100)&&on)throw Error('Pause incorrectly flashed '+n);
+          was=on;
+        }
+        if(pulses!==count)throw Error('Beat mismatch page '+n+' got '+pulses);
+        measured.push([n,i,pulses])
+      }
+      return measured
+    }""")
+    print('PASS speech-aligned knocks and lamp pauses',beats,flush=True)
+    for j in range(9):
+        n=max(0,j*10-9)
+        page.evaluate('n=>storyIndex.go(n,!!n)',n)
+        page.wait_for_function('()=>pageImage.complete&&pageImage.naturalWidth>0')
+        assert page.evaluate('()=>kinetic.hidden&&!document.querySelector(".z-current")')
+        click('#audioPlay')
+        page.wait_for_function('()=>aiAudio.currentTime>.02')
+        page.evaluate("([n,j])=>{const tr=CLOUD_AUDIO[n||1]['open-'+j];aiAudio.currentTime=tr.cues[1]+(tr.cues[2]||tr.duration-tr.cues[1])*.11}",[n,j])
+        page.wait_for_function("()=>!aiAudio.paused&&!kinetic.hidden&&document.querySelector('#paragraphs .z-current')")
+        click('#stop')
+        assert page.evaluate('()=>kinetic.hidden&&!document.querySelector(".z-current")')
+    print('PASS cover and eight lead-in tracks animate only on playback',flush=True)
     # For each MP3, use the real transport and verify the effect is visible
     # during a matched line. Changing page during playback must clear both layers.
     for n,sec in enumerate(samples,1):
@@ -222,6 +286,69 @@ with sync_playwright() as api:
     page.wait_for_function('()=>window.storyIndex&&storyIndex.current()===80')
     assert page.evaluate("()=>Object.keys(storyIndex.record().answers).length")==16
     print('PASS 16 quizzes, vocabulary playback, reload with progress and stars',flush=True)
+    # In portrait, a late spoken line and the art must remain visible together.
+    page.set_viewport_size({'width':390,'height':844})
+    jump(7)
+    click('#audioPlay')
+    page.wait_for_function('()=>aiAudio.currentTime>0')
+    page.evaluate("()=>aiAudio.currentTime=CLOUD_AUDIO[7]['007'].cues[6]+.6")
+    page.wait_for_function("()=>!aiAudio.seeking&&!kinetic.hidden&&document.querySelector('#paragraphs .z-current')")
+    dims=page.evaluate("""()=>{
+      const box=q=>document.querySelector(q).getBoundingClientRect();
+      return [box('#artFrame').top,box('#artFrame').bottom,box('#paragraphs .z-current').top,box('.r-dock').top]
+    }""")
+    assert dims[0]>=-2 and dims[1]<=dims[2]+2 and dims[2]<dims[3],dims
+    click('#stop')
+    print('PASS phone portrait simultaneous artwork and spoken text',dims,flush=True)
+    page.set_viewport_size({'width':1180,'height':820})
+    jump(49)
+    click('#audioPlay')
+    page.wait_for_function('()=>aiAudio.currentTime>.1')
+    page.evaluate("()=>aiAudio.currentTime=7.16")
+    page.wait_for_function('()=>!aiAudio.seeking && !kinetic.hidden && document.querySelector("#paragraphs .z-current")')
+    click('[data-mode=eco]')
+    assert page.evaluate('()=>kinetic.hidden && !!document.querySelector(".z-current")')
+    click('[data-mode=still]')
+    assert page.evaluate('()=>kinetic.hidden && !document.querySelector(".z-current")')
+    click('[data-mode=live]')
+    click('#repeatPage')
+    page.wait_for_function('()=>aiAudio.currentTime<1&&!aiAudio.paused&&!aiAudio.seeking')
+    click('#stop')
+    assert page.evaluate('()=>kinetic.hidden && !document.querySelector(".z-current")')
+    print('PASS still, eco, restart and stop clear old frames',flush=True)
+    # Use the existing service worker and real network responses on a clean origin.
+    page.goto(shelf)
+    page.wait_for_selector('#pack[data-state=available] #packAction:enabled',timeout=25000)
+    click('#packAction')
+    page.wait_for_selector('#pack[data-state=ready]',timeout=155000)
+    assert '8 本' in page.locator('#packInfo').inner_text()
+    print('PASS full shelf installed with SHA-256 checked files',flush=True)
+    context=page.context
+    context.set_offline(True)
+    page.reload(wait_until='domcontentloaded')
+    page.wait_for_selector('#c-rack [data-book="christmas-whale-2026"]')
+    assert page.locator('#books .book[data-book]').count()==8
+    page.goto(base)
+    page.wait_for_function("()=>window.storyIndex&&storyIndex.current()===49")
+    jump(80)
+    page.wait_for_function('()=>pageImage.complete&&pageImage.naturalWidth>0')
+    click('#audioPlay')
+    page.wait_for_function('()=>aiAudio.currentTime>.05')
+    page.evaluate('()=>aiAudio.currentTime=17')
+    page.wait_for_function('()=>!aiAudio.paused&&!aiAudio.seeking&&!kinetic.hidden&&aiAudio.currentTime>=17')
+    click('#stop')
+    assert page.evaluate("""async()=>{
+      const r=await fetch('books/christmas-whale-2026/audio/word-080.mp3',{headers:{Range:'bytes=0-1'}});
+      return r.status===206&&(await r.arrayBuffer()).byteLength===2
+    }""")
+    for url in ['guozi_s1_full_color.html','guozi-s2.html','dino.html','starcrew.html','island.html','zero.html']:
+        page.goto(base.rsplit('/',1)[0]+'/'+url)
+        page.wait_for_function('()=>!!window.ReaderUI')
+        assert page.locator('#audioPlay').count()==1,url
+    page.goto(shelf)
+    page.wait_for_function("()=>typeof window.BOOKS!=='undefined' && [...document.querySelectorAll('#books .book[data-book]')].length===8")
+    context.set_offline(False)
+    print('PASS offline shelf, last page audio seek, WebKit range request, previous readers',flush=True)
     assert not errors,errors
     browser.close()
 server.shutdown()
