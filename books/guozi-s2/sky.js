@@ -75,7 +75,7 @@ function picture(no){
  frame.style.cssText='--ratio:'+ratio+';'+style;
  if(img.getAttribute('src')!==src)img.src=src;
  img.alt=alt;frame.setAttribute('aria-label','放大插畫，'+alt);
- frame.classList.remove('turn');void frame.offsetWidth;
+ resetCamera();
  canvas.width=960;canvas.height=Math.round(960/ratio);
 }
 // Effects follow the decoded audio clock, never a silent wall-clock preview.
@@ -84,12 +84,31 @@ let lines=[],paint=null,frameId=0,visible=true,last=-Infinity,cueSpan=2;
 let active=-1,narrating=false,auto=false,gate=false,timer,sequence=0;
 function allowed(){return paint&&state.mode==='live'&&!state.textMode&&visible&&!document.hidden&&!inDialog()&&img.complete&&img.naturalWidth}
 function running(){return !!(allowed()&&narrating&&audio.hasAttribute('src')&&!audio.paused&&!audio.ended&&!audio.seeking&&audio.readyState>=2&&desired==null&&active>=0)}
-function hideMotion(){cancelAnimationFrame(frameId);frameId=0;canvas.hidden=true}
+// During dialogue, use a slow push toward the page's focal point. Never start
+// a timed transition on render, and never continue moving after audio stalls.
+const actionPages=new Set([4,6,7,8,9,16,18,21,27,29,31,32,33,39,44,47,48,58,61,62,63,72,74,78,80]);
+function resetCamera(){img.style.transform='';canvas.style.transform=''}
+function storyCamera(t){
+ if(!paint.focus||lines[active]?.choice||lines[active]?.question){resetCamera();return}
+ const [x,y]=paint.focus,action=actionPages.has(state.page);
+ const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ const span=track.cues[lines.findIndex(l=>l.question)]??track.duration;
+ const blend=ease(t/2.2)*ease((span-t)/1.35);
+ const phase=t*(action ? .47 : .32);
+ const zoom=blend*((action ? .072 : .052)-.025*Math.cos(phase));
+ // Travel stays inside the extra crop so a pan can never reveal a blank edge.
+ const tx=zoom*((100-x)*.41+9*Math.sin(phase*.71));
+ const ty=zoom*((100-y)*.41+7*Math.sin(phase*.89+.24));
+ const transform='translate3d('+tx.toFixed(4)+'%,'+ty.toFixed(4)+'%,0) scale('+(1+zoom).toFixed(6)+')';
+ img.style.transform=transform;canvas.style.transform=transform
+}
+function hideMotion(){cancelAnimationFrame(frameId);frameId=0;canvas.hidden=true;resetCamera()}
 function draw(){
  if(!running())return;
  timeSync();
  if(!running())return;
  const dt=Math.max(0,Math.min(cueSpan-.001,audio.currentTime-track.cues[active]));
+ storyCamera(audio.currentTime);
  canvas.hidden=!paint(audio.currentTime,active,dt,cueSpan);
 }
 function loop(now){
@@ -99,7 +118,7 @@ function loop(now){
 }
 function motion(){
  cancelAnimationFrame(frameId);frameId=0;last=-Infinity;
- if(!allowed()||!audio.hasAttribute('src')||audio.ended||audio.seeking||active<0){canvas.hidden=true;return}
+ if(!allowed()||!audio.hasAttribute('src')||audio.ended||audio.seeking||active<0){canvas.hidden=true;resetCamera();return}
  if(running())loop(performance.now())
 }
 img.addEventListener('load',motion);
@@ -125,7 +144,6 @@ function syncMode(){
   else{s.setAttribute('role','button');s.tabIndex=0;s.title='點句子重聽'}
  }
  if(active>=0)mark(active);
- if(still)frame.classList.remove('turn');
  motion()
 }
 for(const b of modes)b.onclick=()=>{state.mode=b.dataset.mode;save();syncMode()};
@@ -301,7 +319,7 @@ $('characters').onclick=()=>{
 };
 frame.onclick=()=>{
  const box=el('div',null,'cloud-picture');box.style.cssText=frame.style.cssText;
- const image=img.cloneNode();image.removeAttribute('id');box.append(image);
+ const image=img.cloneNode();image.removeAttribute('id');image.style.transform='';box.append(image);
  box.onclick=()=>modal.close();showModal(img.alt,box);modal.classList.add('character-modal')
 };
 $('close').onclick=()=>modal.close();$('closeWord').onclick=()=>wordDialog.close();
@@ -319,7 +337,7 @@ function render(){
  $('pageNum').value=intro?'':n||'';$('pageNum').placeholder=intro?'扉頁':'封面';$('pageNum').setAttribute('aria-label',intro?'第 '+(ch+1)+' 章扉頁，輸入正文頁碼跳頁':'正文頁碼');$('pageTotal').textContent=intro?' · 第 '+(ch+1)+' 章 / 80 頁':' / 80';
  $('progressBar').style.width=((intro?n-1:n)*1.25)+'%';$('prev').disabled=!n;
  $('next').textContent=n===80?'完成・回書架':!n?'開始冒險 →':intro?'進入本章 →':'下一頁 →';
- paint=null;canvas.hidden=true;
+ paint=null;canvas.hidden=true;resetCamera();
  picture(n?pages[n-1].art:0);
  const paras=$('paragraphs'),vocab=$('vocabWords'),heading=$('pageTitle');
  lines=[];paras.replaceChildren();vocab.replaceChildren();heading.replaceChildren();

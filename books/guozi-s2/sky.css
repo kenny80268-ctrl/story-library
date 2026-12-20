@@ -8,7 +8,6 @@
   border-radius:14px;box-shadow:none;background:var(--r-page);
   touch-action:pan-y pinch-zoom;cursor:zoom-in;
 }
-#artFrame.turn {animation:turn .22s ease-out}
 .r-active[data-reader=guozi] #reader #readerBody #artFrame #pageImage,
 #modal .cloud-picture img {
   position:absolute;display:block;margin:0;max-width:none;max-height:none;
@@ -29,4 +28,4 @@
 @media (orientation:portrait),(max-width:720px) {
   #artFrame{max-width:calc(43vh * var(--ratio));max-width:calc(43dvh * var(--ratio))}
 }
-@media(prefers-reduced-motion:reduce){#artFrame.turn{animation:none}}
+#artFrame #pageImage,#artFrame #kinetic{transform-origin:center;transition:none!important}
