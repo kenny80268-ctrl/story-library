@@ -61,6 +61,7 @@ def assets():
             paths.add(f'books/{book}/audio/{n:03}.mp3')
     assert json.loads((ROOT/'audio-catalog.js').read_text().split('=',1)[1].strip().rstrip(';')).get('mist/53-original')
     paths.add('books/mist/audio/053-original.mp3')
+    paths.update(f'books/mist/bonus/scene-{n}.webp' for n in range(1,5))
     # Four self-contained bonus pages and the three optional replies.
     bonus = json.loads((ROOT/'books/mist/bonus-audio.js').read_text().split('=',1)[1].strip().rstrip(';'))
     for name, count in (('bonus',4),('reply',3)):

@@ -619,6 +619,58 @@ function bonusPlayer(onEnd){
  };
 }
 
+// A separate illustration for each page. The detail view stays inside the
+// page so that turning the page or leaving the book releases it as well.
+const bonusScenes=[
+ '阿洛在窗邊數著信封上的六個爪印，墨墨坐在半個紅豆餅旁舔嘴巴。',
+ '桌上的海邊照片裡，沙灘上排著四雙鞋，沒有半個人。照片下緣有六個小圖案。',
+ '大家追著被風吹起的草帽跑向浪花，墨墨卻回頭望向留在岸邊的相機。',
+ '圖書館裡，阿洛抱著打噴嚏的墨墨，小晴舉起海邊的相片，洛影展示畫著草帽的記事本。'
+];
+function bonusPicture(n,title){
+ const image=make('img');
+ image.alt=bonusScenes[n];image.width=768;image.height=512;
+ const button=make('button',undefined,'mc-picture');
+ button.type='button';button.title='放大插圖';
+ button.setAttribute('aria-label','放大插圖。'+image.alt);
+ button.setAttribute('aria-haspopup','dialog');
+ const glass=svg('<g fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></g>',null,'0 0 24 24');
+ const retry=make('span','插圖未載入，點一下重試','mc-retry');
+ retry.hidden=true;
+ image.onerror=()=>{
+  retry.hidden=false;image.hidden=glass.hidden=true;
+  button.setAttribute('aria-label',image.alt+'　重新載入插圖');
+ };
+ function load(){
+  retry.hidden=true;image.hidden=glass.hidden=false;
+  button.setAttribute('aria-label','放大插圖。'+image.alt);
+  image.src='books/mist/bonus/scene-'+(n+1)+'.webp';
+ }
+ button.append(image,glass,retry);load();
+ const box=group('mc-memory',button);
+ button.onclick=()=>{
+  if(retry.hidden===false){load();return}
+  if(!image.naturalWidth)return;
+  const zoom=make('dialog',undefined,'mc-zoom');
+  zoom.setAttribute('aria-label',title+'，插圖大圖');
+  const large=image.cloneNode();
+  const pane=group('mc-pan',large);
+  pane.tabIndex=0;
+  const size=control('magnify','＋ 放大',()=>{
+   const on=pane.classList.toggle('mc-detail');
+   size.textContent=on?'－ 縮小':'＋ 放大';
+   pane.scrollLeft=(pane.scrollWidth-pane.clientWidth)/2;
+   pane.scrollTop=(pane.scrollHeight-pane.clientHeight)/2;
+  });
+  const done=control('dismissArt','關閉 ✕',()=>zoom.close());
+  zoom.append(group('mc-zoom-bar',make('strong',title),size,done),pane);
+  zoom.addEventListener('click',e=>{if(e.target===zoom)zoom.close()});
+  zoom.addEventListener('close',()=>zoom.remove(),{once:true});
+  box.append(zoom);zoom.showModal();done.focus({preventScroll:true});
+ };
+ return box;
+}
+
 // A separate illustrated story reward. It never replaces a page or an audio track.
 function bonus(){
  if(completed().length!==18||reached()<51)return;
@@ -643,12 +695,8 @@ function bonus(){
  function showPage(n,listen=false){
   current=n;resume=false;
   const [title,...lines]=story[n];
-  const art='<rect width="360" height="136" rx="12" fill="#224664"/><circle cx="284" cy="32" r="22" fill="#f9dc92"/><path d="M0 63Q72 45 130 64T260 63T380 60V145H0" fill="#31828c"/><path d="M0 112Q84 75 194 101T370 83V140H0" fill="#e1be86"/><path d="M0 78Q42 68 85 78T170 78T255 78T340 78" stroke="#afe9d8" fill="none" stroke-width="2"/>'+
-   (n===1?[58,112,171,236].map(x=>'<g transform="translate('+x+' 112) rotate(-12)"><ellipse rx="13" ry="6" fill="#8b4835"/><ellipse cy="10" rx="13" ry="6" fill="#a76543"/></g>').join(''):'<g transform="translate('+(n===0?27:137)+' 44) scale(1.15)">'+cat+'</g>')+
-   (n===0?'<g transform="translate(143 32) rotate(-8)"><rect width="88" height="59" rx="3" fill="#f6edcf"/><path d="M2 3L44 35L85 3" stroke="#ae8152" stroke-width="3" fill="none"/><circle cx="44" cy="33" r="9" fill="#ab5140"/></g>':'');
   const paragraphs=lines.map(t=>make('p',t,'mc-fiction'));
-  const picture=svg(art,'海邊的回憶','0 0 360 136');
-  picture.classList.add('mc-memory');
+  const picture=bonusPicture(n,title);
   const prose=group('mc-story',...paragraphs);
   show('隱藏篇　／　墨墨的第七件委託　'+(n+1)+' / 4',title,picture,prose);
   body.scrollTop=0;

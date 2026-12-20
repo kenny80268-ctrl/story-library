@@ -52,6 +52,12 @@ def check_bonus(p):
     }""")
     def press(key):
         p.locator('#mistDesk [data-mc="'+key+'"]').click()
+    def picture(n):
+        p.wait_for_function("""n=>{
+            const img=document.querySelector('#mistDesk .mc-picture img');
+            return img && img.naturalWidth===768 && img.naturalHeight===512 &&
+                img.src.endsWith('/bonus/scene-'+n+'.webp') && !!img.alt;
+        }""",arg=n)
     def playing(key):
         p.wait_for_function("""key=>{
             const a=document.querySelector('#mistBonusAudio'),meta=window.MIST_BONUS_AUDIO[key];
@@ -62,6 +68,12 @@ def check_bonus(p):
     def finish():
         p.eval_on_selector('#mistBonusAudio','a=>a.currentTime=a.duration-.16')
     assert p.eval_on_selector('#mistBonusAudio','a=>a.paused')
+    picture(1)
+    p.click('.mc-picture')
+    press('magnify')
+    assert p.eval_on_selector('.mc-pan','el=>el.scrollWidth>el.clientWidth && el.scrollHeight>el.clientHeight')
+    press('dismissArt')
+    assert p.is_visible('#mistDesk') and not p.is_visible('.mc-zoom')
     assert p.locator('.mc-speaker').all_text_contents()==['墨墨','阿洛','墨墨']
     if p.get_attribute('[data-mc=autoBonus]','aria-pressed')=='false':
         press('autoBonus')
@@ -88,6 +100,7 @@ def check_bonus(p):
     playing('bonus-1')
     finish()
     playing('bonus-2')
+    picture(2)
     finish()
     p.wait_for_function("document.querySelector('.mc-status').textContent.includes('印章')")
     assert p.eval_on_selector('#mistBonusAudio','a=>a.ended') and not p.locator('[data-mc=more]').count()
@@ -96,8 +109,10 @@ def check_bonus(p):
     for i in range(6):
         press('seal'+str(i))
     playing('bonus-3')
+    picture(3)
     finish()
     playing('bonus-4')
+    picture(4)
     finish()
     p.wait_for_function("document.querySelector('.mc-status').textContent.includes('紀念品')")
     for i in range(3):
