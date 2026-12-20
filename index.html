@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="奇想故事館">
-<script src="catalog.js" defer></script><script src="audio-catalog.js?v=mist-audio3" defer></script><script src="app.js?v=whale-20261220" defer></script>
+<script src="catalog.js" defer></script><script src="audio-catalog.js?v=mist-audio3" defer></script><script src="app.js?v=shelf-20261220" defer></script>
 <link rel="stylesheet" href="offline.css?v=1">
 <script defer src="offline.js?v=whale-20261220"></script>
 <link rel="stylesheet" href="adventurer.css?v=2">
@@ -23,8 +23,8 @@
 <script defer src="books/mist/motion.js?v=1"></script>
 <link rel="stylesheet" href="upcoming.css?v=1">
 <script defer src="upcoming.js?v=1"></script>
-<link rel="stylesheet" href="cabinet.css?v=2">
-<script defer src="cabinet.js?v=whale-20261220"></script>
+<link rel="stylesheet" href="cabinet.css?v=shelf-20261220">
+<script defer src="cabinet.js?v=shelf-20261220"></script>
 </head><body>
 <header class="top"><a class="brand" href="#home" aria-label="回到書架"><img class="logo" alt="" width="43" height="43" src="icons/story-180.png"><span>奇想故事館<small>THE STORY LIBRARY</small></span></a><button id="theme" class="ghost" aria-label="切換閱讀色調">☾ 夜間</button></header>
 <main id="library">
@@ -53,7 +53,7 @@
 <div id="c-sections" role="group" aria-label="書櫃分類">
 <button data-tab="all" aria-pressed="true"><svg aria-hidden="true"><use href="#c-books"/></svg>全部故事</button>
 <button data-tab="liked" aria-pressed="false"><svg aria-hidden="true"><use href="#c-heart"/></svg>我想看</button>
-<button data-tab="preview" aria-pressed="false"><svg aria-hidden="true"><use href="#c-next"/></svg>新書預告</button>
+<button data-tab="preview" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#c-next"/></svg>新書預告</button>
 </div>
 <label class="cab-genre">
 <svg aria-hidden="true"><use href="#c-filter"/></svg><span id="c-picked">所有類型</span><svg aria-hidden="true"><use href="#c-down"/></svg>

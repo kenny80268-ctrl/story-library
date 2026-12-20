@@ -1,4 +1,4 @@
-// The standard shelf is the single source for books, progress, actions and the weekly teaser.
+// The standard shelf supplies books, progress, actions and any special preview.
 // With scripts disabled or a missing stylesheet the regular shelf remains available.
 (() => {
 'use strict';
@@ -7,6 +7,7 @@ const cabinet=by('cabinet'), rack=$('rack'), dialog=$('detail'), query=$('query'
 // Do not restore a stale search when the reader reloads the bookshelf.
 query.value='';
 if(!cabinet || !dialog?.showModal || !getComputedStyle(rack).getPropertyValue('--cols').trim())return;
+const previewTab=cabinet.querySelector('[data-tab="preview"]');
 const icon=name=>'<svg aria-hidden="true"><use href="#c-'+name+'"/></svg>';
 const prefix='story-shelf-wish-v1:';
 function saved(id){try{return localStorage.getItem(prefix+id)==='1'}catch{return false}}
@@ -42,7 +43,7 @@ function readCard(card){
 }
 function catalog(){
  const books=[...document.querySelectorAll('#books .book[data-book]')].map(readCard);
- // Additions to the weekly catalog come first. Keep the original pairs together.
+ // New additions come first. Keep the original pairs together.
  const byID=new Map(books.map(s=>[s.id,s]));
  const result=books.filter(s=>!classic.includes(s.id)).concat(classic.map(id=>byID.get(id)).filter(Boolean));
  const panel=by('upcoming');
@@ -74,8 +75,33 @@ function chooseOne(pool,from){
 function put(parent,cls,text=''){
  const el=document.createElement('span');el.className=cls;el.textContent=text;parent.append(el);return el;
 }
+const newBookDuration=7*24*60*60*1000;
+let badgeTimer;
+// Only touch the badges so an expiry never moves focus or interrupts a dialog.
+function refreshNewBadges(){
+ clearTimeout(badgeTimer);
+ const now=Date.now();
+ let next=Infinity;
+ for(const button of rack.querySelectorAll('[data-published-at]')){
+  const start=Date.parse(button.dataset.publishedAt),end=start+newBookDuration;
+  const badge=button.querySelector('.new-badge');
+  if(start<=now && now<end){
+   if(!badge){
+    put(button.querySelector('.volume'),'new-badge','NEW').setAttribute('aria-hidden','true');
+    button.setAttribute('aria-description','新上架');
+   }
+   next=Math.min(next,end);
+  }else{
+   badge?.remove();
+   button.removeAttribute('aria-description');
+   if(start>now)next=Math.min(next,start);
+  }
+ }
+ if(Number.isFinite(next))badgeTimer=setTimeout(refreshNewBadges,Math.min(next-now,2147483647));
+}
 function bookButton(s){
  const b=document.createElement('button');b.dataset.book=s.id;b.className='slot';
+ if(s.card?.dataset.publishedAt)b.dataset.publishedAt=s.card.dataset.publishedAt;
  if(s.release)b.classList.add('cloud');
  else if(s.id==='guozi'||s.id==='mist')b.classList.add(s.id);
  if(liked.has(s.id))b.classList.add('saved');
@@ -135,6 +161,7 @@ function render(){
   fragment.append(row);
  }
  rack.replaceChildren(fragment);
+ refreshNewBadges();
  $('empty').hidden=!!items.length;
  if(!items.length){
   const noLikes=tab==='liked'&&!liked.size;
@@ -202,7 +229,10 @@ dialog.onclose=()=>{
  }
  current=origin=null;dirty=false;
 };
-function choose(name){tab=name;page=0;query.value='';kind.value='';render()}
+function choose(name){
+ if(name==='preview'&&previewTab.hidden)return;
+ tab=name;page=0;query.value='';kind.value='';render();
+}
 for(const b of cabinet.querySelectorAll('[data-tab]'))b.onclick=()=>choose(b.dataset.tab);
 query.oninput=()=>{page=0;render()};
 kind.onchange=()=>{page=0;render()};
@@ -223,6 +253,9 @@ function refresh(){
   if(!items.some(s=>s.card))return;
   if(dialog.open)dialog.close();
   stories=items;
+  // A special preview is opt-in through #upcoming. Hide the tab once its book is live.
+  previewTab.hidden=!stories.some(s=>s.release);
+  if(previewTab.hidden && tab==='preview'){tab='all';page=0;query.value='';kind.value=''}
   const original=kind.value;
   kind.replaceChildren(new Option('所有類型',''));
   for(const item of new Set(stories.map(s=>s.type)))kind.append(new Option(item,item));
@@ -245,12 +278,13 @@ updateNotice();
 window.addEventListener('shelf-ready',refresh);
 window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix))updateWishes()});
 window.addEventListener('pageshow',e=>{
- if(e.persisted){if(!by('library').hidden)syncTheme();return}
+ if(e.persisted){if(!by('library').hidden){syncTheme();refreshNewBadges()}return}
  query.value='';page=0;
  if(stories.length)render();
 });
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden&&!by('library').hidden){
+  refreshNewBadges();
   const preview=stories.find(s=>s.release);
   if(preview)preview.when=by('upcoming').querySelector('time').textContent;
   if(preview&&dialog.open&&current?.release)$('facts').textContent='新書預告　'+preview.when;

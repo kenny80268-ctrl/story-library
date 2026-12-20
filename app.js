@@ -48,9 +48,12 @@ function say(t,kind='story'){
   }
   next();
 }
+// publishedAt is the first public release (ISO 8601 with time zone).
+// Keep it unchanged when revising the artwork, audio or reader.
 const interactiveBooks = [
   {
     id:'christmas-whale-2026',title:'聖誕夜，鯨魚來敲窗',genre:'聖誕奇幻・動態朗讀',
+    publishedAt:'2026-12-20T16:14:04+08:00',
     subtitle:'8 章 · 80 頁 · AI 多角色配音',
     description:'篤、篤、篤。聖誕夜，燈塔頂樓的窗外，竟然游來一頭會飛的小鯨魚。\n「可以借我一盞燈嗎？媽媽找不到回家的路了。」\n小漁提起燈，海岸那頭卻有一盞燈跟著眨了三下。',
     cover:'books/previews/christmas-whale-2026.webp',url:'christmas-whale.html',total:80,
@@ -59,6 +62,7 @@ const interactiveBooks = [
   },
   {
     id:'guozi-s2',title:'國字咒術師Ⅱ：雲海城的成語風暴',genre:'成語奇幻・動態朗讀',
+    publishedAt:'2026-12-18T07:23:16+08:00',
     subtitle:'8 章 · 80 頁 · AI 多角色配音',
     description:'小宇一說「天馬行空」，畫在空中的路就變成了一匹飛馬。雲海城裡，誰把成語都變成真的了？跟著墨球和星墨四人隊，去找金色信封裡沒說完的那句話。',
     cover:'books/previews/guozi-s2.webp',url:'guozi-s2.html',total:80,
@@ -67,6 +71,7 @@ const interactiveBooks = [
   },
   {
     id:'zero',title:'第零號月台：消失的13分鐘',genre:'動態朗讀・時間循環',
+    publishedAt:'2026-12-14T12:01:04+08:00',
     subtitle:'10 章 · 100 頁 · 多角色配音',
     description:'七點半，時間又退回七點十七分。車票背後寫著「這已經是你第七次搭這班車了。」你認得自己的筆跡嗎？',
     cover:'books/zero/cover.webp',url:'zero.html',total:100,
@@ -75,6 +80,7 @@ const interactiveBooks = [
   },
   {
     id: 'dino', title: '恐龍島：失落的實驗室', genre: '恐龍養成・動態朗讀',
+    publishedAt:'2026-12-13T21:58:02+08:00',
     subtitle: '64 幕分支故事 · 多角色配音',
     description: '一顆石頭打了個嗝，爸爸手機上跳出一封來自三千年前的信。選一顆蛋，帶著小恐龍去找失落的約定。',
     cover: 'books/dino/cover.webp', url: 'dino.html', total: 64,
@@ -83,6 +89,7 @@ const interactiveBooks = [
   },
   {
     id: 'island', title: '無人島生存100天', genre: '海島探險・動態朗讀',
+    publishedAt:'2026-12-13T10:20:26+08:00',
     subtitle: '海螺裡的約定 · 8 章 · 80 頁',
     description: '一百天後，回家的船只剩一格行李。收集物資、建造營地，和小逗一起找回三種聲音。',
     cover: 'books/island/cover.webp', url: 'island.html',
@@ -91,6 +98,7 @@ const interactiveBooks = [
   },
   {
     id: 'guozi', title: '國字咒術師｜第一季完整版', genre: 'RPG 全彩互動・動態朗讀',
+    publishedAt:'2026-12-12T19:51:17+08:00',
     subtitle: '消失的神祕文字 · 8 章 · 80 頁',
     description: '跟著小宇和墨球找回消失的國字。點句子重聽，多角色配音陪你闖過 17 個互動關卡、收集咒術。',
     cover: 'books/guozi-s1/cover.webp', url: 'guozi_s1_full_color.html',
@@ -99,6 +107,7 @@ const interactiveBooks = [
   },
   {
     id: 'starcrew', title: '星際維修小隊｜第一季', genre: '科幻冒險・動態朗讀',
+    publishedAt:'2026-12-13T01:43:19+08:00',
     subtitle: '消失的星際郵路 · 8 章 · 80 頁',
     description: '星星一顆顆熄滅，誰還在寄信？和阿澈、豆豆駕駛鯨魚號，解開星際郵路的祕密。',
     cover: 'books/starcrew/season/cover.webp', url: 'starcrew.html',
@@ -163,10 +172,12 @@ function confirmReset(b, onConfirm) {
 }
 function appendBook(root, b) {
   if(b.id==='mist') b={...b,genre:'互動探案・動態朗讀',subtitle:'阿洛與墨墨 · 六案合訂本 · 54 頁',
+    publishedAt:'2026-12-12T17:44:28+08:00',
     description:'鐘樓少響了一聲，黑貓在鏡子裡喊救命。動手轉鑰匙、追影子、聽廣播，替墨墨解開第七件委託。',
     loss:'調查線索、隱藏篇和推理挑戰紀錄',start:'加入調查 →',resume:'繼續探案 →'};
   const card = el('article', undefined, 'book');
   card.dataset.book = b.id;
+  if (b.publishedAt) card.dataset.publishedAt = b.publishedAt;
   const cover = el('img', undefined, 'cover');
   cover.src = b.cover;
   cover.alt = b.title + ' 封面';

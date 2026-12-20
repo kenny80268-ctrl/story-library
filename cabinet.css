@@ -72,6 +72,17 @@ body:has(#c-detail[open]){overflow:hidden}
 #cabinet #c-rack .tier.few .cloud{width:calc(81% / var(--cols))}
 #cabinet .slot .wish{position:absolute;right:4%;top:-1.5%;width:18%;aspect-ratio:1/1.25;display:grid;place-items:center;background:#b23b4f;color:#fff5df;clip-path:polygon(0 0,100% 0,100% 100%,50% 79%,0 100%);padding-bottom:4%;z-index:1}
 #cabinet .wish svg{width:58%;height:70%;fill:currentColor}
+#cabinet .new-badge{
+ position:absolute;z-index:1;right:-5%;top:0;transform:translateY(-84%);pointer-events:none;
+ display:flex;align-items:center;gap:.32em;padding:.34em .61em .31em;border-radius:.42em;
+ color:#432409;background:linear-gradient(115deg,#efb044,#ffe69d 47%,#ffc65f);
+ border:1px solid #fff0b4;box-shadow:0 1px 0 #8e5016,0 3px 7px #100b0866,inset 0 1px 0 #fffffc7d;
+ font:850 clamp(.65rem,1.15vw,.77rem)/1 Arial,sans-serif;letter-spacing:.07em;
+}
+#cabinet .new-badge:before{
+ content:"";width:.82em;height:.92em;background:currentColor;
+ clip-path:polygon(50% 0,63% 36%,100% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 36%);
+}
 #cabinet .ribbon{position:absolute;left:-3%;bottom:7%;padding:.48em 1.35em .48em .8em;color:#462311;font-size:clamp(.85rem,1.32vw,1rem);background:linear-gradient(115deg,#ffc057,#ffe495 53%,#fac167);clip-path:polygon(0 0,100% 0,93% 50%,100% 100%,0 100%);font-weight:850;text-shadow:0 1px 0 #fff6;box-shadow:inset 0 2px #fff5,inset 0 -2px #8b431345;white-space:nowrap;line-height:1.3;z-index:1}
 #cabinet .twinkle{position:absolute;width:12%;aspect-ratio:1;right:-5%;top:45%;filter:drop-shadow(0 0 6px #ffc655);animation:cabShine 2s ease-in-out 2 both}
 #cabinet .twinkle:after{content:"";position:absolute;inset:0;background:#fff7b0;clip-path:polygon(50% 0,61% 37%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 37%)}
@@ -192,7 +203,7 @@ body:has(#c-detail[open]){overflow:hidden}
 }
 @media(max-width:720px){#cabinet .row{flex-wrap:wrap}}
 @media(min-width:1000px) and (max-height:800px){
-#cabinet #c-rack{--height:clamp(26px,4vh,34px)}
+#cabinet #c-rack{--height:36px}
 #cabinet footer{padding:14px 0 9px}
 }
 
