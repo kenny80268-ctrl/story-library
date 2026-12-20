@@ -14,7 +14,7 @@ let stories=[],tab='all',page=0,cols=0,current=null,origin=null,lastPick=null,di
 const liked=new Set();
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s、，・｜：]/g,'').replace(/二|ii/g,'2');
 const dateLabel=s=>s.release.split('-').slice(1).map(Number).join('/');
-const categories={zero:'推理',dino:'冒險',mist:'推理',guozi:'奇幻','guozi-s2':'奇幻',starcrew:'科幻',island:'冒險'};
+const categories={'christmas-whale-2026':'奇幻',zero:'推理',dino:'冒險',mist:'推理',guozi:'奇幻','guozi-s2':'奇幻',starcrew:'科幻',island:'冒險'};
 function category(id,tags){
  if(Object.hasOwn(categories,id))return categories[id];
  if(/偵探|推理|懸疑|解謎/.test(tags))return '推理';
@@ -48,8 +48,8 @@ function catalog(){
  const panel=by('upcoming');
  if(panel?.dataset.preview && !byID.has(panel.dataset.preview)){
    const id=panel.dataset.preview;
-   const [name,sub='']=[...by('nextTitle').querySelectorAll('span')].map(n=>n.textContent);
-   const title=name||by('nextTitle').textContent;
+   // Line breaks on the cover are typographic. Only explicit subtitles are secondary.
+   const title=by('nextTitle').textContent.trim(),sub=panel.dataset.subtitle||'';
    const blurb=panel.querySelector('.next-blurb').cloneNode(true);
    for(const br of blurb.querySelectorAll('br'))br.replaceWith('\n');
    const time=panel.querySelector('time');
@@ -79,8 +79,8 @@ function bookButton(s){
  if(s.release)b.classList.add('cloud');
  else if(s.id==='guozi'||s.id==='mist')b.classList.add(s.id);
  if(liked.has(s.id))b.classList.add('saved');
- const label=s.name+'，'+s.sub+(s.release?'，新書預告，'+s.when:'')+(liked.has(s.id)?'，已加入想看':'');
- b.setAttribute('aria-label',label);b.setAttribute('aria-haspopup','dialog');b.title=s.name+'・'+s.sub;
+ const label=s.name+(s.sub?'，'+s.sub:'')+(s.release?'，新書預告，'+s.when:'')+(liked.has(s.id)?'，已加入想看':'');
+ b.setAttribute('aria-label',label);b.setAttribute('aria-haspopup','dialog');b.title=s.name+(s.sub?'・'+s.sub:'');
  const volume=put(b,'volume'), cover=new Image();
  cover.alt=s.name;
  cover.onerror=()=>{cover.hidden=true;put(volume,'fallback',s.name)};

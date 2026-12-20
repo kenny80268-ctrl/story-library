@@ -57,7 +57,7 @@
   // Safari and an installed web app may have different storage. Only registered
   // book keys are admitted, and a transfer never removes a save at the source.
   const books = new Map([['story-library-v1','霧鎮怪奇事件簿'],['guozi-s1-preview-v1','國字咒術師'],
-    ['guozi-s2-v1','國字咒術師Ⅱ'],
+    ['guozi-s2-v1','國字咒術師Ⅱ'],['christmas-whale-2026-v1','聖誕夜，鯨魚來敲窗'],
     ['story-starcrew-01','星際維修小隊'],['story-island-100-v1','無人島生存100天'],
     ['story-dino-v1','恐龍島'],['story-zero-v1','第零號月台'],['story-explorer-v1','冒險家護照'],['story-reading-v2','全館閱讀設定']]);
   const prefix='STORY1-';
@@ -176,7 +176,7 @@
       if(!res.ok) throw Error();
       const m=await res.json();
       if(m.format!==1 || !/^[a-f0-9]{64}$/.test(m.version) ||
-        !['index.html','zero.html','dino.html','adventurer.js','island.html','starcrew.html','guozi_s1_full_color.html','guozi-s2.html','offline.js'].every(p=>m.files[p]) ||
+        !['index.html','zero.html','dino.html','adventurer.js','island.html','starcrew.html','guozi_s1_full_color.html','guozi-s2.html','christmas-whale.html','offline.js'].every(p=>m.files[p]) ||
         !list(m).every(([p,[size,hash]])=>/^[a-zA-Z0-9_./-]+$/.test(p) && !p.includes('..') &&
         !p.startsWith('/') && type[p.split('.').pop()] && Number.isSafeInteger(size) && size>0 &&
         /^[a-f0-9]{64}$/.test(hash))) throw Error();
@@ -210,7 +210,7 @@
   function render() {
     by('packMeter').hidden=true;
     if(complete && current.version===plan?.version) {
-      button('ready','檢查更新','已可離線閱讀 · 7 本書的插圖及 AI 配音已備妥。','sync',checking);
+      button('ready','檢查更新','已可離線閱讀 · 8 本書的插圖及 AI 配音已備妥。','sync',checking);
     } else if(!plan) {
       if(checking) button('checking','檢查中','正在取得書籍清單…','sync',true);
       else button('error','重新檢查','無法取得書籍清單。請連上網路再試一次。','sync');
@@ -224,7 +224,7 @@
         meter(total-sum(rest),total,saved);
       } else {
         const hint=onPad && !standalone?'建議先加入主畫面，從圖示開啟再下載。':'建議使用 Wi-Fi 下載。';
-        button('available','下載全部書籍','7 本書含插圖及 AI 配音，約 '+mb(total)+'。'+hint,'get',checking);
+        button('available','下載全部書籍','8 本書含插圖及 AI 配音，約 '+mb(total)+'。'+hint,'get',checking);
       }
     }
   }
@@ -339,7 +339,7 @@
     if(!plan || (complete && current.version===plan.version)) {
       await inspect();
       if(pack.dataset.state==='ready') info.textContent=navigator.onLine && lastCheckOk
-        ?'已可離線閱讀 · 7 本書都已是最新版本。':'已可離線閱讀 · 暫時無法連線檢查更新。';
+        ?'已可離線閱讀 · 8 本書都已是最新版本。':'已可離線閱讀 · 暫時無法連線檢查更新。';
       return;
     }
     if(!navigator.onLine) {info.textContent='請先連上網路再下載。';return}

@@ -14,7 +14,8 @@ const missions=[
  ['生存專家','無人島生存100天','收集 3 個不同結局',3,80,'🏝️'],
  ['恐龍博士','恐龍島','找齊 30 張恐龍圖鑑',30,64,'🦕'],
  ['時間聽眾','第零號月台','在車票簿找到 30 條線索',30,100,'🎙️'],
- ['雲海聽風者','國字咒術師Ⅱ','收集 16 枚觀測星',16,80,'🪽']
+ ['雲海聽風者','國字咒術師Ⅱ','收集 16 枚觀測星',16,80,'🪽'],
+ ['星光領航員','聖誕夜，鯨魚來敲窗','收集 16 枚星光徽章',16,80,'🐋']
 ];
 let profile,xp,level,stars,canWrite;
 const num=(x,cap)=>Number.isInteger(x)&&x>=0&&x<=cap?x:0;
@@ -26,8 +27,8 @@ function gather(){
   const old=data(id);
   const mist=data('story-library-v1'), guozi=data('guozi-s1-preview-v1'), star=data('story-starcrew-01'),
     island=data('story-island-100-v1'), dino=data('story-dino-v1').adventure, zero=data('story-zero-v1');
-  const cloud=data('guozi-s2-v1');
-  const progress=[mist.mist?.page,guozi.page,star.page,island.page,unique(dino?.seen,1,64),unique(zero.visited,1,100),unique(cloud.visited,1,80)];
+  const cloud=data('guozi-s2-v1'),whale=data('christmas-whale-2026-v1');
+  const progress=[mist.mist?.page,guozi.page,star.page,island.page,unique(dino?.seen,1,64),unique(zero.visited,1,100),unique(cloud.visited,1,80),unique(whale.visited,1,80)];
   const results=[
     QUIZZES['mist/53'].questions.filter((q,i)=>q.options&&mist.quizzes?.['mist/53']?.[i]===q.correct).length,
     Object.entries(spells).filter(([p,c])=>c===null?[0,1].includes(guozi.answers?.[p]):guozi.answers?.[p]===c).length,
@@ -35,7 +36,8 @@ function gather(){
     unique(island.adventure?.endings,0,2),
     unique(dino?.cards,0,29),
     Math.min(30,unique(zero.rail?.solved,1,99)),
-    Object.entries({"6":1,"10":0,"14":2,"17":1,"22":2,"26":2,"33":0,"38":1,"45":0,"48":0,"52":2,"56":1,"62":2,"68":0,"71":1,"76":1}).filter(([n,a])=>cloud.answers?.[n]===a).length
+    Object.entries({"6":1,"10":0,"14":2,"17":1,"22":2,"26":2,"33":0,"38":1,"45":0,"48":0,"52":2,"56":1,"62":2,"68":0,"71":1,"76":1}).filter(([n,a])=>cloud.answers?.[n]===a).length,
+    Object.entries({"5":1,"9":0,"12":2,"18":0,"22":1,"29":2,"33":0,"38":1,"44":2,"46":0,"57":1,"59":2,"67":1,"68":0,"75":2,"77":1}).filter(([n,a])=>whale.answers?.[n]===a).length
   ];
   profile={name:label(old.name),face:0,coat:0,read:[],earned:[]};
   const found=Math.max(num(old.mistClues,18),window.mistCase?.count(mist.mist)||0);

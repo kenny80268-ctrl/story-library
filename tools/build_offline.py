@@ -7,27 +7,27 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'offline-library.json'
-READERS = ('index.html', 'guozi_s1_full_color.html', 'starcrew.html', 'island.html', 'dino.html', 'zero.html', 'guozi-s2.html')
+READERS = ('index.html', 'guozi_s1_full_color.html', 'starcrew.html', 'island.html', 'dino.html', 'zero.html', 'guozi-s2.html', 'christmas-whale.html')
 
 
 def assets():
     # Only include dependencies of the current readers, never unpublished drafts.
     paths = set(READERS)
     paths.add('icons/keeper.webp')
-    # The released sequel keeps its original preview cover.
-    paths.add('books/previews/guozi-s2.webp')
-    paths.update(f'books/guozi-s2/art-v2/{i:03}.webp' for i in range(1,81))
-    # Season II uses recorded page, vocabulary and opening tracks.
-    season='books/guozi-s2/audio/'
-    tracks=json.loads((ROOT/season/'manifest.js').read_text().split('=',1)[1].strip().rstrip(';'))
-    for n in range(1,81):
-        names=[f'{n:03}',f'word-{n:03}']
-        if n==1: names.append('open-0')
-        if n%10==1: names.append('open-'+str(n//10+1))
-        for name in names:
-            if not tracks.get(str(n),{}).get(name,{}).get('cues'):
-                raise ValueError('Missing Season II track: '+name)
-            paths.add(season+name+'.mp3')
+    for volume in ('guozi-s2','christmas-whale-2026'):
+        paths.add(f'books/previews/{volume}.webp')
+        paths.update(f'books/{volume}/art-v2/{i:03}.webp' for i in range(1,81))
+        season=f'books/{volume}/audio/'
+        tracks=json.loads((ROOT/season/'manifest.js').read_text().split('=',1)[1].strip().rstrip(';'))
+        for n in range(1,81):
+            names=[f'{n:03}',f'word-{n:03}']
+            if n==1: names.append('open-0')
+            if n%10==1: names.append('open-'+str(n//10+1))
+            for name in names:
+                if not tracks.get(str(n),{}).get(name,{}).get('cues'):
+                    raise ValueError(f'Missing {volume} track: '+name)
+                paths.add(season+name+'.mp3')
+    paths.update(f'books/christmas-whale-2026/art-v2/chapter-{i}.webp' for i in range(1,9))
     # Only include the current teaser. Previous covers may still be in the repository.
     index = (ROOT / 'index.html').read_text(encoding='utf8')
     paths.update(re.findall(r'<img\b[^>]*\bsrc="(books/previews/[\w-]+\.webp)"', index))

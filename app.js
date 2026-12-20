@@ -50,6 +50,14 @@ function say(t,kind='story'){
 }
 const interactiveBooks = [
   {
+    id:'christmas-whale-2026',title:'聖誕夜，鯨魚來敲窗',genre:'聖誕奇幻・動態朗讀',
+    subtitle:'8 章 · 80 頁 · AI 多角色配音',
+    description:'篤、篤、篤。聖誕夜，燈塔頂樓的窗外，竟然游來一頭會飛的小鯨魚。\n「可以借我一盞燈嗎？媽媽找不到回家的路了。」\n小漁提起燈，海岸那頭卻有一盞燈跟著眨了三下。',
+    cover:'books/previews/christmas-whale-2026.webp',url:'christmas-whale.html',total:80,
+    key:'christmas-whale-2026-v1',records:'answers',loss:'解謎紀錄和星光徽章',
+    start:'打開圓窗 →',resume:'繼續閱讀 →'
+  },
+  {
     id:'guozi-s2',title:'國字咒術師Ⅱ：雲海城的成語風暴',genre:'成語奇幻・動態朗讀',
     subtitle:'8 章 · 80 頁 · AI 多角色配音',
     description:'小宇一說「天馬行空」，畫在空中的路就變成了一匹飛馬。雲海城裡，誰把成語都變成真的了？跟著墨球和星墨四人隊，去找金色信封裡沒說完的那句話。',
@@ -114,7 +122,7 @@ function changeProgress(b, reset) {
   if (b.url) {
     // Standalone readers use page zero for the cover. Collections derive from answers.
     data.page = 0;
-    if (b.id === 'guozi') data.chapterIntro = false;
+    if (b.id === 'guozi' || b.id === 'christmas-whale-2026') data.chapterIntro = false;
     if (reset) { data[b.records] = {}; delete data.visited; }
   } else if (reset) {
     // The original reader shares storage with other stories and reading preferences.
@@ -225,6 +233,7 @@ function appendBook(root, b) {
       const badges = medalIds.filter(id => data.medals?.[id] === true).length;
       text = started ? text + ' · 徽章 ' + badges + '/17' : '17 個維修任務 · 多角色配音';
     }
+    if (b.id === 'christmas-whale-2026') text = started ? (data.chapterIntro && n ? '上次停在第 '+Math.ceil(n/10)+' 章扉頁' : text) + ' · 星光徽章 ' + Object.keys(data.answers || {}).length + '/16' : '80 幅插畫 · 16 道選讀謎題';
     if (b.id === 'guozi-s2') text = started ? text + ' · 觀測星 ' + Object.keys(data.answers || {}).length + '/16' : '24 幅插畫 · 16 道選讀謎題';
     if (!n && b.id === 'guozi' && Object.keys(data.answers || {}).length) text += ' · 已保留答題紀錄和收藏';
     label.textContent = text;
