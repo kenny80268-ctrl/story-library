@@ -88,7 +88,7 @@ function show(tag,title,...items){
  stopVoice();eyebrow.textContent=tag;heading.textContent=title;body.replaceChildren(...items);
  if(!dialog.open)dialog.showModal();dialog.scrollTop=0;close.focus({preventScroll:true});
 }
-function leave(){run++;bar.hidden=true;if(dialog.open)dialog.close()}
+function leave(){run++;bonusVoice?.close();bonusVoice=null;bar.hidden=true;if(dialog.open)dialog.close()}
 function goto(n,listen=false){
  dialog.close();setPage(n);if(listen&&trackFor(n))playAi()
 }
@@ -197,8 +197,7 @@ function intercept(listen){
 }
 dialog.addEventListener('close',()=>{
  if(dialog.open)return;
- // Only cancel the narration started by this dialog, never the next page's MP3.
- if(bonusVoice!==null&&bonusVoice===voiceRun)stopVoice();
+ bonusVoice?.close();
  bonusVoice=null;refresh()
 });
 
@@ -422,48 +421,275 @@ const puzzles={
  }
 };
 
+// Keep the main reader's audio and page state separate from the unlocked story.
+// Use its transport layout, speed preference and listening mode.
+function bonusPlayer(onEnd){
+ const player=make('audio');
+ player.preload='metadata';
+ player.id='mistBonusAudio';
+ player.hidden=true;
+ const dock=group('r-dock mc-player'),nav=group('r-nav'),center=group('mc-center');
+ const status=make('div','','mc-status');
+ status.setAttribute('role','status');
+ const play=control('readBonus','朗讀',toggle,'mc-play');
+ const stop=control('stopBonus','■',resetPlayer);
+ stop.title='停止朗讀';
+ stop.setAttribute('aria-label',stop.title);
+ let continuous=$('autoRead')?.getAttribute('aria-pressed')==='true';
+ const auto=control('autoBonus','連播',()=>{continuous=!continuous;paintAuto()},'r-auto');
+ function paintAuto(){
+  auto.textContent=continuous?'✓ 連播':'連播';
+  auto.setAttribute('aria-pressed',String(continuous));
+ }
+ paintAuto();
+ const speed=$('speed').cloneNode(true);
+ speed.id='mcSpeed';speed.hidden=false;speed.value=$('speed').value;
+ speed.onchange=()=>{
+  $('speed').value=speed.value;
+  $('speed').dispatchEvent(new Event('change'));
+  if(player.readyState>=2&&player.currentTime>0)player.playbackRate=Number(speed.value);
+ };
+ const seek=make('input',undefined,'r-seek');
+ seek.type='range';seek.min=0;seek.step=0.05;seek.value=0;seek.setAttribute('aria-label','番外篇播放進度');
+ const time=make('span','','r-time');
+ const controls=group('r-transport',play,stop,auto,speed);
+ center.append(controls,group('r-timeline',seek,time));
+ const previous=group('mc-prev'),following=group('mc-next');
+ nav.append(previous,center,following);dock.append(nav,status,player);dialog.append(dock);
+ dialog.classList.add('mc-bonus');
+ const meta=window.MIST_BONUS_AUDIO||{};
+ const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+ let main,selected,active=-1,serial=0,frame=0,closed=false,started=false;
+ const alive=()=>!closed&&dialog.open&&inMist();
+ const viewMode=()=>document.querySelector('#listenModes [aria-pressed="true"]')?.dataset.mode||'live';
+ function unmark(){
+  selected?.targets[active]?.classList.remove('mc-current');active=-1;
+ }
+ function paint(){
+  const playing=!player.paused&&!player.ended;
+  const title=playing?'暫停':started&&player.currentTime>0&&!player.ended?'繼續':'朗讀';
+  play.replaceChildren(make('span',playing?'Ⅱ':'▶','r-play-icon'),document.createTextNode(title));
+  play.title=title+' · '+(selected?.reply?'墨墨的回信':'AI 故事朗讀');
+  play.setAttribute('aria-label',play.title);
+ }
+ function position(){
+  if(!selected||closed)return;
+  const t=player.currentTime||0;
+  seek.value=t;
+  const elapsed=clock(t)+' / '+clock(selected.data.duration);
+  if(time.textContent!==elapsed){
+   time.textContent=elapsed;
+   seek.setAttribute('aria-valuetext',elapsed);
+  }
+  if(!started||player.ended||viewMode()==='still')return unmark();
+  const cues=selected.data.cues;
+  let i=0;
+  while(i+1<cues.length&&t+.018>=cues[i+1])i++;
+  if(i===active)return;
+  unmark();active=i;
+  const target=selected.targets[i];target.classList.add('mc-current');
+  if(heading.contains(target))return;
+  const el=target.getBoundingClientRect(),area=body.getBoundingClientRect();
+  if(el.bottom>area.bottom-8||el.top<area.top+8)body.scrollTop+=el.top-area.top-24;
+ }
+ function stopFrame(){cancelAnimationFrame(frame);frame=0}
+ function tick(){
+  frame=0;
+  if(!alive()||player.paused||player.ended||viewMode()!=='live')return;
+  position();frame=requestAnimationFrame(tick);
+ }
+ function select(track){
+  serial++;unmark();stopFrame();player.pause();started=false;selected=track;
+  if(!track){
+   play.disabled=seek.disabled=stop.disabled=true;
+   status.textContent='番外篇配音未載入，請連網更新離線書籍。';
+   player.removeAttribute('src');player.load();paint();return;
+  }
+  play.disabled=seek.disabled=stop.disabled=false;
+  player.src='books/mist/audio/'+track.key+'.mp3?v='+track.data.sha.slice(0,16);
+  player.load();
+  seek.max=track.data.duration;
+  status.textContent=track.reply?'墨墨的回信':'';
+  position();paint();
+ }
+ function unavailable(){
+  stopFrame();started=false;unmark();paint();
+  status.textContent='無法播放這段配音，請確認連線或更新離線書籍，再按朗讀。';
+ }
+ function start(track,at){
+  if(!alive()||!track)return;
+  if(track!==selected||player.error)select(track);
+  const token=++serial;
+  if(at!=null||player.ended)player.currentTime=at||0;
+  started=true;
+  status.textContent=track.reply?'墨墨的回信':'';
+  player.play().catch(error=>{
+   if(token!==serial||!alive()||error.name==='AbortError')return;
+   if(error.name==='NotAllowedError'){status.textContent='請按朗讀繼續。';paint()}
+   else unavailable();
+  });
+ }
+ function toggle(){
+  if(!player.paused&&!player.ended){player.pause();return}
+  start(selected);
+ }
+ function resetPlayer(){
+  serial++;player.pause();stopFrame();
+  if(selected!==main)return select(main);
+  if(selected)player.currentTime=0;
+  started=false;unmark();paint();
+  seek.value=0;
+  if(selected)time.textContent=clock(0)+' / '+clock(selected.data.duration);
+  status.textContent=selected?'':'番外篇配音未載入，請連網更新離線書籍。';
+ }
+ seek.oninput=()=>{
+  if(!selected)return;
+  started=true;player.currentTime=Number(seek.value);position();paint();
+ };
+ player.onplaying=()=>{if(!alive())return;paint();stopFrame();tick()};
+ player.onplay=paint;
+ player.onpause=()=>{stopFrame();paint()};
+ player.onseeked=()=>{position();paint()};
+ player.ontimeupdate=()=>{
+  if(player.currentTime>0&&player.readyState>=2&&!player.paused&&player.playbackRate!==Number(speed.value))player.playbackRate=Number(speed.value);
+  position();
+ };
+ player.onerror=()=>{if(alive()&&selected&&player.error)unavailable()};
+ player.onended=()=>{
+  if(!alive()||!player.ended||!selected)return;
+  stopFrame();started=false;position();paint();
+  if(selected.reply){select(main);status.textContent='回信讀完了。';return}
+  onEnd(continuous);
+ };
+ function bind(key,rows,isReply=false){
+  const data=meta[key];
+  if(!data||!data.lengths||!data.cues||data.lengths.length!==data.cues.length||!data.cues.length)return null;
+  const track={key,data,reply:isReply,targets:[]};
+  let i=0;
+  // Match the exact printed paragraphs without carrying a cue into another row.
+  const pieces=rows.map(el=>{
+   let rest=el.textContent;
+   const parts=[];
+   while(rest&&i<data.lengths.length){
+    const len=data.lengths[i];
+    if(!Number.isInteger(len)||len<=0||len>rest.length)break;
+    parts.push([rest.slice(0,len),i++]);rest=rest.slice(len);
+   }
+   return rest?null:parts;
+  });
+  if(i!==data.cues.length||pieces.includes(null))return null;
+  rows.forEach((el,j)=>{
+   el.replaceChildren();
+   for(const [text,k] of pieces[j]){
+    const part=make('span',text,'mc-phrase');
+    const role=data.roles?.[k];
+    if(!isReply&&text.startsWith('「')&&(role==='b'||role==='c')){
+     const label=make('span',role==='b'?'阿洛':'墨墨','mc-speaker');
+     label.dataset.role=role;el.append(label);
+    }
+    if(viewMode()!=='still'){
+     part.setAttribute('role','button');part.tabIndex=0;part.title='從這句開始聽';
+     part.onclick=()=>start(track,data.cues[k]);
+     part.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();part.click()}};
+    }
+    el.append(part);track.targets.push(part);
+   }
+  });
+  return track;
+ }
+ function closePlayer(){
+  if(closed)return;
+  closed=true;serial++;stopFrame();player.pause();unmark();selected=main=null;
+  player.removeAttribute('src');player.load();
+  dock.remove();body.replaceChildren();heading.replaceChildren();dialog.classList.remove('mc-bonus');
+  window.removeEventListener('pagehide',resetPlayer);
+ }
+ window.addEventListener('pagehide',resetPlayer);
+ return {
+  page(n,rows,back,next,listen){
+   previous.replaceChildren(...(back?[back]:[]));
+   following.replaceChildren(...(next?[next]:[]));
+   main=bind('bonus-'+(n+1),rows);select(main);
+   if(listen&&main)start(main,0);
+  },
+  reply(n,el){return bind('reply-'+(n+1),[el],true)},
+  listen(track){start(track,0)},
+  stop:resetPlayer,close:closePlayer,canResume:()=>continuous&&player.ended,
+  notice(text){status.textContent=text}
+ };
+}
+
 // A separate illustrated story reward. It never replaces a page or an audio track.
 function bonus(){
  if(completed().length!==18||reached()<51)return;
+ bonusVoice?.close();
  const story=[
   ['多出來的腳印','海邊回來的第三天，阿洛在窗臺上撿到一封信。信封有六個爪印，背面還有半個。','「第七件委託，找回本貓昨天留在海邊的一樣東西。報酬是半個紅豆餅。」','阿洛把信倒過來。「剩下半個呢？」墨墨把嘴邊的紅豆泥舔乾淨。「辦案經費。」'],
   ['一張空白的相片','信裡只有一張相片。藍天，沙灘，四雙鞋，一個人也沒有。照片下緣印著六個小圖案。','「我請大家把鞋排好，自己跳上相機，按了那個會倒數的鈕。」墨墨說。「結果，回來才發現大家都沒拍到。」','阿洛把照片翻了過來。背後寫著「照你們破案的順序，把印章排好。」'],
   ['第七個人','六個章排好了。紙背浮出一行小字。「全員到齊，還差按快門的那一位。」','阿洛想起來了。那天海浪捲走小晴的草帽，他們全追了出去。墨墨追在最後面，跑兩步，回頭望一下相機。','「你想找的，是一張連你也在裡面的合照？」墨墨低下頭。「我想知道，假如我沒跟上，會不會有人回頭看。」'],
   ['今天的霧鎮','阿洛沒有回海邊。他把相機架在圖書館的還書箱上，按下倒數，把墨墨抱進懷裡。小晴舉起那張空白的海，洛影畫了一頂飛走的帽子。','快門響了。照片裡有人閉眼，有人笑歪了嘴，還有一隻黑貓，正好朝鏡頭打了個噴嚏。','墨墨小心地把照片夾進記事本。「好了，第七件結案。現在輪到你了。」']
  ];
- function showPage(n){
+ let current=0,resume=false;
+ const player=bonusVoice=bonusPlayer(continuous=>{
+  if(current===1){
+   resume=continuous;player.notice('請依辦案順序蓋好六枚印章。');
+   body.querySelector('.mc-badges')?.scrollIntoView({block:'nearest'});
+  }else if(current===3){
+   player.notice('選一樣紀念品，聽聽墨墨的回信。');
+   body.querySelector('.mc-keepsake')?.scrollIntoView({block:'nearest'});
+  }else if(continuous)showPage(current+1,true);
+  else player.notice('本頁朗讀完畢');
+ });
+ function showPage(n,listen=false){
+  current=n;resume=false;
   const [title,...lines]=story[n];
   const art='<rect width="360" height="136" rx="12" fill="#224664"/><circle cx="284" cy="32" r="22" fill="#f9dc92"/><path d="M0 63Q72 45 130 64T260 63T380 60V145H0" fill="#31828c"/><path d="M0 112Q84 75 194 101T370 83V140H0" fill="#e1be86"/><path d="M0 78Q42 68 85 78T170 78T255 78T340 78" stroke="#afe9d8" fill="none" stroke-width="2"/>'+
    (n===1?[58,112,171,236].map(x=>'<g transform="translate('+x+' 112) rotate(-12)"><ellipse rx="13" ry="6" fill="#8b4835"/><ellipse cy="10" rx="13" ry="6" fill="#a76543"/></g>').join(''):'<g transform="translate('+(n===0?27:137)+' 44) scale(1.15)">'+cat+'</g>')+
    (n===0?'<g transform="translate(143 32) rotate(-8)"><rect width="88" height="59" rx="3" fill="#f6edcf"/><path d="M2 3L44 35L85 3" stroke="#ae8152" stroke-width="3" fill="none"/><circle cx="44" cy="33" r="9" fill="#ab5140"/></g>':'');
-  show('隱藏篇　／　墨墨的第七件委託　'+(n+1)+' · 4',title,svg(art,'海邊的回憶','0 0 360 136'),...lines.map(t=>make('p',t,'mc-fiction')));
-  const nav=row(control('readBonus','聽這一頁',()=>{
-   say(lines.join('\n'),'story');bonusVoice=voiceRun;
-  }),control('stopBonus','停止朗讀',()=>{stopVoice();bonusVoice=null}));
-  if(n)nav.append(control('previous','上一頁',()=>showPage(n-1)));
+  const paragraphs=lines.map(t=>make('p',t,'mc-fiction'));
+  const picture=svg(art,'海邊的回憶','0 0 360 136');
+  picture.classList.add('mc-memory');
+  const prose=group('mc-story',...paragraphs);
+  show('隱藏篇　／　墨墨的第七件委託　'+(n+1)+' / 4',title,picture,prose);
+  body.scrollTop=0;
+  const previous=n?control('previous','‹ 上一頁',()=>showPage(n-1)):null;
+  let nextButton=null;
   if(n===1){
    let next=0;const grid=group('mc-badges'),count=hint('依辦案順序蓋章　0 / 6');
    [3,0,4,2,5,1].forEach(i=>{
     const b=control('seal'+i,chapters[i].slice(0,2),()=>{
      if(next!==i){count.textContent='下一枚印章是「'+chapters[next]+'」。';return}
      next++;b.disabled=true;tone([392+next*68]);count.textContent='蓋好了 '+next+' / 6 枚印章。';
-     if(next===6)showPage(2)
+     if(next===6)showPage(2,resume&&player.canResume())
     });
     b.prepend(stamp(i,true));grid.append(b)
    });
-   body.append(count,grid)
-  }else if(n<3)nav.append(control('more','翻頁 →',()=>showPage(n+1),'mc-gold'));
+   prose.append(count,grid)
+  }else if(n<3)nextButton=control('more','下一頁 ›',()=>showPage(n+1),'mc-gold');
   else{
    const letters=['「下次換你站中間，我負責按快門。放心，本貓這次學會用倒數了。」','「下次你去找帽子，我一定會回頭看。就算要多跑兩趟也沒關係。」','「這半個真的留給你了。要是看起來像四分之一，是紅豆餅縮水了。」'];
-   const result=make('p',letters[log()?.letter]||'選一樣留在記事本裡，看看墨墨的回信。','mc-quote');
+   const result=make('p','','mc-quote');
+   let reply;
+   const hear=control('readLetter','▶ 聽墨墨回信',()=>player.listen(reply));
+   function choose(i){
+    const chosen=Number.isInteger(i)&&i>=0&&i<letters.length;
+    result.textContent=chosen?letters[i]:'選一樣留在記事本裡，看看墨墨的回信。';
+    reply=chosen?player.reply(i,result):null;
+    hear.hidden=!chosen;hear.disabled=!reply;
+    [...choices.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+   }
    const choices=buttons(['合照','草帽','半個紅豆餅'],i=>{
-    const ok=write(completed(),i);result.textContent=letters[i]+(ok?'　— 墨墨':'（暫時無法儲存）');
-    [...choices.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));tone([659,880])
+    player.stop();resume=false;
+    const ok=write(completed(),i);
+    choose(i);tone([659,880]);
+    if(!ok)player.notice('暫時無法儲存紀念品。');
+    hear.scrollIntoView({block:'nearest'});
    },'keep');
-   [...choices.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===log()?.letter));
-   body.append(choices,result);nav.append(control('end','收好記事本',()=>dialog.close(),'mc-gold'))
+   choices.classList.add('mc-keepsake');choose(log()?.letter);
+   prose.append(choices,result,hear);
+   nextButton=control('end','收好記事本',()=>dialog.close(),'mc-gold');
   }
-  body.append(nav,hint('番外篇使用裝置朗讀，離線時需要已安裝的中文語音。'));
+  player.page(n,[heading,...paragraphs],previous,nextButton,listen);
  }
  showPage(0)
 }

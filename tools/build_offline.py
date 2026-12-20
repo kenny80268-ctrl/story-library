@@ -61,6 +61,15 @@ def assets():
             paths.add(f'books/{book}/audio/{n:03}.mp3')
     assert json.loads((ROOT/'audio-catalog.js').read_text().split('=',1)[1].strip().rstrip(';')).get('mist/53-original')
     paths.add('books/mist/audio/053-original.mp3')
+    # Four self-contained bonus pages and the three optional replies.
+    bonus = json.loads((ROOT/'books/mist/bonus-audio.js').read_text().split('=',1)[1].strip().rstrip(';'))
+    for name, count in (('bonus',4),('reply',3)):
+        for number in range(1,count+1):
+            key = f'{name}-{number}'
+            path = f'books/mist/audio/{key}.mp3'
+            if hashlib.sha256((ROOT/path).read_bytes()).hexdigest() != bonus[key]['sha']:
+                raise ValueError('Inconsistent Foggy Town bonus recording: '+path)
+            paths.add(path)
     return sorted(paths)
 
 
