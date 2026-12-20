@@ -1,0 +1,35 @@
+name: Foggy Town bonus story - isolated voice tracks
+on:
+  push:
+    branches: [mist-bonus-audio-20261220]
+    paths: ['.github/workflows/mist-bonus-audio-20261220.yml']
+permissions:
+  contents: write
+concurrency:
+  group: mist-bonus-audio-20261220
+  cancel-in-progress: false
+jobs:
+  record:
+    if: github.repository == 'kenny80268-ctrl/story-library' && github.ref == 'refs/heads/mist-bonus-audio-20261220'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate text, speakers and recording boundaries
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          python3 tools/mist_bonus_audio.py
+      - name: Record new bonus tracks only with the existing F0 resource, no retries
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: python3 -u tools/mist_bonus_audio.py --generate
+      - name: Verify MP3 timings and preserve all original tracks
+        run: |
+          python3 -u tools/mist_bonus_audio.py --check
+          node --check books/mist/bonus-audio.js
+          git diff --exit-code
+          git add books/mist/audio/bonus-{1,2,3,4}.mp3 books/mist/audio/reply-{1,2,3}.mp3 books/mist/bonus-audio.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Record four bonus pages and three letters for Mo-Mo using the established cast"
+          git push origin HEAD:refs/heads/mist-bonus-audio-20261220
