@@ -1,60 +1,67 @@
-name: Christmas whale - verify and refresh changed readings
+name: Christmas whale - review offline art, narration and 55 sentence markers
 on:
   push:
     branches: [whale-review-voice-20261227]
-    paths:
-      - '.github/workflows/whale-review-voice-20261227.yml'
 permissions:
-  contents: write
-concurrency:
-  group: whale-stock-narration
-  cancel-in-progress: false
+  contents: read
 jobs:
-  record:
-    if: github.ref == 'refs/heads/whale-review-voice-20261227' && github.repository == 'kenny80268-ctrl/story-library'
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Validate the existing reader cue format and encoder
+        with:
+          persist-credentials: false
+      - name: Verify JS and offline inventory
         run: |
-          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
-          python3 tools/whale_audio.py --test
-          python3 - <<'PY'
-          import sys,json
-          sys.path.insert(0,'tools')
-          import whale_audio as a
-          m=json.loads(a.M.read_text().split('=',1)[1].strip().rstrip(';'))
-          dirty=[]
-          cues=0
-          for n,p in enumerate(a.book['pages'],1):
-              whole=a.script(n,p)
-              for name,rows in whole.items():
-                  old=m[str(n)][name]
-                  if a.digest(a.ssml({name:rows}))!=old['script']:
-                      dirty.append(name)
-                      assert len(rows)==len(old['cues'])
-                      cues+=len(rows)
-                      if n==65:print(rows[2])
-          print('Changed audio ONLY:',dirty, 'cues:', cues)
-          assert dirty=='015 031 036 039 046 048 055 064 065 072'.split() and cues==55
+          node --check books/christmas-whale-2026/sky.js
+          node --check books/christmas-whale-2026/scenes.js
+          python3 tools/whale_audio.py --check
+          python3 tools/build_offline.py --check
+      - name: Exercise full book and real MP3 tracks in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/s2"
+          source "$RUNNER_TEMP/s2/bin/activate"
+          pip install -q playwright
+          python3 -u - <<'PY'
+          from pathlib import Path
+          src = Path('tools/test_whale_reader.py')
+          block = r"""    # Verify changed art and actual decoded narration offline, including title and quiz cues.
+              checks=0
+              for n in [6,9,16,17,28,31,32,34,36,41,63,68,80]:
+                  jump(n)
+                  page.wait_for_function("n=>pageImage.complete&&pageImage.naturalWidth===494&&pageImage.naturalHeight===494&&pageImage.src.endsWith('/'+String(n).padStart(3,'0')+'.webp')",arg=n)
+                  assert page.evaluate("()=>kinetic.hidden&&aiAudio.paused")
+              print('PASS all 13 edited pictures decoded offline and still before playback',flush=True)
+              for n in [15,31,36,39,46,48,55,64,65,72]:
+                  jump(n)
+                  page.wait_for_function("()=>pageImage.complete&&pageImage.naturalWidth>0")
+                  if n==65:
+                      assert page.locator('#paragraphs .speaker').all_text_contents()==['星點','小漁']
+                  times=page.evaluate("n=>CLOUD_AUDIO[n][String(n).padStart(3,'0')].cues",n)
+                  click('#audioPlay')
+                  page.wait_for_function("()=>!aiAudio.paused&&aiAudio.currentTime>.03")
+                  for j,when in enumerate(times):
+                      page.evaluate("t=>aiAudio.currentTime=t+.08",when)
+                      page.wait_for_function(r'''([n,j,t])=>{
+                        if(aiAudio.paused||aiAudio.seeking||aiAudio.currentTime<t+.05)return false;
+                        const p=CLOUD_BOOK.pages[n-1], rows=[p.title,...p.p.flatMap(x=>x.match(/[^。！？]+(?:[。！？]+[」』]*)?|[。！？]+[」』]*/gu))];
+                        if(p.quiz)rows.push(p.quiz[0],...p.quiz[1].map((v,i)=>'ABC'[i]+'. '+v));
+                        return [...document.querySelectorAll('#reader .z-current')].map(x=>x.textContent).join('')===rows[j]
+                      }''',arg=[n,j,when],timeout=4500)
+                      checks+=1
+                  click('#stop')
+                  print('PASS real offline speech and highlights',n,len(times),flush=True)
+              assert checks==55
+              print('PASS all 55 refreshed timestamps',flush=True)
+          """
+          code = src.read_text()
+          marker = "    for url in ['guozi_s1_full_color.html'"
+          assert marker in code
+          code = code[:code.index(marker)] + block + """    assert not errors,errors
+              context.set_offline(False)
+              browser.close()
+          server.shutdown()
+          """
+          exec(compile(code,str(src),'exec'),{'__file__':str(src.resolve()),'__name__':'__main__'})
           PY
-      - name: Generate on the authorized F0 resource; stop on quota error
-        env:
-          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
-        run: python3 tools/whale_audio.py --generate
-      - name: Validate all prerecorded narration
-        run: python3 tools/whale_audio.py --check
-      - name: Keep generated tracks on narration branch only
-        if: always()
-        run: |
-          D=books/christmas-whale-2026/audio
-          if [ ! -f "$D/manifest.js" ]; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$D"/{015,031,036,039,046,048,055,064,065,072}.mp3 "$D/manifest.js"
-          if ! git diff --cached --quiet; then
-            git commit -m "Save changed Christmas whale narration for editorial review"
-            git push origin HEAD:refs/heads/whale-review-voice-20261227
-          fi
-          git rev-parse "HEAD:$D"
