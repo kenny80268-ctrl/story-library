@@ -7,6 +7,8 @@ const tint={v:'#cf8bff',a:gold,b:blue,p:pink,g:green,r:'#ff704f',w:white,s:'#b6b
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
 const rand=i=>{const r=sin(107.39*i+17.53)*13758.545;return r-Math.floor(r)};
 const fade=(u,w=.18)=>smooth(u/w)*smooth((1-u)/w);
+const sharedLight=[[263,174,420,309,678,214,"#ffbb55"],[495,144,579,144,678,214,"#ffcd55"],[945,95,791,100,678,214,"#ffb835"],[774,337,777,256,678,214,"#ffd65c"]];
+const idiomLight=[[622,145,502,254,566,486,"#ffb02d"],[626,149,564,260,604,496,"#40ddff"],[632,151,639,337,639,516,"#ed83ff"],[638,149,711,255,692,486,"#68ef98"],[642,146,798,244,752,487,"#ff8b62"]];
 function paint(c){
   function shape(f,s,w=.6){if(f){c.fillStyle=f;c.fill()}if(s){c.lineWidth=w;c.strokeStyle=s;c.stroke()}}
   function oval(x,y,w,h,f,s,l,rot=0){
@@ -90,6 +92,57 @@ function paint(c){
     let [a=15,b=0,h=0,d=0]=args;
     const col=typeof b==="string"?b:gold, pulse=.8+.2*sin(t*5),v=smooth(u);
     switch(name){
+      case 'cardFocus':{
+        // Travel around the edge so a reader can see each radical throughout the cue.
+        c.transform(1,0,-.067,1,0,0);
+        c.beginPath();c.roundRect(-9.7,-22.3,19.4,44.6,1.3);
+        shape(null,a,1.35);shape(null,white,.5);
+        for (let side of [-1,1])twinkle(side*9.6,side*(43*v-21.5),3.5,a);
+        break
+      }
+      // Follow the rays in the paintings. Four teammates on p56, five idioms on p59.
+      case 'joinLights':case 'storeLights':{
+        const routes=name==='joinLights'?sharedLight:idiomLight;
+        for(const [j,[x0,y0,cx,cy,x1,y1,color]] of routes.entries()){
+          const z=clamp((u-j*.035)*1.23);
+          if(z<=0)continue;
+          const point=k=>[(k*k*x1+2*(1-k)*k*cx+(1-k)**2*x0)*200/1221,
+                           (k*k*y1+2*(1-k)*k*cy+(1-k)**2*y0)*134/644];
+          const [x,y]=point(z);
+          halo(x,y,6,color,.76);twinkle(x,y,3.15+.75*cos(t*13+j),white);
+          for(let k=1;k<10;k++){
+            const [px,py]=point(Math.max(0,z-k*.012));
+            dot(px,py,1.17-k*.1,k<4?white:color)
+          }
+        }
+        break
+      }
+      case 'strokeLoss':{
+        // The final falling stroke of 勇 is the one at lower left, in 力.
+        const loss=a===1?smooth((u-.22)*2.8):0;
+        c.scale(1.12,1.12);
+        c.beginPath();c.roundRect(-19,-19,38,38,4);
+        shape('#131932ed',gold,1);
+        c.strokeStyle=pale;c.lineWidth=2.1;
+        line([-9,-14,8,-14,0,-9],pale,2);
+        line([-5,-11,2,-8],pale,2);
+        line([-10,3,-10,-7,10,-7,10,3],pale,2);
+        line([-10,-2,10,-2],pale,1.8);
+        line([0,-7,0,2],pale,1.8);
+        line([-10,2,10,2],pale,2);
+        c.beginPath();c.moveTo(-12,6);c.lineTo(11,6);
+        c.quadraticCurveTo(10.4,17,7.4,15.6);c.lineTo(4,14.6);shape(null,pale,2);
+        const s=1-loss;
+        if(s>.01){
+          c.beginPath();c.moveTo(-1,3);
+          c.quadraticCurveTo(-1,3+9*s,-1-11*s*s,3+18*s-5*s*s);shape(null,pale,2.2)
+        }
+        if(loss>0&&loss<1){
+          twinkle(-1-11*s*s,3+18*s-5*s*s,4,gold);
+          for(let j=0;j<9;j++)dot(-12+rand(j)*12,11+9*loss*rand(j+2),.75*(1-loss),pale)
+        }
+        break
+      }
       case 'glow':
         halo(0,0,a*pulse,col,.88);twinkle(0,0,a*.34*pulse,col);
         break;
@@ -524,6 +577,88 @@ function paint(c){
 // Cues are grouped by page below. Each word names one gesture, + layers
 // gestures, @ shows a spell, ~ fades ink. Stage coordinates are 200 x 134.
 const poses={
+  reviewMask:'gateway 147 37 13 18 w|.19 glow 155 23 5 w',
+  showBrave:'strokeLoss 99 87 0',
+  loseStroke:'strokeLoss 99 87 1',
+  at01_04:'bolt 184 16 -51 20|burst 143 24 17 v',
+  at01_06:'mist 160 129 58 14|.35 spark 156 116 22 w',
+  at03_04:'travel 142 19 -20 36 12 a|.42 spark 127 48 27 a',
+  at03_05:'gateway 149 84 12 11 a|.27 spark 149 84 11 a',
+  at05_00:'gateway 109 22 18 18 a|.2 gateway 138 44 15 15 a|.4 gateway 171 23 19 19 a',
+  at05_12:'gateway 109 22 18 18 a|.2 gateway 138 44 15 15 a|.4 gateway 171 23 19 19 a',
+  at05_03:'gateway 109 22 18 18 a|glow 122 10 5 a',
+  at05_04:'gateway 138 44 15 15 a|glow 149 55 5 a',
+  at05_05:'gateway 171 23 19 19 a|glow 185 11 5 a',
+  at05_07:'write 47 116 25 a',
+  at05_09:'gateway 109 22 18 18 a|glow 122 10 5 a',
+  at05_10:'gateway 138 44 15 15 a|glow 149 55 5 a',
+  at05_11:'gateway 171 23 19 19 a|glow 185 11 5 a',
+  at07_07:'spark 123 93 22 v|wave 149 93 10 5',
+  at17_09:'wave 171 101 10 5|spark 144 91 9 v',
+  at18_05:'gateway 98 30 40 24 a|.3 spark 110 26 16 a',
+  at20_03:'mist 100 58 46 33|.4 gateway 99 40 24 18 w',
+  at21_00:'dots 39 108 5 a 34|spark 108 95 15 a',
+  at21_01:'travel 40 108 136 0 10 a|.36 glow 108 101 10 a',
+  at21_02:'tiles 40 24 火 r|gateway 40 95 16 21 r',
+  at21_03:'tiles 75 24 水 b|gateway 75 95 15 22 b',
+  at21_04:'tiles 108 24 木 g|gateway 108 95 15 21 g',
+  at21_05:'tiles 143 24 金 a|gateway 143 95 16 21 w',
+  at21_06:'tiles 177 24 心 p|gateway 177 95 15 20 p',
+  at21_13:'bud 108 106 18|.3 spark 108 92 17 g',
+  at21_18:'ripples 76 106 13|.2 spark 75 88 17 b',
+  at21_23:'flame 40 107',
+  at23_02:'cardFocus 81 57 b|glow 75 35 4 b',
+  at23_03:'cardFocus 104 57 b|glow 98 35 4 b',
+  at23_04:'cardFocus 128 57 r|glow 122 35 4 r',
+  at23_16:'gateway 101 115 28 38 b|.2 spark 96 116 17 v',
+  at25_03:'ping 77 98 11 a',
+  at25_18:'gateway 135 118 14 15 b|.2 spark 135 112 11 b',
+  at33_04:'gateway 82 42 17 18 a',
+  at33_12:'spark 71 18 17 v|.19 gateway 82 42 17 18 a',
+  at40_11:'glow 86 46 6 a|glow 100 46 6 a',
+  at40_13:'gateway 71 78 14 15 a|.25 gateway 102 78 14 15 a',
+  at40_14:'gateway 71 78 14 15 a|glow 81 89 5 a',
+  at40_15:'gateway 102 78 14 15 a|glow 113 89 5 a',
+  at46_02:'gateway 116 85 10 19 w',
+  at47_02:'gateway 111 98 44 17 a|.2 spark 106 99 14 a',
+  at53_02:'wave 182 58 22 180|.24 ping 186 55 11 a',
+  at53_10:'spark 14 30 12 v|.36 wave 14 36 10 20',
+  at55_06:'gateway 174 72 18 29 b|foam 173 116 23 12',
+  at55_07:'wave 83 69 13 11|spark 65 54 14 v',
+  at56_06:'spark 172 44 20 a',
+  at56_07:'spark 21 66 19 a',
+  at56_08:'spark 69 37 16 v',
+  at56_11:'arc 71 28 14 1|.4 spark 70 38 16 v',
+  at56_17:'joinLights 0 0',
+  at56_18:'joinLights 0 0|.72 burst 111 45 12 a',
+  at59_00:'dots 23 7 5 a 8|.17 storeLights 0 0',
+  at59_01:'storeLights 0 0|.55 spark 104 102 24 a',
+  at61_04:'ping 92 94 11 v|.18 spark 94 94 14 v',
+  at61_08:'spark 147 62 21 v|.22 glow 54 86 12 a',
+  at63_10:'spark 176 57 16 v',
+  at63_11:'gateway 176 56 17 23 w|.3 spark 177 54 18 w',
+  at64_15:'write 50 100 39 a|.42 spark 78 94 11 a',
+  at65_11:'travel 73 80 27 3 3 v|.15 spark 92 81 18 v',
+  at66_01:'gateway 112 99 26 11 a|.2 gateway 112 64 26 11 a|.4 gateway 112 34 26 11 a',
+  at68_07:'lamp 91 51 -2 34 13 a',
+  at68_08:'write 7 100 18 a|.4 spark 16 105 12 v',
+  at71_10:'wave 156 23 25 13|.1 mist 112 64 85 32',
+  at71_11:'gateway 176 103 17 17 v|.2 spark 174 94 14 w',
+  at71_13:'spark 176 100 19 v|wave 162 101 12 173',
+  at72_09:'dots 84 102 3 a 23',
+  at74_09:'gateway 135 53 16 21 v|spark 134 65 16 v',
+  at75_09:'spark 156 40 16 v|wave 139 52 13 170',
+  at75_10:'drip 155 52 13 1',
+  at77_04:'spark 76 62 21 v',
+  at77_07:'write 79 111 18 a|.38 spark 80 113 10 a',
+  at77_08:'tiles 92 103 球 a|.35 spark 92 108 18 a',
+  at79_03:'spark 111 87 21 v|.22 gateway 112 86 19 21 a',
+  at79_04:'gateway 112 115 26 15 a',
+  at80_04:'gateway 116 98 28 14 a|.3 spark 114 98 19 a',
+  at80_05:'wave 98 63 12 5',
+  at80_08:'ping 136 87 11 a',
+  at80_10:'wave 155 45 12 165|.1 spark 179 25 17 v',
+
   board:'gateway 127 30 17 19 a',chalk:'write 110 37 35 w',purple:'bolt 178 18 -48 16|burst 129 32 23 v',
   vanish:'blank 127 30 字|.42 mist 127 36 29 16',paper:'mist 160 128 41 15',
   master:'wave 53 36 15 9',alarm:'burst 173 24 16 r',aura:'spark 115 104 26 a',
@@ -575,33 +710,33 @@ const poses={
 };
 const score=[null,
   // 消失的神祕文字
-  /* 01 */ 'board mark chalk alarm purple vanish paper master wow ~字',
+  /* 01 */ 'board mark chalk alarm at01_04 vanish at01_06 master wow ~字',
   /* 02 */ 'moko aura pop eyes speak ink point surprise speech question',
-  /* 03 */ 'find foot book+old wow fly note @國字 find spot',
-  /* 04 */ 'sad foot mist soft free @字 tear love @學 link',
-  /* 05 */ 'triad page shine brave trust friend voice quill speech brave trust friend triad shine',
+  /* 03 */ 'find foot book+old wow at03_04 at03_05 @國字 find spot',
+  /* 04 */ 'sad foot mist soft question free memory @字 tear love @學 link',
+  /* 05 */ 'at05_00 page shine at05_03 at05_04 at05_05 voice at05_07 speech at05_09 at05_10 at05_11 at05_12 shine',
   /* 06 */ '@國字 pen fly spin+link @勇信友 speech yes triple',
-  /* 07 */ 'mark foot old+star say @咒術師 wait book moko speech @字+star',
+  /* 07 */ 'mark foot old+star say @咒術師 wait book at07_07 speech @字+star',
   /* 08 */ 'gate sun foot open pen note key jump find start',
   /* 09 */ 'seam foot knock seam @勇 heart @信 hint @友 two spot question old read+three sad book close',
   /* 10 */ 'note open card light mark note+hint team sound @字 three bell say seven book wait six',
   // 禁忌圖書館
-  /* 11 */ 'seven sun note pen mark line team say spot two call ward moko sound seal',
+  /* 11 */ 'call+seal sun note pen mark line team say spot two call ward moko sound seal',
   /* 12 */ 'two team spot book tool cut moko happy question wait say ink arc run old copy question @知道',
   /* 13 */ 'down moon foot card spin+book down pen @禁止 six wait bell echo sad memory soft',
   /* 14 */ 'lock chain+book old @解 @結 @潔 three pen note chain rain tool chain+flash speech key copy find hot spark',
-  /* 15 */ '~名 free fly towers @形 @音 @義 pen ~名 say gear flash sad white tear',
+  /* 15 */ '~名 free fly towers @形 @音 @義 pen ~名 say gear dim+close sad white tear',
   /* 16 */ 'fog mist ~字 ~出口 ward+wall west copy fade @句子 tick ~字 mist speech ~文字',
-  /* 17 */ 'fork fog call+fork go beam hint mist fork wall moko question wait',
-  /* 18 */ 'map foot note close find towers @字形 fog ~字 line old ward',
+  /* 17 */ 'fork fog call+fork go beam hint mist fork wall at17_09 question wait',
+  /* 18 */ 'map foot note close find at18_05 @字形 fog ~字 line old ward',
   /* 19 */ 'moon sky sad memory pen ~名 copy mist soft fade echo wow book+white ink arc love pen',
-  /* 20 */ 'mist sun ~院 fog note seven ~字 book white find pen ~字 say question bell ward',
+  /* 20 */ 'mist sun ~院 at20_03 note seven ~字 book white find pen ~字 say question bell ward',
   // 部首的力量
-  /* 21 */ 'four+hint towers @火+fire @水+water @木+plant @金+box @心+heart mark spot card @林 leaf @森 woods note @河 rain @流 water find star @字義 spot fire',
+  /* 21 */ 'at21_00 at21_01 at21_02 at21_03 at21_04 at21_05 at21_06 mark spot card @林 leaf @森 at21_13 note @河 rain @流 at21_18 find star @字義 spot at21_23',
   /* 22 */ 'fire card @炎 @火火 hot fire+wall moko @火 fish say three spot book hint towers+beam fade',
-  /* 23 */ 'splash water @河 @冰 @炎 three rain find @冫 @氵 foam pen mark spot voice card sad hot',
+  /* 23 */ 'splash water at23_02 at23_03 at23_04 three rain find @冫 @氵 foam pen mark spot voice card at23_16 hot',
   /* 24 */ 'woods plant map fork leaf @森 woods wall happy plant question card @枝 leaf+go spot @根 pen bridge hint sky yes',
-  /* 25 */ 'gear tool @鎖 chain box card @銳 flash say line cut find @盾 pen @目 @金 mark ward moko+cover moon',
+  /* 25 */ 'gear tool @鎖 at25_03 box card @銳 flash say line cut find @盾 pen @目 @金 mark ward at25_18 moon',
   /* 26 */ 'love dim blue note @勇 @信 @友 three light @勇 light cover dim say @勇 heart ward memory sad cover+star hint ring',
   /* 27 */ 'gate ink wait close note mist fire say find star @炎 @冰 @森 three question sad',
   /* 28 */ 'cut dim card @認 cut ~言 fade box mist cut question towers dim call team',
@@ -610,58 +745,58 @@ const score=[null,
   // 咒術師競技大會
   /* 31 */ 'mark bell three echo+star find say question jump mob happy wait pen question time speech',
   /* 32 */ 'gate three open @晴 @睛 @清 three sun find water card run flash @清 ward spot @日 note gate time tick',
-  /* 33 */ 'two bridge bridge wall box run spin card @穩 seal road bridge moko foot happy',
+  /* 33 */ 'two bridge bridge wall at33_04 run spin card @穩 seal road bridge at33_12 foot happy',
   /* 34 */ 'three fork two west east mark @印 tool book heart wait team moko foot',
   /* 35 */ 'dim fade ~字 say ward close mark two fork mist wow call find open',
   /* 36 */ 'team wall @盾 map beam free run soft foot love speech happy mob moko',
   /* 37 */ 'find three ward fog call mark seal two hint note question book call moko pen wow wait find',
   /* 38 */ 'mark bell tick team towers spot seal copy wait find @共同守護 four heart',
   /* 39 */ 'towers gear sky find network fog spot ~字 card wow heart white link',
-  /* 40 */ '~名 cut white ~錯 soft line mist wait say gear foot eyes old two @沈 @言',
+  /* 40 */ '~名 cut white ~錯 soft line mist wait say gear foot at40_11 old at40_13 at40_14 at40_15',
   // 黑暗文字的入侵
   /* 41 */ '~名 sun mist light white ~姓名 memory find book wow echo+star @辰辰 moko ward wall bell',
   /* 42 */ 'speech book spot @辰 ~辰 sound towers voice say three @辰 @晨 @臣 speech echo question copy cover box arc pen @墨球 light',
   /* 43 */ 'call mail echo sound ward voice+three fade spot time say echo moko copy find',
   /* 44 */ 'three key note sun @辰 @晨 @臣 echo card happy @辰 @早晨 @日 find three pen spot',
   /* 45 */ 'fork towers wow note question find @出口 fork go line map @字形 ~字義 copy mist fade',
-  /* 46 */ 'memory white ping ~名 sad sound question ~錯 heart speech say @無名師 spot soft @沈言 cut mist sad wait',
-  /* 47 */ 'pen foot old tool book ~錯 close fix fade fork mark copy memory @對',
+  /* 46 */ 'memory white reviewMask at46_02 ~名 sad sound question ~錯 heart speech say @無名師 spot soft @沈言 cut mist sad wait',
+  /* 47 */ 'pen foot at47_02 tool book ~錯 close fix fade fork mark copy memory @對',
   /* 48 */ 'mail note book+white card pen old four heart say question ~字 fork note copy seal',
   /* 49 */ 'bell box spot fog book four line wall old three @成語 bell sound red tick towers',
   /* 50 */ 'gate seal open mark team four say key paw light gear moko ring find wait',
   // 被封印的成語
   /* 51 */ 'crane fly water crane say @成語 @字 card @畫蛇添足 four snake roll crane speech cut foot',
   /* 52 */ 'gear key box tool chain snake say hint box key crane three tick',
-  /* 53 */ 'run ink sound+run find west east map ward fork tool moko crane east west question',
+  /* 53 */ 'run ink at53_02 find west east map ward fork tool at53_10 crane east west question',
   /* 54 */ 'close four run west sad voice+three wait find one foot crane @循序漸進 run down star',
-  /* 55 */ 'boat boat foam+water gear+mist fix map ward+foam moko splash card @乘風破浪 seal water boat go hint foam link',
-  /* 56 */ 'bridge cut four mob foot one tool find moko sound time jump dim two @一 @二 @三 team four+link bridge crane',
+  /* 55 */ 'boat boat foam+water gear+mist fix map at55_06 at55_07 splash card @乘風破浪 seal water boat go hint foam link',
+  /* 56 */ 'bridge cut four mob foot one at56_06 at56_07 at56_08 sound time at56_11 dim two @一 @二 @三 at56_17 at56_18 bridge crane',
   /* 57 */ 'memory foot open box memory pen copy star happy photo gear love jump pen moko',
   /* 58 */ 'card find memory @字 copy fix moko+star wait pen ~字 sad book heart question soft old team love',
-  /* 59 */ 'link crane+four say ward team cover call fix core towers+mist ~字 question key dim',
+  /* 59 */ 'at59_00 at59_01 say ward team cover call fix core towers+mist ~字 question key dim',
   /* 60 */ 'sad foot book cut pen ward core fog run old open crane+key tool fork key wait',
   // 墨球的真正身分
-  /* 61 */ 'book down wall paw key open gear pen moko seal paw say @字 ~字 speech star',
+  /* 61 */ 'book down wall paw at61_04 open gear pen at61_08 seal paw say @字 ~字 speech star',
   /* 62 */ 'memory sound tear pen ward moko+heart wait ~錯 mist echo say cover fork',
-  /* 63 */ 'two book one find pen two spot ~字 wait cut sad white memory question two find tick fork',
-  /* 64 */ 'key seal echo open key core west soft team ward wait say @友 foot book pen love',
-  /* 65 */ '~名 call towers fade hint fog ~字 pen bridge memory heart key ward',
-  /* 66 */ 'map network three @字形 @字音 @字義 seal pen call map speech question say ward dim voice heart',
+  /* 63 */ 'two book one find pen two spot ~字 wait cut at63_10 at63_11 memory question two find tick fork',
+  /* 64 */ 'key seal echo open key core west soft team ward wait say @友 foot book at64_15 love',
+  /* 65 */ '~名 call towers fade hint fog ~字 pen bridge memory heart at65_11 ward',
+  /* 66 */ 'map at66_01 three @字形 @字音 @字義 seal pen call map speech question say ward dim voice heart',
   /* 67 */ 'mist two echo call find ward mark sad spot seal moko @友 yes',
-  /* 68 */ 'team four mob tool call star book beam pen cover say @信 cut link card @信 seal',
+  /* 68 */ 'team four mob tool call star book at68_07 at68_08 cover say @信 cut link card @信 seal',
   /* 69 */ 'memory gate core fade white towers+link ward dim spot find tick tear moko book @勇 old say wow',
-  /* 70 */ 'seven tool red core dim seven towers+wall box ward gear card moko speech link happy start',
+  /* 70 */ 'seven tool red core dim seven core showBrave loseStroke towers+wall box ward gear card moko speech link happy start',
   // 最後的文字之戰
-  /* 71 */ 'white fog ~字 towers gear wall fix beast ~字 paw sound+mist sad @勇 moko',
-  /* 72 */ 'one @字形 core find @承認 @言 @認 @忍 @刃 three cut box spot card paw+star ward call',
+  /* 71 */ 'white fog ~字 towers gear wall fix beast ~字 paw at71_10 at71_11 @勇 at71_13',
+  /* 72 */ 'one @字形 core find @承認 @言 @認 @忍 @刃 at72_09 cut box spot card paw+star ward call',
   /* 73 */ 'two @字音 three find @早晨 @晨 beast+voice sound call speech book spot moko+say echo yes voice small gate',
-  /* 74 */ 'three @字義 bridge question beast fork card find fix moko mob star link',
-  /* 75 */ 'core ward fork ~錯 white book pen spot memory moko sad heart card @信 seal find mist',
+  /* 74 */ 'three @字義 bridge question beast fork card find fix at74_09 mob star link',
+  /* 75 */ 'core ward fork ~錯 white book pen spot memory at75_09 at75_10 heart card @信 seal find mist',
   /* 76 */ 'seal book team one gear copy wait tick dim key ~錯 question mark link small+card',
-  /* 77 */ 'pen white @墨球 cut moko sound spot copy @球+star four @墨球 say yes dim sky seal foot heart jump',
+  /* 77 */ 'pen white @墨球 cut at77_04 sound spot at77_07 at77_08 four @墨球 say yes dim sky seal foot heart jump',
   /* 78 */ 'towers sun bell fix @字形 @字音 @字義 tool pen key @辰辰 gear copy old spot @不准寫錯 dim pen @勇 @信 @友 star love',
-  /* 79 */ 'photo open memory jump box hint team @畫蛇添足 @齊心協力 @認 @勇 wait @墨球 photo mark team star heart link',
-  /* 80 */ 'mail bell gate fade mail pen @雲海城 @成語 call open+sky moko fish heart book foot sky six mist echo finish final start',
+  /* 79 */ 'photo open memory at79_03 at79_04 hint team @畫蛇添足 @齊心協力 @認 @勇 wait @墨球 photo mark team star heart link',
+  /* 80 */ 'mail bell gate fade at80_04 at80_05 @雲海城 @成語 at80_08 open+sky at80_10 fish heart book foot sky six mist echo finish final start',
 ];
 function gesture(code,i,n){
   if(!/^[@~]/.test(code)){
