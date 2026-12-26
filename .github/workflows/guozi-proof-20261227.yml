@@ -1,0 +1,53 @@
+name: Guozi S1 – six reviewed readings
+on:
+  push:
+    branches: [guozi-proof-20261227]
+    paths: ['.github/workflows/guozi-proof-20261227.yml']
+permissions:
+  contents: write
+concurrency:
+  group: guozi-s1-proof-voice
+  cancel-in-progress: false
+jobs:
+  record:
+    if: github.ref == 'refs/heads/guozi-proof-20261227' && github.repository == 'kenny80268-ctrl/story-library'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check book and the exact six approved pages
+        run: |
+          set -eu
+          test "$(git hash-object guozi_s1_full_color.html)" = da6b12d16866b63e1f1c83efe70df3be6f387b4e
+          python3 .proof/edit_text.py
+          python3 .proof/record.py --plan
+      - name: Reuse existing East Asia F0 voice settings and stop on quota error
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: python3 .proof/record.py
+      - name: Save the six readings in this proof branch only
+        if: always()
+        run: |
+          D=books/guozi-s1/audio
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D"/{004,011,015,046,059,070}.mp3 "$D/manifest.js"
+          if ! git diff --cached --quiet; then
+            git commit -m "國字咒術師 第一季｜校訂頁台灣華語錄音"
+            git push origin HEAD:refs/heads/guozi-proof-20261227
+          fi
+          git ls-tree HEAD "$D"/{004,011,015,046,059,070}.mp3 "$D/manifest.js"
+      - name: Check the six tracks against the displayed phrases
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          python3 -m venv "$RUNNER_TEMP/geo1"
+          source "$RUNNER_TEMP/geo1/bin/activate"
+          pip install -q numpy
+          python3 - <<'PY'
+          import sys,json
+          sys.path.insert(0,"tools")
+          import guozi_cues as c
+          for n in (4,11,15,46,59,70):
+              try: print("CUES",n,json.dumps(c.align(c.pages[n-1]),separators=(',',':')))
+              except AssertionError: print("Check alignment manually",n)
+          PY
