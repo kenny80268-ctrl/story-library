@@ -1,0 +1,143 @@
+<style>
+#proofBook{--ink:#fff8e6;--lit:#ffd287;--ash:#c8c5dc;width:min(1000px,95vw);max-width:95vw;max-height:94dvh;margin:auto;border-radius:20px;border:1px solid #b4a5f465;color:var(--ink);padding:0;background:radial-gradient(ellipse at 15% -30%,#453569,transparent 70%),#161a30;box-shadow:0 26px 100px #090a1ccf;font:16px/1.65 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;text-align:left;overscroll-behavior:contain}
+#proofBook::backdrop{background:#060a18ed;backdrop-filter:blur(5px)}
+#proofBook *{box-sizing:border-box}
+#proofBook h2,#proofBook h3,#proofBook p,#proofBook figure{margin:0}
+#proofBook h2,#proofBook h3{font-family:"Songti TC","Noto Serif CJK TC",serif;letter-spacing:.015em;color:var(--ink);font-weight:bold}
+#proofBook h2{font-size:clamp(21px,3.4vw,31px);line-height:1.35}
+#proofBook h3{font-size:clamp(19px,2.4vw,24px);margin:6px 0}
+#proofBook small,#proofBook figcaption{display:block;font-size:.83rem;color:var(--ash);font-weight:600;letter-spacing:.06em;line-height:1.6;margin-bottom:6px}
+#proofBook small,#proofBook figure+figure figcaption{color:var(--lit)}
+#proofBook .proofTop,#proofBook .proofFoot,#proofBook .proofSelect{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#proofBook .proofTop{padding:19px 25px 17px;border-bottom:1px solid #847d9b52}
+#proofBook .proofFoot{padding:16px 25px;border-top:1px solid #847d9b52;position:sticky;bottom:0;background:#171b30fa;box-shadow:0 -5px 22px #18163277}
+#proofBook .proofMain{padding:16px 25px 22px}
+#proofBook button,#proofBook select{cursor:pointer;min-height:44px;border:1px solid #9995bc6b;background:#282a46;border-radius:10px;color:var(--ink);font-family:inherit;font-size:15px;line-height:1.4;font-weight:600;padding:8px 14px}
+#proofBook select{min-width:0;max-width:100%;flex:1;line-height:1.5;font:inherit;font-weight:600}
+#proofBook button:focus-visible,#proofBook select:focus-visible{outline:3px solid var(--lit)}
+#proofBook button:hover{border-color:#ffe5a9}
+#proofBook button:disabled{opacity:.35;cursor:default}
+#proofBook #proofPlay{background:#ffd287;color:#271a29;border-color:#ffd287}
+#proofBook .proofSelect{margin:0 0 15px}
+#proofBook #proofTags{color:#c7bbee;font-size:.88rem;letter-spacing:.04em}
+#proofBook #proofNote{font-size:16px;color:#e9e7f6;line-height:1.65}
+#proofBook .proofCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:15px}
+#proofBook img{width:100%;height:auto;max-height:39dvh;object-fit:contain;border-radius:10px;background:#0f1426;display:block}
+#proofBook .proofCopy{padding:14px 16px;border-radius:12px;background:#262942;font:17px/1.75 system-ui,"PingFang TC",sans-serif;white-space:pre-line}
+#proofBook figure+figure .proofCopy{background:#322c46}
+#proofBook img+.proofCopy{margin-top:10px}
+#proofBook #proofClose{font-size:20px;line-height:1;padding:10px 14px}
+#proofBook .proofActions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#proofBook #proofIndex{color:var(--ash);font-variant-numeric:tabular-nums;font-size:14px}
+#back{color:var(--r-accent)!important}
+@media(max-width:640px){
+ #proofBook .proofMain,#proofBook .proofTop,#proofBook .proofFoot{padding:13px 14px}
+ #proofBook .proofCompare{grid-template-columns:1fr;gap:12px}
+ #proofBook #proofTags{font-size:13px}
+ #proofBook select{flex-basis:100%}
+ #proofBook .proofSelect{gap:6px}#proofBook button{padding:7px 9px;font-size:14px}
+ #proofBook .proofActions{gap:6px}#proofBook .proofFoot{gap:7px}
+ #proofBook .proofCopy{font-size:16px}
+ #proofBook #proofCover{display:none}
+}
+</style>
+<dialog id="proofBook" aria-labelledby="proofTitle">
+  <div class="proofTop"><div><small>奇想故事館　✦　校樣 02 / 08</small><h2 id="proofTitle">國字咒術師　第一季</h2></div><div class="proofActions"><button id="proofCover">從封面開始</button><button id="proofClose" aria-label="關閉對照">×</button></div></div>
+  <div class="proofMain">
+    <div class="proofSelect"><select id="proofPage" aria-label="跳到修訂頁"></select><span id="proofTags">37 頁修訂　·　30 張插圖　·　6 段新配音</span></div>
+    <p id="proofNote"></p>
+    <div class="proofCompare" aria-live="polite"><figure><figcaption>原本</figcaption><div id="proofBefore"></div></figure><figure><figcaption>修訂後</figcaption><div id="proofAfter"></div></figure></div>
+  </div>
+  <div class="proofFoot">
+    <div class="proofActions"><button id="proofPrev" aria-label="上一處修訂">‹</button><span id="proofIndex"></span><button id="proofNext" aria-label="下一處修訂">›</button></div>
+    <div class="proofActions"><button id="proofRead">看這頁</button><button id="proofPlay">▶ 聽改句</button></div>
+  </div>
+</dialog>
+<script>
+(()=>{
+const by=id=>document.getElementById(id);
+const dialog=by('proofBook'),sel=by('proofPage'),index=window.storyIndex;
+const originals=JSON.parse(by('proofOriginals').textContent);
+const pictures=JSON.parse(by('artdata').textContent);
+const edits={
+1:'黑板上的字消失，課本也變成空白。移除提前登場的辰辰。',
+3:'掉下來的書露出一張小紙條，拿掉正式信件的封蠟。',
+4:'墨球記不清封印怎麼打開，呼應後面逐漸恢復的記憶。',
+5:'三個金色法陣依序標出「勇、信、友」。朗讀時，光會繞著對應的字。',
+7:'同學們在教室歡呼，移除畫面左側的辰辰。',
+10:'字詞卡改為入學證上的「印章」。',
+11:'標題改為紀老師交給小宇的傳訊符。第七聲鐘響留在第 13 頁。字詞卡也改為「傳訊符」。',
+14:'字詞卡採用正文中的「分辨」。',
+15:'先說學院停下研究，等到第 47 頁再由舊報告說明原因。',
+17:'走廊只留下小宇、以安、阿哲和墨球。',
+18:'移除白板前多出的隊員，保留四座字庫塔。',
+20:'校門前的隊伍移除辰辰，保留紀老師和四位隊員。',
+21:'移除提前出現的辰辰。五座練習臺依次呈現火、水、木、金、心。',
+23:'兩張空白卡改為「河、冰、炎」三張字卡。可對照左側的三點水和二點水。',
+25:'阿哲鎖好練習箱，墨球抱住小盾牌。',
+33:'辰辰此時已經登場，這一關由星墨隊自己過橋。保留抱著字箱的墨球。',
+40:'金色眼睛亮起後，書上浮出「沈、言」兩個字。',
+46:'補寫無名師的白色面具，朗讀到這裡時，微光會沿面具閃過。',
+47:'拿掉墨球後方多出的女孩，辰辰仍在場。',
+53:'字詞卡改為「聲東擊西」。守衛前的藍髮少年換回負責確認出口的墨球。',
+55:'船尾由害怕落水的墨球大喊。保留小宇擋浪的盾牌。',
+56:'四個位置由四名隊員分別站好。朗讀時，四道金光從隊員的手邊匯合。',
+59:'五個成語，五道光。紙鶴把光送進書裡，右側換回墨球。',
+61:'墨球拿墨色鑰匙啟動舊記錄器，調整大小、眼睛和頭頂的捲毛。',
+63:'墨球在兩份指令前辨認自己的任務。朗讀到「白光」時，光會從墨球身旁亮起。',
+64:'保留墨球流淚的神情，調整大小和眼神。',
+65:'墨球把鑰匙交給紀老師。辰辰從地面傳訊，沒有加入地下小隊。',
+66:'三層地圖旁的辰辰換成墨球。',
+68:'阿哲核對道具，小宇照明，墨球在左側用筆記錄。',
+70:'第七聲響起後，螢幕上「勇」字的最後一撇消失了。',
+71:'面對白霧獸的是小宇、以安、阿哲和墨球。',
+72:'保留三張卡片，讓墨球的視線落在字卡上。',
+74:'調整墨球的眼睛和比例，保留四位隊員合力修復的畫面。',
+75:'讓墨球注視沈老師手中的兩張紙，統一外形。',
+77:'保留墨球自己握筆的笑容，調整比例、眼睛與捲毛。',
+79:'移除中央的沈老師，讓墨球站在小箱子上。辰辰已回到合照隊伍中。',
+80:'以安讀出地址，阿哲伸手翻看金色信封。'
+};
+const cue={4:4,11:0,15:10,46:2,59:0,70:5};
+const numbers=Object.keys(edits).map(Number),pages=index.source().pages;
+let current=59;
+for(const n of numbers)sel.add(new Option('第 '+n+' 頁　'+pages[n-1].title+(n in cue?'　✦ 新配音':''),n));
+function show(n){
+ current=n;sel.value=String(n);const old=originals[n],pos=numbers.indexOf(n);
+ by('proofNote').textContent=edits[n];
+ by('proofIndex').textContent=(pos+1)+' / '+numbers.length;
+ by('proofPrev').disabled=pos===0;by('proofNext').disabled=pos===numbers.length-1;
+ by('proofPlay').textContent=n in cue?'▶ 聽改句':'▶ 動態朗讀';
+ for(const [j,box] of [by('proofBefore'),by('proofAfter')].entries()){
+  box.replaceChildren();
+  if(old.art){const im=new Image();im.alt='第 '+n+' 頁'+(j?'修訂插圖':'原圖');im.src=j?pictures[n]:old.art;box.append(im)}
+  if(old.text){const block=document.createElement('div');block.className='proofCopy';block.textContent=old.text[j];box.append(block)}
+ }
+ dialog.scrollTop=0;
+}
+window.openProof=()=>{
+ by('stop').click();
+ const n=index.current();
+ show(n in edits&&!index.opening()?n:current);
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0
+};
+function move(delta){const n=numbers[numbers.indexOf(current)+delta];if(n)show(n)}
+function closeAndRead(n,play){
+ dialog.close();index.go(n,false);
+ if(play){
+   if(by('readerBody').classList.contains('text-mode'))by('viewMode').click();
+   document.querySelector('[data-mode="live"]').click();
+   const times=window.GUOZI_CUES[n-1],i=cue[n]||0;
+   index.playFrom(i?Math.max(0,times[i][1]/100-.11):0);
+ }
+}
+sel.onchange=()=>show(Number(sel.value));by('proofPrev').onclick=()=>move(-1);by('proofNext').onclick=()=>move(1);
+by('proofRead').onclick=()=>closeAndRead(current,false);by('proofPlay').onclick=()=>closeAndRead(current,true);
+by('proofCover').onclick=()=>closeAndRead(0,false);by('proofClose').onclick=()=>dialog.close();
+by('back').onclick=window.openProof;by('back').textContent='修訂對照';by('back').setAttribute('aria-label','修訂對照');
+by('next').addEventListener('focus',()=>{if(index.current()===80)by('next').textContent='回對照'});
+document.addEventListener('keydown',e=>{if(dialog.open&&e.target!==sel&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();move(e.key==='ArrowRight'?1:-1)}},true);
+index.go(59,false);window.openProof();
+})();
+</script>
