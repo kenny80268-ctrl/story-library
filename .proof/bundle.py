@@ -28,7 +28,7 @@ for n,(x,y) in enumerate(zip(before,after),1):
     if item:changes[n]=item
 assert len(changes)==37
 audio={}
-for f in (root/D/'audio').glob('*.mp3'):
+for f in sorted((root/D/'audio').glob('*.mp3')):
     key=f.stem if f.stem.startswith('open-') else str(int(f.stem))
     audio[key]='data:audio/mpeg;base64,'+base64.b64encode(f.read_bytes()).decode()
 assert len(audio)==89

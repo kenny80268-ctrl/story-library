@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 6
+          fetch-depth: 10
       - name: Validate the proof and reader inventory
         run: |
           node --check guozi-reader.js
@@ -22,7 +22,7 @@ jobs:
           python3 tools/build_offline.py --check
           git show 676c75e8d3230100817ed4dda886631897725f78:guozi_s1_full_color.html > "$RUNNER_TEMP/ori.html"
           python3 .proof/bundle.py . "$RUNNER_TEMP/ori.html" Guozi_S1_Review_02.html
-          echo '200e7d9557e8b2f186bf7010319725929777b45827307ca276ed2aa1d45a5aa5  Guozi_S1_Review_02.html' | sha256sum --check
+          echo 'e39321ab7265ead51ac6088324e05326b1ec3a547e8dc5e9cb56a65ba1511bea  Guozi_S1_Review_02.html' | sha256sum --check
       - name: Test all pages and real narration in Chrome without network access
         run: |
           python3 -m venv "$RUNNER_TEMP/s1"
