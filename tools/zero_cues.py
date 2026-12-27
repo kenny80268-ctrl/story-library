@@ -20,6 +20,9 @@ def measure(item):
     gaps = np.nonzero(np.diff(np.r_[False, rms<70, False]))[0].reshape(-1,2)
     # These three recordings have an unusually short pause inside a quotation.
     marks = [int(b) for a,b in gaps if b-a >= (6 if index in (36,52,95) else 11)]
+    # A 0.15 s pause after 你說 within the quoted phrase is not a new sentence.
+    if index==57 and "你說『沒有』的時候" in page["lines"][-2][1]:
+        marks=[m for m in marks if not 2515<=m<=2519]
     text = [s for _,line in page['lines'] for s in re.findall(r'.+?(?:[，。！？：；…、]+[」』]*|$)',line)]
     assert len(marks)==len(text)+2 and marks[0]<35 and abs(marks[-1]-len(x)/160)<2, (index,marks,text)
     assert ''.join(text)==''.join(line for _,line in page['lines'])
@@ -27,8 +30,18 @@ def measure(item):
 
 
 if __name__ == '__main__':
-    with ThreadPoolExecutor(4) as ex:
-        data = list(ex.map(measure,enumerate(pages,1)))
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--pages',nargs='+',type=int,help='Rebuild selected narration tracks and preserve all other measured cues.')
+    selected=parser.parse_args().pages
+    if selected:
+        data=json.loads((root/'cues.js').read_text().split('=',1)[1].strip().rstrip(';'))
+        assert len(data)==len(pages) and all(1<=n<=len(pages) for n in selected)
+        for n in selected:
+            data[n-1]=measure((n,pages[n-1]))
+    else:
+        with ThreadPoolExecutor(4) as ex:
+            data = list(ex.map(measure,enumerate(pages,1)))
     result = '// Each row ends in the duration. See tools/zero_cues.py.\nwindow.ZERO_CUES = [\n'
     result += ',\n'.join('  '+json.dumps(row,separators=(',',':')) for row in data)+'\n];\n'
     (root/'cues.js').write_text(result,encoding='utf8')

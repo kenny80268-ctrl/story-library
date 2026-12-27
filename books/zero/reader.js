@@ -10,11 +10,8 @@ const chapterOf = n => Math.max(0, Math.floor((n-1)/10));
 const heading = i => '第'+'一二三四五六七八九十'[i]+'章｜'+data.chapters[i];
 const cast={b:'阿澈',g:'小滿',s:'廣播',v:'紫巾婆婆',h:'爺爺'};
 function illustrate(n,p) {
-  const img=$('pageImage'), tile=(n-1)%20, sheet=Math.ceil(n/20);
-  img.style.setProperty('--col',tile%5);
-  img.style.setProperty('--row',Math.floor(tile/5));
-  $('plate').style.aspectRatio=!n?'2 / 3':(sheet===1||sheet===5)?'6 / 5':'1';
-  img.src=n?'books/zero/a'+sheet+'.webp':'books/zero/cover.webp';
+  const img=$('pageImage');
+  window.zeroPlates.mount(img,$('plate'),$('stillCues'),trackId(),motion?.live()||false);
   img.alt=p?'第 '+n+' 頁插畫，'+p.title:'阿澈舉起月牙車票，小滿捧著紅船，列車穿過海上巨鐘。';
 }
 const last = pages.length;
