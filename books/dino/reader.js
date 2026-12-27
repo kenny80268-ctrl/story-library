@@ -67,11 +67,7 @@ function store(){
     seen.length?{pet,seen,solved,fed,trail:trail.slice(-180),cards:discovered()}:{} }))}catch{warn()}
 }
 function pic(el,n,kind='a'){
-  el.classList.toggle('front',!n);
-  const i=n-1;
-  el.style.setProperty('--pic','url("'+new URL('books/dino/'+(n?kind+(1+Math.floor(i/16)):'cover')+'.webp',document.baseURI).href+'")');
-  el.style.setProperty('--pos',((i%4)*100/3)+'% '+(Math.floor((i%16)/4)*100/3)+'%');
-  return el;
+  return window.dinoPictures.mount(el,n,kind,pet,solved.includes(38),steps);
 }
 const tile=(n,kind='a')=>pic(make('span',null,'tile'),n,kind);
 const face=i=>tile(i+1,'z');
@@ -107,7 +103,7 @@ function album(){
   });
 }
 function partner(){
-  if(pet===null){popup('選一位旅伴',face(30),make('p','讀到第 4 幕，就能抱起一顆蛋。'));return}
+  if(pet===null){popup('選一位旅伴',tile(4),make('p','讀到第 4 幕，就能抱起一顆蛋。'));return}
   const [,title,i,skill,effect]=pals[pet], love=bond(), level=love>=4?3:love>=2?2:1;
   const head=make('div',null,'identity'), bio=make('div');
   bio.append(make('b',field[i][1]+'　Lv. '+level),make('small',['','剛孵化','探險助手','最佳拍檔'][level]),make('span','親密度 '+love+' / 6'));
@@ -212,6 +208,7 @@ function activity(){
   host.replaceChildren();
   if(task)host.append(make('h3',task.title),make('p',task.prompt));
   if(puzzles[page])puzzle(host);
+  if(page===38)window.dinoPictures.light($('picture'),solved.includes(38),steps);
   if(page===4){
     host.append(row(...pals.map(([egg,title],i)=>{
       const b=button(egg+(seen.includes(5+i)?' · '+title:''),()=>{pet=i;go(5+i)},'','egg'+i);

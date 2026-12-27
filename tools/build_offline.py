@@ -44,6 +44,7 @@ def assets():
     paths.update(f'books/starcrew/{n:03}.webp' for n in range(12))
     paths.update(f'books/starcrew/season/{n:03}.webp' for n in range(11,82))
     paths.update(f'books/island/a{n}.webp' for n in range(1,6))
+    paths.update(f'books/dino/plates/{c}.webp' for c in 'ABCDEFGHIJKLM')
     paths.update('books/dino/'+name+'.webp' for name in ('cover','a1','a2','a3','a4','z1','z2'))
     paths.update(f'books/zero/plates/{c}.webp' for c in 'ABCDEFGHIJKLMN')
     paths.update('books/zero/'+name+'.webp' for name in ('cover','a1','a2','a3','a4','a5'))
