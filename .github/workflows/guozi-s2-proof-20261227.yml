@@ -1,44 +1,36 @@
-name: 國字咒術師Ⅱ｜八頁校樣配音
+name: 國字咒術師Ⅱ｜離線校樣、80 頁動畫及朗讀對時
 on:
   push:
     branches: [guozi-s2-proof-20261227]
-    paths: ['.github/workflows/guozi-s2-proof-20261227.yml']
 permissions:
-  contents: write
-concurrency:
-  group: guozi-s2-proof-20261227
-  cancel-in-progress: false
+  contents: read
 jobs:
-  record:
-    if: github.ref == 'refs/heads/guozi-s2-proof-20261227' && github.repository == 'kenny80268-ctrl/story-library' && github.run_attempt == 1
+  proof:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Check approved pages, original cast and recording script
+        with:
+          persist-credentials: false
+          fetch-depth: 6
+      - name: Check the complete offline inventory and narrator tracks
         run: |
-          set -eu
-          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          test "$(git hash-object books/guozi-s2/book.js)" = 9643f8264b33068b8430a4a3d1e3641d70893af7
-          test "$(git hash-object tools/guozi_s2_cast.json)" = 94f66649b2aa580d3061c660c9625f83f0bd81a3
-          test "$(git hash-object tools/guozi_s2_audio.py)" = 93ef15b145cbdb388662a6b29016bcc7e5a5dd16
-          test "$(git hash-object tools/pronunciation_rules.py)" = 35c842ee575eab98633849a01834f0048771481b
-          test "$(git hash-object books/guozi-s2/audio/manifest.js)" = a28cb57621f5e2f9ee5387da18e4437262e43c1b
-          python3 .proof/record.py --plan
-      - name: Use existing East Asia F0 voices once and stop on errors
-        env:
-          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
-        run: python3 .proof/record.py
-      - name: Save verified recordings only to this proof branch
-        if: always()
+          node --check books/guozi-s2/book.js
+          node --check books/guozi-s2/sky.js
+          node --check books/guozi-s2/scenes.js
+          python3 tools/guozi_s2_audio.py --check
+          python3 tools/build_offline.py --check
+      - name: Reproduce the standalone proof and compare its bytes
         run: |
-          D=books/guozi-s2/audio
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$D"/{003,012,013,023,026,030,034,070}.mp3 "$D/manifest.js"
-          if ! git diff --cached --quiet; then
-            git commit -m "國字咒術師Ⅱ｜修訂頁錄音與時間點"
-            git push origin HEAD:refs/heads/guozi-s2-proof-20261227
-          fi
-      - name: Check every chapter, page and vocabulary recording
-        run: python3 tools/guozi_s2_audio.py --check
+          mkdir -p .proof/src
+          git archive 84b81ab79cd0c59e9cc6008d21303d895835df02 books/guozi-s2/book.js books/guozi-s2/art-v2 | tar -x -C .proof/src
+          cd .proof
+          python3 bundle.py
+          echo '88d2dedb4cde5bd513f4bfc86c5b258a24e164a740c59dc0968bc3dc8e9b0728  Guozi_S2_Review_03.html' | sha256sum -c
+          mv Guozi_S2_Review_03.html ../
+      - name: Exercise narration, controls, artwork, quizzes and standalone reader offline
+        run: |
+          python3 -m venv "$RUNNER_TEMP/s2"
+          source "$RUNNER_TEMP/s2/bin/activate"
+          pip install -q playwright
+          python -u .proof/qa.py
