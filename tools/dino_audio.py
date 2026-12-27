@@ -8,7 +8,19 @@ import time
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from xml.sax.saxutils import escape
-from pronunciation_rules import annotate
+from pronunciation_rules import annotate as _annotate
+
+def annotate(text):
+    line = _annotate(text)
+    for word, idx, phone in (
+        ("去還一隻恐龍", 1, "ㄏㄨㄢˊ"), ("去還恐龍", 1, "ㄏㄨㄢˊ"),
+        ("放映機轉了起來", 3, "ㄓㄨㄢˋ"), ("喀啦", 0, "ㄎㄚ"),
+        ("還亮著", 0, "ㄏㄞˊ"), ("一頭鑽進", 2, "ㄗㄨㄢ"),
+        ("一隻隻舉", 1, "ㄓ"), ("逾時", 0, "ㄩˊ")):
+        wrapped = f'<phoneme alphabet="sapi" ph="{phone}">{word[idx]}</phoneme>'
+        line = line.replace(word, word[:idx] + wrapped + word[idx+1:])
+    return line
+
 from xml.etree import ElementTree
 
 book = Path(__file__).resolve().parents[1] / "books/dino"
