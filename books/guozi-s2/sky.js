@@ -21,8 +21,8 @@ const names={x:'小宇',m:'墨球',y:'以安',a:'阿哲',c:'辰辰',t:'紀老師
 const roles=['',
  '--r','mmm','tmm','-a','-','cxa','xx','ww','xm','ss',
  'sxmss','s','ss','rx','sss','xx','aac','ysyu','ys','sf',
- 'c','fff','xcm','a','s','czs','m','ss','a','--',
- 'sm-a','k','ma-','x','ss','ss-s','hdh','hh','rrr','hs',
+ 'c','fff','xcms','a','s','czs','m','ss','a','--',
+ 'sm-a','k','ma-','xs','ss','ss-s','hdh','hh','rrr','hs',
  'gmg','sggs','g','g','am','cc','mm','cdcy','-g','rsxss',
  'g','-gg','ssg-','ssa','x-a','ss-','x','aa','ccgg','xxm',
  'xxm','rr','-mmf','fmf','xm','x','sxx','xx','xx','ssg',
@@ -64,12 +64,13 @@ const chapter=()=>Math.floor((state.page-1)/10);
 const current=()=>!state.chapterIntro&&pages[state.page-1]||null;
 const rate=()=>Number($('speed')?.value)||1;
 // Each story page owns an individual square WebP illustration.
+const revisedArt={"3":"7b26ecebfcc7","9":"175dec77de6a","13":"98e2fc5782b9","15":"7333d1237a69","18":"722a6caccba0","20":"742ed9ce626c","21":"bc12a52ecd94","28":"9556abfe410e","34":"0675d839c2cd","36":"36665748d484","40":"22b424d0ef93","46":"c165fe5a0d4e","48":"d29fc6aa8a44","55":"4a5e1ed07a7d","56":"b282afcbc2d0","63":"2d509e7998c0","64":"9228104f8104","78":"e3b261388f97","80":"3c9b9ade3935"};
 function picture(no){
  let ratio=.75,style='--x:0%;--y:0%;--w:100%;--h:100%',src='books/previews/guozi-s2.webp',alt='國字咒術師Ⅱ封面';
  if(no){
   if(!Number.isInteger(no)||no<1||no>80)throw new Error('Unknown story illustration: '+no);
   ratio=1;
-  src='books/guozi-s2/art-v2/'+String(no).padStart(3,'0')+'.webp';
+  src='books/guozi-s2/art-v2/'+String(no).padStart(3,'0')+'.webp'+(revisedArt[no]?'?v='+revisedArt[no]:'');
   alt='第 '+no+' 頁・'+pages[no-1].title;
  }
  frame.style.cssText='--ratio:'+ratio+';'+style;
