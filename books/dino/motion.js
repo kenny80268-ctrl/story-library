@@ -35,7 +35,7 @@ try{
   const saved=localStorage.getItem(key);
   if(buttons.some(b=>b.dataset.mode===saved))mode=saved
 }catch{}
-let scene=null, index=0, cues=[], targets=[], active=-1, visible=true, last=-1;
+let started=false,scene=null, index=0, cues=[], targets=[], active=-1, visible=true, last=-1;
 const run=frameClock(refresh);
 function highlight(i){
   if(i===active)return;
@@ -43,25 +43,30 @@ function highlight(i){
   targets[i]?.forEach(el=>el.classList.add('z-current'));
   active=i
 }
+function hideScene(){
+  canvas.hidden=true;
+  $('picture').classList.remove('cue-active');
+}
 function clear(){
-  run(false);canvas.hidden=true;last=-1;highlight(-1)
+  run(false);hideScene();last=-1;highlight(-1)
 }
 function canPaint(){
   return scene && mode==='live' && visible && !document.hidden && !reader.classList.contains('text-mode')
 }
 function refresh(){
-  if(!index || mode==='still' || !audio.hasAttribute('src') || !audio.readyState || audio.error || audio.ended)return clear();
+  $('picture').classList.toggle('before-clue',mode==='live' && !audio.ended && (!started||audio.currentTime===0));
+  if(!started || !index || mode==='still' || !audio.hasAttribute('src') || !audio.readyState || audio.error || audio.ended)return clear();
   const t=audio.currentTime;
   let i=-1;
   while(i+1<cues.length && cues[i+1][1]<=t*100+7)i++;
   highlight(i);
-  if(!canPaint()||t===0){canvas.hidden=true;return}
+  if(!canPaint()||t===0){hideScene();return}
   if(last===t&&!canvas.hidden)return;
-  scene(t);last=t;canvas.hidden=false
+  scene(t);last=t;canvas.hidden=false;$('picture').classList.add('cue-active')
 }
 function sync(){
   refresh();
-  run(Boolean(canPaint()&&!audio.paused&&!audio.ended&&audio.readyState>=2&&!audio.seeking))
+  run(Boolean(started&&canPaint()&&!audio.paused&&!audio.ended&&audio.readyState>=2&&!audio.seeking))
 }
 function applyMode(){
   for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
@@ -133,6 +138,8 @@ function task(){
   bind([host.querySelector('h3'),host.querySelector('p')].filter(Boolean),question)
 }
 function page(){
+  const changed=index!==Number(reader.dataset.scene);
+  if(changed)started=false;
   clear();
   index=Number(reader.dataset.scene);
   cues=window.DINO_CUES?.[index-1]||[];
@@ -151,6 +158,11 @@ const observer=new MutationObserver(records=>{
   else {task();applyMode()}
 });
 for(const id of ['lines','task'])observer.observe($(id),{childList:true});
+// Only a real audio start can arm the stage. Restoring a paused position cannot.
+audio.addEventListener('playing',()=>{if(!audio.paused && audio.hasAttribute('src'))started=true});
+audio.addEventListener('ended',()=>{started=false});
+audio.addEventListener('emptied',()=>{if(!audio.hasAttribute('src'))started=false});
+$('stop').addEventListener('click',()=>{started=false;clear();refresh()});
 for(const ev of ['playing','pause','loadeddata','seeked','seeking','ended','emptied','error','waiting'])audio.addEventListener(ev,sync);
 audio.addEventListener('timeupdate',()=>{if(!canPaint()||audio.paused||audio.ended)refresh()});
 document.addEventListener('visibilitychange',sync);

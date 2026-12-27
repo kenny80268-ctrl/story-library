@@ -1,44 +1,36 @@
-name: 恐龍島｜十三幕校樣配音
+name: 恐龍島｜上線前離線驗收與正式書架核對
 on:
   push:
     branches: [dino-proof-20261227]
-    paths: ['.github/workflows/dino-proof-20261227.yml']
 permissions:
-  contents: write
-concurrency:
-  group: dino-proof-20261227
-  cancel-in-progress: false
+  contents: read
 jobs:
-  record:
-    if: github.ref == 'refs/heads/dino-proof-20261227' && github.repository == 'kenny80268-ctrl/story-library' && github.run_attempt == 1
+  preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
-      - name: Check approved pages, original cast and recording script
+        with:
+          fetch-depth: 15
+          persist-credentials: false
+      - name: Verify complete library, cue code and narration without recording
         run: |
-          set -eu
-          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          test "$(git hash-object books/dino/story.js)" = b6fb07fac4267c894f8b1ef4f1a0b578c0e43686
-          test "$(git hash-object tools/dino_audio.py)" = 2ec2b3c531b7b5eccb74f793d70427638a2900d8
-          test "$(git hash-object tools/pronunciation_rules.py)" = 35c842ee575eab98633849a01834f0048771481b
-          test "$(git hash-object books/dino/audio/manifest.js)" = 5b172e5cc21fa9394e09cce1e623cdad212db203
-          test "$(git hash-object .proof/record.py)" = 6451dbc7f983bd27b59d82baee71dda9222261f5
-          python3 .proof/record.py --plan
-      - name: Use existing East Asia F0 voices once and stop on errors
-        env:
-          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
-        run: python3 .proof/record.py
-      - name: Save verified recordings only to this proof branch
-        if: always()
+          for f in books/dino/*.js; do node --check "$f"; done
+          python3 tools/dino_audio.py --check
+          python3 tools/build_offline.py --check
+      - name: Test an offline shelf update and playback in Chrome
         run: |
-          D=books/dino/audio
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$D"/{003,010,022,035,046,052,053,057,058,061,062,063,064}.mp3 "$D/manifest.js"
-          if ! git diff --cached --quiet; then
-            git commit -m "恐龍島｜十三幕原聲線錄音"
-            git push origin HEAD:refs/heads/dino-proof-20261227
-          fi
-      - name: Check all 64 story and ending recordings
-        run: python3 tools/dino_audio.py --check
+          python3 -m venv "$RUNNER_TEMP/dino5"
+          source "$RUNNER_TEMP/dino5/bin/activate"
+          pip install -q playwright
+          python -u .proof/check.py
+  pages-readback:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compare Pages responses with the approved version after publication
+        run: python3 -u .proof/pages.py
