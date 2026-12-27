@@ -45,6 +45,7 @@ def assets():
     paths.update(f'books/starcrew/season/{n:03}.webp' for n in range(11,82))
     paths.update(f'books/island/a{n}.webp' for n in range(1,6))
     paths.update('books/dino/'+name+'.webp' for name in ('cover','a1','a2','a3','a4','z1','z2'))
+    paths.update(f'books/zero/plates/{c}.webp' for c in 'ABCDEFGHIJKLMN')
     paths.update('books/zero/'+name+'.webp' for name in ('cover','a1','a2','a3','a4','a5'))
     for book, first, last in (('zero',1,102),('dino',1,64), ('mist',1,54), ('guozi-s1',1,80), ('starcrew',1,80), ('island',1,82)):
         src = 'audio-catalog.js' if book == 'mist' else f'books/{book}/audio/manifest.js'

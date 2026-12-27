@@ -34,7 +34,7 @@ window.zeroMotion = function(fromPhrase){
     if(modes.some(b=>b.dataset.mode===saved))mode=saved;
   }catch{}
   const draw=createTheatre(canvas,img);
-  let index=0,track=0,marks=[],parts=[],active=-1,lastTime=-1,visible=true,events=null;
+  let began=false,index=0,track=0,marks=[],parts=[],active=-1,lastTime=-1,visible=true,events=null;
   const change=i=>{
     if(i===active)return;
     parts[active]?.forEach(el=>el.classList.remove('z-current'));
@@ -46,10 +46,10 @@ window.zeroMotion = function(fromPhrase){
   }
   function allowed(){
     return mode==='live'&&visible&&!document.hidden&&!$('readerBody').classList.contains('text-mode')
-      &&img.complete&&img.naturalWidth>0&&img.getAttribute('src')==='books/zero/a'+Math.ceil(index/20)+'.webp'
+      &&img.complete&&img.naturalWidth>0&&Number(img.dataset.plateId)===track
   }
   function refresh(){
-    if(!index||!audio.hasAttribute('src')||audio.error||audio.readyState<1||audio.ended||mode==='still')return clear();
+    if(!began||!index||!audio.hasAttribute('src')||audio.error||audio.readyState<1||audio.ended||mode==='still')return clear();
     const t=audio.currentTime;
     let k=-1;
     while(k+1<parts.length&&marks[k+1]<=t+.075)k++;
@@ -63,7 +63,16 @@ window.zeroMotion = function(fromPhrase){
     refresh();
     run(Boolean(index&&!audio.paused&&!audio.ended&&audio.readyState>=2&&allowed()))
   }
+  function alignPlate(){
+    if([11,20,65,78,93,98].includes(track)){
+      window.zeroPlates.mount(img,$('plate'),$('stillCues'),track,mode==='live'&&!audio.ended);
+      lastTime=-1;
+    }
+  }
+  audio.addEventListener('ended',alignPlate);
+  audio.addEventListener('play',alignPlate);
   function switchMode(){
+    alignPlate();
     modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
     $('cueHint').textContent=mode==='still'?'安靜看圖，也能聽配音':mode==='eco'?'只標示正在讀的句子':'點句子重聽';
     $('paragraphs').classList.toggle('z-read',mode!=='still');
@@ -119,7 +128,7 @@ window.zeroMotion = function(fromPhrase){
     events=window.zeroChoreography(track,pieces,marks);
   }
   function page(n,id,p,recorded){
-    clear();index=recorded?n:0;track=id;marks=[];parts=[];events=null;
+    began=false;clear();index=recorded?n:0;track=id;marks=[];parts=[];events=null;
     $('listenModes').hidden=!index;
     if(!index)return;
     marks=window.ZERO_CUES[id-1].map(cs=>cs/100);
@@ -128,6 +137,8 @@ window.zeroMotion = function(fromPhrase){
     bind(p);switchMode()
   }
   img.addEventListener('load',sync);
+  audio.addEventListener('playing',()=>{if(!audio.paused&&audio.hasAttribute('src'))began=true});
+  audio.addEventListener('emptied',()=>{if(!audio.hasAttribute('src'))began=false});
   for(const ev of ['playing','pause','loadeddata','seeked','seeking','ended','emptied','error'])audio.addEventListener(ev,sync);
   audio.addEventListener('timeupdate',()=>{if(mode!=='live'||audio.paused||!visible||$('readerBody').classList.contains('text-mode'))refresh()});
   document.addEventListener('visibilitychange',sync);
@@ -137,6 +148,6 @@ window.zeroMotion = function(fromPhrase){
   if('IntersectionObserver' in window){
     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe($('plate'))
   }
-  return {page,clear}
+  return {page,clear:()=>{began=false;clear()},live:()=>mode==='live'}
 };
 

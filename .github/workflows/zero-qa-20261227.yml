@@ -1,0 +1,34 @@
+name: 第零號月台｜圖文、動畫、離線朗讀校樣
+on:
+  push:
+    branches: [zero-proof-20261227]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 15
+      - name: Check complete inventory, narration and animation code
+        run: |
+          for f in books/zero/*.js;do node --check "$f"; done
+          python3 tools/zero_audio.py --check
+          python3 tools/build_offline.py --check
+      - name: Reproduce the offline review document and compare bytes
+        run: |
+          mkdir -p .proof/src
+          git archive b8b9fc8737544a8c6ec1fd2b19ab78f48b541eea books/zero/story.js | tar -x -C .proof/src
+          cd .proof
+          python3 bundle.py
+          echo '2282d6baae4166e954d04c24eacb63155ab3e361cca786e856e566c07a118a1d  Zero_Review_04.html' | sha256sum -c
+          mv Zero_Review_04.html ../
+      - name: Play both readers offline in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zero4"
+          source "$RUNNER_TEMP/zero4/bin/activate"
+          pip install -q playwright
+          python -u .proof/qa.py

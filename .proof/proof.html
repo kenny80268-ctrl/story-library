@@ -1,0 +1,136 @@
+<style>
+#proofBook{--ink:#fff8e6;--lit:#ffd287;--ash:#c2d7df;width:min(1000px,95vw);max-width:95vw;max-height:94dvh;margin:auto;border-radius:20px;border:1px solid #9cdace65;color:var(--ink);padding:0;background:radial-gradient(ellipse at 15% -30%,#205364,transparent 70%),#0c202c;box-shadow:0 26px 100px #090a1ccf;font:16px/1.65 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;text-align:left;overscroll-behavior:contain}
+#proofBook::backdrop{background:#060a18ed;backdrop-filter:blur(5px)}
+#proofBook *{box-sizing:border-box}
+#proofBook h2,#proofBook h3,#proofBook p,#proofBook figure{margin:0}
+#proofBook h2,#proofBook h3{font-family:"Songti TC","Noto Serif CJK TC",serif;letter-spacing:.015em;color:var(--ink);font-weight:bold}
+#proofBook h2{font-size:clamp(21px,3.4vw,31px);line-height:1.35}
+#proofBook h3{font-size:clamp(19px,2.4vw,24px);margin:6px 0}
+#proofBook small,#proofBook figcaption{display:block;font-size:.83rem;color:var(--ash);font-weight:600;letter-spacing:.06em;line-height:1.6;margin-bottom:6px}
+#proofBook small,#proofBook figure+figure figcaption{color:var(--lit)}
+#proofBook .proofTop,#proofBook .proofFoot,#proofBook .proofSelect{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#proofBook .proofTop{padding:19px 25px 17px;border-bottom:1px solid #847d9b52}
+#proofBook .proofFoot{padding:16px 25px;border-top:1px solid #847d9b52;position:sticky;bottom:0;background:#102734fa;box-shadow:0 -5px 22px #18163277}
+#proofBook .proofMain{padding:16px 25px 22px}
+#proofBook button,#proofBook select{cursor:pointer;min-height:44px;border:1px solid #75abbb6b;background:#16394a;border-radius:10px;color:var(--ink);font-family:inherit;font-size:15px;line-height:1.4;font-weight:600;padding:8px 14px}
+#proofBook select{min-width:0;max-width:100%;flex:1;line-height:1.5;font:inherit;font-weight:600}
+#proofBook button:focus-visible,#proofBook select:focus-visible{outline:3px solid var(--lit)}
+#proofBook button:hover{border-color:#ffe5a9}
+#proofBook button:disabled{opacity:.35;cursor:default}
+#proofBook #proofPlay{background:#ffd287;color:#271a29;border-color:#ffd287}
+#proofBook .proofSelect{margin:0 0 15px}
+#proofBook #proofTags{color:#abdfd7;font-size:.88rem;letter-spacing:.04em}
+#proofBook #proofNote{font-size:16px;color:#f5f2e8;line-height:1.65}
+#proofBook .proofCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:15px}
+#proofBook canvas{width:100%;height:auto;max-height:39dvh;object-fit:contain;border-radius:10px;background:#0a1c26;display:block}
+#proofBook .proofCopy{padding:14px 16px;border-radius:12px;background:#183240;font:17px/1.75 system-ui,"PingFang TC",sans-serif;white-space:pre-line}
+#proofBook figure+figure .proofCopy{background:#153f47}
+#proofBook canvas+.proofCopy{margin-top:10px}
+#proofBook #proofClose{font-size:20px;line-height:1;padding:10px 14px}
+#proofBook .proofActions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#proofBook #proofIndex{color:var(--ash);font-variant-numeric:tabular-nums;font-size:14px}
+#back{color:var(--r-accent)!important}
+@media(max-width:640px){
+ #proofBook .proofMain,#proofBook .proofTop,#proofBook .proofFoot{padding:13px 14px}
+ #proofBook .proofCompare{grid-template-columns:1fr;gap:12px}
+ #proofBook #proofTags{font-size:13px}
+ #proofBook select{flex-basis:100%}
+ #proofBook .proofSelect{gap:6px}#proofBook button{padding:7px 9px;font-size:14px}
+ #proofBook .proofActions{gap:6px}#proofBook .proofFoot{gap:7px}
+ #proofBook .proofCopy{font-size:16px}
+ #proofBook #proofCover{display:none}
+}
+#proofBook .jumpProof{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 13px}
+#proofBook .jumpProof button{min-height:34px;background:transparent;padding:5px 10px;font-size:14px;border-radius:18px;color:#c6e3df}
+#proofBook .jumpProof button[aria-pressed=true]{border-color:#ffc977;color:#ffda94;background:#ffd28012}
+#proofBook .proofSelect{margin-bottom:10px}
+#proofBook .proofCopy{font-size:16px;line-height:1.68}
+#proofBook .proofMain{padding-bottom:18px}
+#proofBook #proofNote{min-height:2.4em}
+#proofBook #proofTitle{font-size:clamp(19px,3.4vw,29px)}
+#proofBook canvas{height:auto;max-height:36dvh}
+@media(max-width:640px){#proofBook .jumpProof{display:none}#proofBook .proofTop{flex-wrap:nowrap}#proofBook .proofCopy{font-size:15px}#proofBook #proofIndex{font-size:13px}#proofBook .proofFoot{padding:9px 10px}}
+</style>
+<dialog id="proofBook" aria-labelledby="proofTitle">
+  <div class="proofTop"><div><small>奇想故事館　✦　校樣 04 / 08</small><h2 id="proofTitle">第零號月台｜消失的13分鐘</h2></div><div class="proofActions"><button id="proofCover">從封面開始</button><button id="proofClose" aria-label="關閉對照">×</button></div></div>
+  <div class="proofMain">
+    <div class="proofSelect"><select id="proofPage" aria-label="跳到修訂頁"></select><span id="proofTags">12 頁改文　·　9 頁新配音　·　3 個結局</span></div>
+    <div class="jumpProof" aria-label="快速對照"><button data-jump="11">六道刮痕</button><button data-jump="57">舉起的手</button><button data-jump="64">重新裁切</button><button data-jump="78">包子落下</button><button data-jump="94">三拍空白</button><button data-jump="100">小滿</button><button data-jump="101">爺爺</button><button data-jump="102">全車接力</button></div>
+    <p id="proofNote"></p>
+    <div class="proofCompare" aria-live="polite"><figure><figcaption>原本</figcaption><div id="proofBefore"></div></figure><figure><figcaption>改成</figcaption><div id="proofAfter"></div></figure></div>
+  </div>
+  <div class="proofFoot">
+    <div class="proofActions"><button id="proofPrev" aria-label="上一處修訂">‹</button><span id="proofIndex"></span><button id="proofNext" aria-label="下一處修訂">›</button></div>
+    <div class="proofActions"><button id="proofRead">看這頁</button><button id="proofPlay">▶ 聽改句</button></div>
+  </div>
+</dialog>
+<script>
+(()=>{
+const by=id=>document.getElementById(id);
+const dialog=by('proofBook'),sel=by('proofPage'),index=window.storyIndex;
+const originals=JSON.parse(by('proofOriginals').textContent);
+const edits=window.proofNotes, pictures=window.proofArt;
+const cue={9:2,11:5,24:4,54:6,57:0,70:0,93:6,94:0,100:5};
+const numbers=Object.keys(edits).map(Number),pages=[...ZERO.pages,...ZERO.alternates];
+let current=57,epoch=0;
+for(const n of numbers)sel.add(new Option((n<100?'第 '+n+' 頁':'結局 '+(n-99))+'　'+pages[n-1].title+(n in cue?'　✦ 新配音':''),n));
+async function show(n){
+ const token=++epoch;
+ current=n;sel.value=String(n);const old=originals[n]||{},pos=numbers.indexOf(n);
+ by('proofNote').textContent=edits[n];
+ by('proofIndex').textContent=(pos+1)+' / '+numbers.length;
+ by('proofPrev').disabled=pos===0;by('proofNext').disabled=pos===numbers.length-1;
+ by('proofPlay').textContent=n in cue?'▶ 聽改句':'▶ 動態朗讀';
+ for(const b of dialog.querySelectorAll('[data-jump]'))b.setAttribute('aria-pressed',String(+b.dataset.jump===n));
+ dialog.scrollTop=0;
+ const work=[by('proofBefore'),by('proofAfter')].map(async(box,j)=>{
+   box.replaceChildren();
+   const g=zeroPlates.geometry(n,false,!j),file=g.url.split('?')[0];
+   const can=document.createElement('canvas');
+   can.width=900;can.height=g.ratio==='1'?900:750;
+   can.setAttribute('role','img');can.setAttribute('aria-label',pages[n-1].title+(j?'　修訂圖':'　原圖'));
+   box.append(can);
+   if(old.text){
+      const block=document.createElement('div');block.className='proofCopy';block.textContent=old.text[j];box.append(block);
+   }
+   const im=new Image();im.src=pictures[file];
+   await im.decode();
+   if(token!==epoch)return;
+   const c=can.getContext('2d');
+   c.save();if(g.mirror){c.translate(can.width,0);c.scale(-1,1)}
+   c.drawImage(im,g.x*im.naturalWidth,g.y*im.naturalHeight,g.w*im.naturalWidth,g.h*im.naturalHeight,0,0,can.width,can.height);
+   c.restore();if(j)zeroPlates.annotate(c,n,false);
+   can.dataset.ready=n;
+ });
+ await Promise.all(work)
+}
+window.openProof=()=>{
+ by('stop').click();
+ const n=index.current()+(index.current()===100?index.record().rail.pick:0);
+ show(n in edits?n:current);
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0
+};
+function move(delta){const n=numbers[numbers.indexOf(current)+delta];if(n)show(n)}
+function closeAndRead(n,play){
+ dialog.close();
+ if(n>=100)index.record().rail.pick=n-100;
+ index.go(Math.min(n,100));
+ if(by('readerBody').classList.contains('text-mode'))by('viewMode').click();
+ if(play){
+   document.querySelector('[data-mode="live"]').click();
+   const i=cue[n],from=i===undefined?0:Math.max(0,ZERO_CUES[n-1][i]/100-.12);
+   window.proofSpeak(from);
+ }else if(n>0)document.querySelector('[data-mode="still"]').click();
+}
+sel.onchange=()=>show(Number(sel.value));
+for(const b of dialog.querySelectorAll('[data-jump]'))b.onclick=()=>show(Number(b.dataset.jump));
+by('proofPrev').onclick=()=>move(-1);by('proofNext').onclick=()=>move(1);
+by('proofRead').onclick=()=>closeAndRead(current,false);by('proofPlay').onclick=()=>closeAndRead(current,true);
+by('proofCover').onclick=()=>closeAndRead(0,false);by('proofClose').onclick=()=>closeAndRead(current,false);
+const brand=document.querySelector('a.brand');if(brand)brand.onclick=e=>{e.preventDefault();window.openProof()};
+by('back').onclick=window.openProof;by('back').textContent='修訂對照';by('back').setAttribute('aria-label','修訂對照');
+document.addEventListener('keydown',e=>{if(dialog.open&&e.target!==sel&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();move(e.key==='ArrowRight'?1:-1)}},true);
+index.go(57);window.openProof();
+})();
+</script>
