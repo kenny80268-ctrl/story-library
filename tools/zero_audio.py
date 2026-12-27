@@ -38,6 +38,8 @@ def plan():
         parts = []
         for role, text in chunks:
             voice, params = roles[role]
+            if i == 68:  # normalized nested quotation, same reading as the original
+                text = text.replace("『去接你啦』","去接你啦")
             text = annotate(text.replace("「","").replace("」",""))
             if params:
                 text = f'<prosody {params}>{text}</prosody>'
