@@ -24,7 +24,7 @@ jobs:
           git archive b8b9fc8737544a8c6ec1fd2b19ab78f48b541eea books/zero/story.js | tar -x -C .proof/src
           cd .proof
           python3 bundle.py
-          echo '2282d6baae4166e954d04c24eacb63155ab3e361cca786e856e566c07a118a1d  Zero_Review_04.html' | sha256sum -c
+          echo '888d6fe991f1c42d6842acdb165832669f0451435794feccb6a82371d81257c5  Zero_Review_04.html' | sha256sum -c
           mv Zero_Review_04.html ../
       - name: Play both readers offline in Chrome
         run: |

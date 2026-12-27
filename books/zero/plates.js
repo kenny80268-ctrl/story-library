@@ -109,7 +109,7 @@ window.zeroPlates=(()=>{
         c.quadraticCurveTo(13,-5,18,3);c.quadraticCurveTo(22,11,30,3);c.quadraticCurveTo(37,-5,48,5);c.stroke();c.restore();
         notch(211,519,.68,-.128);break;
       case 20:
-        c.save();c.translate(143,396);c.rotate(-.3);c.fillStyle='#f8eedb';c.fillRect(-88,-12,176,24);
+        c.save();c.translate(137,337);c.rotate(-.222);c.fillStyle='#f8eedb';c.fillRect(-105,-12,210,24);
         if(!live)type('買 粽 子',0,1,16,'#4b5061');c.restore();break;
       case 32:
         bird();stamp('查無此站',242,257,-.175,40);

@@ -73,6 +73,7 @@ with sync_playwright() as pw:
   const ev=(n,k)=>scores[n].events.find(row=>row[1]===k);
   if(ev(94,'strike')[0]!==15.12||Math.abs(ev(94,'strike')[0]+Number(ev(94,'strike')[5])-17.99)>.001||ev(94,'arc')[0]!==17.99)throw Error('third beat');
   if(ev(65,'letter')[0]!==10.53||ev(78,'flying')[0]!==18.35||ev(98,'sink')[0]!==9.08||ev(98,'standing')[0]!==10.78||ev(98,'ring')[0]!==17.74)throw Error('scene onset');
+  if(ev(65,'glow')[0]!==12.43||scores[48].events.filter(e=>e[1]==='conduct').map(e=>e[0]).join(',')!=='6.82,9.7,12.51')throw Error('prop timing');
   return [cues,questions,drawn,finalTiles.size];
  }''',answers)
  print('PASS 100 pages and alternate pages. Phrases, solved clues, anchored effects and endings',counts)

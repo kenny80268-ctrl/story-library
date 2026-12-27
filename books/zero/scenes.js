@@ -456,7 +456,7 @@ function createTheatre(canvas,atlas) {
     const z=t-a,f=z/d;
     if(z<=0||f>=1)return;
     const hold=['letter','six','flying','sink','standing','strike','beamRed','catWait','release'].includes(kind);
-    const s=kind==='release'?1:hold?ramp(z,0,.12):span(z,0,d,Math.min(.37,d*.22)),u=ramp(f,.06,.85);
+    const s=kind==='release'||kind==='conduct'?1:hold?ramp(z,0,.12):span(z,0,d,Math.min(.37,d*.22)),u=ramp(f,.06,.85);
     layer(0,0,0,1,s);
     switch(kind){
       case 'six':case 'letter':{
@@ -466,15 +466,26 @@ function createTheatre(canvas,atlas) {
         c.restore();break
       }
       case 'conch':{
-        layer(x,y,arg==='down'?1.25*u:-.23+.15*sin(z*2),1);
-        const metal=grad(0,-14,0,14,'#a76530','#fff4b3','#b56d1c','#7d4425');
-        draw('M-36 4 Q-28 -1 -12 -6 Q6 -13 24 -18 L27 10 Q-1 17 -36 4Z',metal,'#754224',.8);
-        for(let j=0;j<5;j++){
-          const r=3+2.8*j;
-          oval(-23+8*j,2,r*.56,r,metal,'#88401d',.7,-.21)
+        // The full shell is already in the drawing. Follow the mouth and
+        // trace its spiralling ridges with light, without adding a new prop.
+        if(arg==='down'){
+          const q=1.1*tau*.5*u-.4;
+          c.beginPath();c.arc(x,y,29,-.4,q);paint(null,'#ffe6a4',1.7);
+          const tx=x+29*cos(q),ty=y+29*sin(q);
+          layer(tx,ty,q);draw('M-4 -3 L0 5 L4 -3Z',light);star(0,0,4);done()
+        }else{
+          const a=arg==='ear' ? .74:-.64;
+          layer(x,y,a);
+          for(let j=0;j<6;j++){
+            const v=ramp(u,j*.137,.14+j*.137);
+            if(v){
+              c.beginPath();c.ellipse(-27+8*j,0,3+1.55*j,4+1.14*j,-.07,Math.PI,Math.PI+v*3.1);
+              paint(null,'#ffdc8499',1)
+            }
+          }
+          star(-27+48*u,-6,5+2*sin(z*6));lightAt(18,0,22,'#ffb341',.42*u);done()
         }
-        oval(24,-2,8,16,'#794324','#ffe29a',2,.13);
-        oval(23,-1,4,11,'#45281a','#c08735',.8,.13);star(17,-13,6);done();break
+        break
       }
       case 'flying':{
         // Leave the steamer only after the cart refuses to move.
@@ -505,11 +516,27 @@ function createTheatre(canvas,atlas) {
         break
       }
       case 'conduct':{
-        const angle=arg==='rest'?1.57*ramp(z,0,.6):arg==='up'?1.12*(1-ramp(z,.05,.8)):1.5*ramp(z,.08,.54);
-        layer(x,y,angle,1);
-        const metal=grad(-8,0,7,0,'#7b6559','#d7e1e9','#fff8de','#a39b8e','#594e45');
-        draw('M-2 -28 L-4 20 Q0 27 4 20 L2 -28Z',metal,'#573f2c',.9);
-        oval(0,-35,9.3,14,metal,'#605345',.8);oval(-2,-37,4,9,null,'#fff9d5',.68);star(4,-42,4.5);done();break
+        // Rotate the painted spoon around the index finger, in the square
+        // illustration's own coordinates. Keep the handle under the thumb.
+        const {x:X,y:Y,w,h}=window.zeroPlates.geometry(48);
+        const W=atlas.naturalWidth||atlas.width,H=atlas.naturalHeight||atlas.height;
+        const down=arg==='up' ? .35*(1-ramp(f,0,.3)):arg==='rest'?1.57+(2.02-1.57)*(1-ramp(f,0,.13)):2.02*ramp(f,0,.31);
+        const turn=arg==='up'?down:Math.max(0,down-.547);
+        layer(0,0);c.scale(307.2/365,256/365);
+        const clip=path('M177 46 L183 49 L193 35 Q208 29 212 10 Q210 -1 198 4 Q184 12 184 28 Z');
+        function sample(dx){
+          c.save();c.clip(clip);
+          c.drawImage(atlas,X*W,Y*H,w*W,h*H,dx,0,365,365);c.restore()
+        }
+        sample(37);c.translate(180,48);c.rotate(turn);c.translate(-180,-48);sample(0);
+        star(197,19,3+1.7*sin(z*5),.85);done();break
+      }
+      case 'cord':{
+        const tip=ramp(f,0,.44);
+        layer(x,0);
+        line(0,0,0,y*tip,'#fece83b3',1.45);star(0,y*tip,5);
+        if(tip>.94){lightAt(0,y+8,20,'#ffbf64',.43);stars(0,y+6,13,z,.72)}
+        done();break
       }
       case 'chime':watch(x,y,z,arg,true);break;
       case 'beamRed':{
@@ -751,16 +778,16 @@ const zeroScore = {
   15:'dust;咿呀 wheel 214 235 3.6;推車 steam 207 98 4;花生 steam 227 80 3;想家 steam 166 54 3;坐下來 bun 206 75 2.6',
   16:'dust;黃光 glow 257 65 4.2;湯匙 spoon 241 110 2.1;又亮 beam 248 52 3.2;反射 silver 216 80 2.8',
   17:'sea:149;白船 silver 215 95 2;轉彎 ring 157 178 4;撞上 tap 106 170 2;細字 glow 126 167 3;護在 heart 127 156 2.1',
-  18:'dust;伸出 glow 118 95 2;紅繩 rope 94 48 5.3;自己 arc 201 129 2;廣播 arc 258 53 2;沒有 arc 79 76 2.2',
+  18:'dust;伸出 glow 118 95 2;紅繩 cord 94 58 5.3;自己 arc 201 129 2;廣播 arc 258 53 2;沒有 arc 79 76 2.2',
   19:'rain;霧氣 silver 132 88 2.1;長浪 wave 153 90 4.1;車尾 glow 99 90 2.4;月牙 glow 73 224 2.6;鉛筆 trace 150 232 2.5 1',
-  20:'sun;白邊 ink 83 173 6.3 買粽子;藍面 note 148 207 5.3 去車尾，找小滿;旋轉 swirl 221 97 7;散開 silver 74 170 3;抓得 note 147 204 2.6 小滿',
+  20:'sun;白邊 ink 83 173 6.3 買粽子;藍面 note 148 207 5.3 去車尾，找小滿;旋轉 swirl 221 97 7;散開 silver 74 144 3;抓得 note 147 204 2.6 小滿',
 
   21:'rain;一長兩短 wave 208 61 4.3;一筆 silver 200 50 2.4;尾巴 tap 203 109 2.3;噴嚏 arc 213 91 2.3',
   22:'sun;銀粉 silver 101 136 2.6;上一趟 swirl 222 86 3;海苔 glow 89 148 2.2;書包 paw 47 203 3;打了個嗝 cat 248 244 2.3',
   23:'rain;她的票 glow 141 140 2.8;長浪 wave 143 142 3.7;這個記號 silver 175 146 2.3;畫到 route 149 219 3',
   24:'dust;縫隙 paw 124 224 3;蹲下 steam 87 161 3;出場 arc 243 82 2.4;車尾 note 129 205 2.5 車尾;二十二分 time 241 190 3.3 22;看戲 heart 81 110 2.3',
   25:'dust;一籠 steam 137 91 4.3;金黃 glow 193 116 3;舔了 paw 96 207 2.3;海螺 silver 165 132 4;小站 bird 92 62 2',
-  26:'dust;海螺 conch 103 102 3.6;眉毛 arc 161 74 2;鬍子 wind 142 117 3;沙沙 arc 111 117 3;回音 arc 98 114 3',
+  26:'dust;海螺 conch 103 102 3.6 ear;眉毛 arc 161 74 2;鬍子 wind 142 117 3;沙沙 arc 111 117 3;回音 arc 98 114 3',
   27:'rain;試音 arc 148 49 3;噴嚏 wind 152 47 2.5;噓 dot 63 124 1.8 1;再聽 arc 147 47 3',
   28:'sea:181;隧道 beam 65 108 3.3;黃光 glow 64 104 3.7 44;轉身 wind 173 124 2;細縫 door 153 149 3',
   29:'dust;地板 paw 50 211 3;鉛筆 silver 44 193 2;小門 door 190 138 3;口香糖 arc 91 70 2.6',
@@ -785,7 +812,7 @@ const zeroScore = {
   45:'dust;一滴水 glow 146 109 2.3;好長 arc 152 112 3.3 1.6;震動 ring 147 119 2.4;安靜 silver 147 107 1.8;多長 signal 153 214 2.2 L',
   46:'rain;隧道 wind 78 121 2.4;燈光 beam 238 32 3.7;銅鈴 bell 249 119 2.7;叮叮 signal 151 219 2.9 SSL;空位 trace 102 219 2 2',
   47:'sea:168;海橋 glow 262 104 2.4;喀啦 arc 233 117 2.6;四聲 signal 143 178 3.3 SSSS;混淆 wind 115 88 2.6;安靜 silver 90 141 2',
-  48:'dust;指揮棒 silver 168 25 2;茶杯 tap 237 212 2;^湯匙舉起 conduct 140 120 2.87 up;落下 conduct 140 120 2.2;橫過來 conduct 128 120 6.9 rest;停了一拍 dot 123 174 2 1;站得 signal 154 222 3 SSL',
+  48:'dust;指揮棒 silver 168 25 2;茶杯 tap 237 212 2;^湯匙舉起 conduct 140 120 2.88 up;^湯匙落下 conduct 140 120 2.81;^湯匙橫過來 conduct 128 120 7.35 rest;停了一拍 dot 123 174 2 1;站得 signal 154 222 3 SSL',
   49:'sun;小耳島 bird 158 50 2.4;鼻子 spoon 81 134 2;包子 steam 139 204 3.5;裂開 heart 198 183 2.3;揮旗 flag 64 134 2.5',
   50:'dust;木珠 silver 101 110 2.7;一長兩短 signal 94 161 4.3 LSS;兩短一長 signal 214 161 4.1 SSL;旗子 flag 60 96 2.2;鈴聲 bell 249 94 2.6;空位 glow 155 111 2.2',
 
@@ -804,7 +831,7 @@ const zeroScore = {
   62:'sun;一半的飯 glow 110 111 2.5;貓食 paw 45 200 2.4;三個人 signal 159 212 2.8 SSS;對不起 heart 159 98 2;一半了 silver 176 121 2.2',
   63:'dust;銅海螺 glow 167 165 2.8;開信 mail 123 198 3;轉過來 conch 173 165 3 down;沙沙 wind 171 144 2.6;我也會怕 arc 227 109 2.3',
   64:'dust;尾巴 wind 154 204 2.4;三圈 tap 141 209 2.3;紅信 mail 177 189 3;濕濕 drip 198 205 2.5;貓口水 paw 90 184 2.2',
-  65:'sun;白得 silver 97 106 3;海螺 conch 175 136 3.3;沙沙 wind 156 132 2;^幾行藍字 letter 90 111 13;小滿 glow 43 92 1.8;收好 bag 221 173 2.6',
+  65:'sun;白得 silver 97 106 3;海螺 conch 175 136 3.3;沙沙 wind 156 132 2;^幾行藍字 letter 90 111 13;^「小滿 glow 43 92 1.8;收好 bag 221 173 2.6',
   66:'rain;退休 silver 102 81 2;揮旗 flag 120 145 2;迷路 wave 213 170 2.5;出過島 wind 167 117 3;皮箱 bag 126 194 4;發抖 arc 126 210 2.4',
   67:'dust;船放進 ring 149 212 3;紅船 glow 124 197 2;白船 white 227 192 3;兩艘船 pair 166 198 5;敢出門 heart 167 105 2.5',
   68:'sun;月牙票 silver 92 129 2.7;普通車票 glow 225 125 2.4;小耳到 seal 179 185 3 小耳到學園前;接他 pair 159 204 3;去接你 ink 150 198 2.7 去接你啦',
