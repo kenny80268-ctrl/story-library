@@ -18,11 +18,12 @@ jobs:
       - name: Verify recordings and assemble the proof without network media
         run: |
           for f in books/mist/*.js app.js catalog.js reader-v2.js; do node --check "$f"; done
-          python3 tools/mist_bonus_audio.py --check
           python3 .proof/build.py
           python3 -m venv "$RUNNER_TEMP/mist8"
           source "$RUNNER_TEMP/mist8/bin/activate"
-          pip install -q playwright
+          pip install -q playwright imageio-ffmpeg
+          ln -s "$(python -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())')" "$VIRTUAL_ENV/bin/ffmpeg"
+          python tools/mist_bonus_audio.py --check
       - name: Exercise the self-contained proof in offline Chrome
         run: |
           source "$RUNNER_TEMP/mist8/bin/activate"
