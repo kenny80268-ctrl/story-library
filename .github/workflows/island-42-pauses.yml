@@ -1,0 +1,63 @@
+name: 無人島｜第 42 頁逐字停頓
+on:
+  push:
+    branches: [island-proof-20261228]
+    paths: ['.github/workflows/island-42-pauses.yml']
+permissions:
+  contents: write
+concurrency:
+  group: island-proof-20261228-audio
+  cancel-in-progress: false
+jobs:
+  record:
+    if: github.ref == 'refs/heads/island-proof-20261228' && github.repository == 'kenny80268-ctrl/story-library' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the cast and page 42 only
+        run: |
+          set -eu
+          test "$(git hash-object books/island/story.js)" = baecb28d81c0f2478e86caf108358c616a541bd7
+          test "$(git hash-object tools/island_audio.py)" = ec3faebf665d404004179ea0da77743bf0b076be
+          test "$(git hash-object tools/pronunciation_rules.py)" = 35c842ee575eab98633849a01834f0048771481b
+          test "$(git hash-object books/island/audio/manifest.js)" = c3029e0f8161622e5b675e28799dc40be5c6d1bc
+          python3 tools/island_audio.py --validate
+      - name: Record only these takes on the existing East Asia F0 voice resource
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: |
+          python3 - <<'PY'
+          import sys,json,time
+          from xml.etree.ElementTree import fromstring
+          sys.path.insert(0,'tools')
+          import island_audio as a
+          todo=[(n,b,h) for n,b,h in a.plan() if a.saved.get(n)!=h]
+          assert [int(n) for n,b,h in todo]==[42]
+          assert sum(len(''.join(fromstring(b).itertext())) for n,b,h in todo)==97
+          # One request per take. Stop immediately on quota or service errors.
+          def stop_retry(delay):
+              raise RuntimeError('Stopped at the first speech service limit or failure')
+          a.time=type('SingleTry',(),{'sleep':staticmethod(stop_retry)})
+          for n,b,h in todo:
+              start=time.monotonic()
+              body=a.render(b)
+              assert a.valid(body) and len(body)>50000
+              (a.out/f'{int(n):03}.mp3').write_bytes(body)
+              a.saved[n]=h
+              a.manifest.write_text(a.prefix+json.dumps(a.saved,indent=2)+';\n')
+              print('Verified track',n,len(body),flush=True)
+              time.sleep(max(0,4.5-(time.monotonic()-start)))
+          PY
+      - name: Keep only completed recordings in this proof branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add books/island/audio/042.mp3 books/island/audio/manifest.js
+          if ! git diff --cached --quiet; then
+            git commit -m "無人島｜奶奶的倒話逐字分開"
+            git push origin HEAD:refs/heads/island-proof-20261228
+          fi
+      - name: Verify all 82 tracks without synthesis
+        run: python3 tools/island_audio.py --check
