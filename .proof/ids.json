@@ -20,11 +20,11 @@
  "books/island/plates/F.webp": "d46b436a9280ae3a97091f3444b6712591134dc6",
  "books/island/plates/G.webp": "e88f3e296a3f4145f2f136bcddcc795f38bb1b82",
  "books/island/reader.js": "459301bc7285c3a56c03d314a89dec6d211196a7",
- "books/island/scenes.js": "dc1aa17a3dea03b79ac8775c4552897817f726ae",
+ "books/island/scenes.js": "f2b9d3003eac9246c519897f8c3bb7fb461f03cc",
  "books/island/story.js": "baecb28d81c0f2478e86caf108358c616a541bd7",
- "island.html": "812122bffc6959a19dfa6302b8cf3774bc51b0d1",
+ "island.html": "1c0ef857e7452c8b1a4a022f0bfb60646023879f",
  "tools/build_offline.py": "1c2218639bd1a950a0cbd5ba0defe88afa44438f",
  "tools/island_audio.py": "ec3faebf665d404004179ea0da77743bf0b076be",
  "tools/island_cues.py": "be22df16acc2584d94d4e696f39ee97f471029ee",
- "offline-library.json": "b548470e5e8b5bc8802df39fb2c88ee586ae5325"
+ "offline-library.json": "c21b8c55f5ee9ae8b7c5e0884eb71ea9b345fa84"
 }

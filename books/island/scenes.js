@@ -402,6 +402,44 @@ function paint(c){
         for(let j=-5;j<=5;j++)line([0,0,j*1.5,-8+j*j*.24],white,.48);
         halo(0,0,9,gold,.42);break
       }
+      case 'crew':{
+        // A folded paper hull with one waving passenger, never an empty boat.
+        // The distant boats cross the two clear bands of sky above and below the fixed fleet.
+        const f=u*u*(3-2*u)*.19+u*.81,roll=sin(t*2.2+a*.17);
+        c.translate(a*f,b*f+roll*1.6);
+        c.scale(h,h);c.rotate(-.1+.042*roll);c.globalAlpha*=.91;
+        const edge='#514069',skin=['#ffc692','#e7a16f','#f1b988'][d],hair=['#4c3241','#352738','#713f33'][d],coat=['#d5842c','#4687a2','#cb4854'][d];
+        line([-18,-3,2,-10,18,-4,10,6,-10,6,-18,-3],pale,.77,'#a4c6f2');
+        if(d===1)oval(-6,-12,3.1,2.9,hair,edge,.6);
+        c.save();c.translate(1,-6);c.rotate(roll*.08);
+        line([-6,5,-4,-3,2,-4,5,4],edge,.55,coat);
+        oval(-.8,-9,6,6.1,hair,edge,.7);
+        oval(.8,-8,4.8,5,skin,edge,.55);
+        c.beginPath();c.moveTo(-5,-7);
+        c.quadraticCurveTo(-4,-17,4,-12);c.lineTo(6,-10);c.lineTo(2,-11);
+        c.lineTo(2,-10);c.lineTo(.7,-11);c.quadraticCurveTo(-1,-9,-5,-7);shape(hair);
+        for(const k of [0,4])dot(k,-7.8,.57,edge);
+        oval(2,-5.9,1,1.04,'#a73949');dot(-2.4,-6.5,.78,'#ec855f');
+        c.translate(3.6,-1);c.rotate(.53+sin(t*5+d)*.34);
+        line([0,1,0,-3],edge,3.7);line([0,1,0,-3],coat,2.85);
+        line([0,-3,0,-6],skin,2.12);dot(0,-6,1.61,skin);c.restore();
+        line([-18,-3,8,6,-10,6,-18,-3],pale,.94,'#cbecff');
+        line([-11,6,18,-4,10,6,-11,6],pale,.99,'#729dd9');
+        line([-6,5,9,1,4,5],white,.68);
+        c.beginPath();c.arc(-6,1.85,1.58,.2,5.8);shape(null,'#65a4d3',.7);
+        twinkle(18,-4,1.1+.8*roll);break
+      }
+      case 'penmarks':{
+        for(let j=0;j<7;j++){
+          const f=smooth(u*8-j);if(!f)break;
+          const x=6.2*sin(1.9*j),y=j*3.75;
+          c.save();c.translate(x*.2,-y);
+          c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(2*f,-5*f,9*f,-8.1*f);
+          shape(null,'#26457a',1.9);shape(null,'#fff2bb',.79);
+          twinkle(f*9,-f*8,2.6*sin(f*PI)+.3);c.restore()
+        }break
+      }
+
       case 'mound':{
         for(let i=0;i<41;i++){
           const z=rand(i+12),q=clamp(u*1.35-.3*z);
@@ -658,14 +696,14 @@ const scenes={
 65:'sun;0 glow 174 79 2 24;1 arc 175 79 3 33 .42;2 dots 160 80 2 3;3 ping 164 68 2 9 b;3.5 ping 180 65 2 10 g;4 ping 169 96 2 11;5 travel 82 160 2 67 -44 16;6 drip 161 40 2 34 3;7 steps 149 109 2 3 10 -7;8 shell 175 80 2 21;9 wave 174 84 2 30 170',
 66:'sun;0 arc 135 111 2 31 .68;1 travel 103 96 2 32 17 9 b;1.66 glow 135 112 2 20 b;2 travel 117 139 3 20 -28 7 g;2.61 leaf 136 117 2 14;3 spin 135 113 2 30 1.3;4 gust 132 110 2 -76 26;5 wave 135 112 3 32 22;6 ping 137 109 2 17;7 lamp 132 111 3 74 -43 24 b',
 67:'sky;0 spark 102 57 3 70;1 lamp 102 12 3 2 110 51;2 spark 46 58 3 37 b;2.42 spark 168 55 3 33;3 glow 34 164 1.9 20 r;3.33 glow 101 173 1.9 20 b;3.66 glow 166 165 1.9 20;4 signal 100 174 2 2 b;5 travel 105 168 3 46 -120 34;6 dots 56 44 2 3 a 45;6.3 line 56 44 2 90 0;7 glow 145 45 2 17;8 arc 105 12 2 18 .6;9 glass 34 164 2.2 23 1;9.2 glass 100 175 2.2 24 -1;9.4 glass 167 165 2.2 22 1;10 lamp 101 59 2 90 0 14;11 glow 189 60 2 11',
-68:'sky;0 gust 22 47 2 123 -13;1 floattrail 35 71 3.4;1.1 floattrail 105 60 3.3;1.2 floattrail 151 85 3.3;1.35 floattrail 86 104 3;1.5 floattrail 28 127 3;1.6 floattrail 133 134 2.7;2 glow 42 61 1.7 13;3 spark 117 43 2 13;3.32 glow 164 65 1.5 14;4 glow 95 92 1.7 18;5 signal 114 68 1.64 2;6 wave 101 74 2 21 -19;7 wave 101 74 1.32 22 -26;8 wave 101 74 1.4 26 -31;9 wave 101 74 2.3 33 -24;9.32 heart 93 69 1.8 6;10 travel 105 74 2 75 -49 12',
+68:'sky;0 gust 22 47 2 123 -13;1 crew -13 188 7.8 230 -33 .7 0;1.22 crew -12 27 8.8 226 -27 .35 1;1.47 crew -16 203 7.9 230 -21 .87 2;1 floattrail 35 71 3.4;1.1 floattrail 105 60 3.3;1.2 floattrail 151 85 3.3;1.35 floattrail 86 104 3.3;1.5 floattrail 28 127 3;1.6 floattrail 133 134 2.7;2 glow 42 61 1.7 13;3 spark 117 43 2 13;3.32 glow 164 65 1.5 14;3.65 crew -19 165 6.8 240 -30 .49 1;4 glow 95 92 1.7 18;5 signal 114 68 1.64 2;6 wave 101 74 2 21 -19;7 wave 101 74 1.32 22 -26;8 wave 101 74 1.4 26 -31;9 wave 101 74 2.3 33 -24;9.32 heart 93 69 1.8 6;10 travel 105 74 2 75 -49 12',
 69:'wood;0 spark 81 23 2 21;1 gust 10 27 2 137 -4;2 glow 158 12 2.1 18 b;3 dew 152 -14 2.6;4 spark 80 24 2.4 18;5 signal 77 24 1 1;6 feather 109 22 3 -24 47;7 glow 142 85 2 17;8 lamp 179 79 2 -32 28 14;9 signal 81 24 2.2 3;10 steps 102 184 3 4 6 -13;11 heart 114 148 2 6;12 wave 90 21 2 22 22;13 spark 80 23 2 16',
 70:'wood;0 heart 145 90 2 8;1 wave 127 70 2 17 181;2 signal 129 71 .82 1 g;3 signal 129 71 1.2 2 g;4 gust 14 17 3 153 2;5 leaf 31 60 2 20;6 path 126 175 2 45 -5 5;7 bud 155 76 3 27;9 glow 120 89 3 18;10 wave 118 76 2 17 18;11 wave 46 122 2 17 -30;12 notes 112 135 2 25 39',
 71:'sun;0 glow 40 119 2 19;1 travel 33 134 3 126 1 4;2 path 17 114 2.6 48 2 15;3 drawcircle 89 123 1.5 12;3.38 drawcircle 115 123 1.5 12;4 wave 111 114 2 15 -92;5 ping 101 122 2 19;6 signal 100 119 1.5 2;7 glow 164 123 2 21;8 spark 164 123 2 27;9 line 140 153 2 54 0;10 feather 176 96 2 -21 37',
 72:'sun;0 spark 82 105 2 25;1 travel 46 92 3 129 -7 3;2 heart 141 62 2 6;3 path 80 168 1.4 48 -6 7;4 dots 92 179 1.8 2 a 37;5 feather 84 80 2 -24 30;5.4 glow 114 117 2.7 18;6 dish 115 116 3.17;7 wave 107 96 1.9 19 15;8 foam 76 62 2 24 13',
 73:'night;0 travel 133 1 2 -60 33 0;1 glow 117 156 2 17;2 travel 184 8 1.6 -63 41 1;2.47 travel 176 16 1.5 -41 28 0;3 wave 114 143 2 17 -20;4 gull 37 24 3 130 -3 9 .57;5 spark 146 30 2 24;6 flag 12 145 2 47 20 r;7 signal 178 115 2 2;8 feather 109 76 2 -6 45;9 wave 112 143 2 26 -21',
-74:'night;0 glow 146 12 2 18 b;1 gust 18 90 3 141 -23;2 ping 95 125 2 19;3 path 20 117 2.6 59 19 7;4 path 127 135 2.3 20 -26 4;5 feather 152 65 3 -28 41;6 open 99 151 2.9;7 glow 102 154 2 15;8 line 84 147 2 29 -2;9 heart 99 143 2 8',
-75:'dusk;0 glow 43 48 2 14;1 ping 24 18 1.45 8;1.18 ping 44 12 1.4 8;1.36 ping 66 18 1.4 8;2 gust 75 52 2.3 112 -14;3 glow 43 48 2.2 19;4 feather 103 41 2.2 23 49;5 wave 39 126 1.5 19 -27;6 dots 71 101 2 2;7 signal 46 127 1 1;8 signal 89 143 1 1;9 wave 100 72 2 15 -45',
+74:'night;0 glow 146 12 2 18 b;1 gust 18 90 3 141 -23;2 ping 95 125 2 19;3 path 20 117 2.6 59 19 7;4 penmarks 127 138 2.25;5 feather 152 65 3 -28 41;6 open 99 151 2.9;7 glow 102 154 2 15;8 line 84 147 2 29 -2;9 heart 99 143 2 8',
+75:'dusk;0 glow 43 48 2 14;1 ping 24 18 1.45 8;1.18 ping 44 12 1.4 8;1.36 ping 66 18 1.4 8;2 gust 111 88 2.3 89 -13;3 glow 43 48 2.2 19;4 feather 103 41 2.2 23 49;5 wave 39 126 1.5 19 -27;6 dots 71 101 2 2;7 signal 46 127 1 1;8 signal 89 143 1 1;9 wave 100 72 2 15 -45',
 76:'sea:151;0 glow 137 94 2 16;1 spark 134 93 2 16;2 ping 144 92 1.5 10;3 line 107 107 2 46 -9;4 gust 86 25 3 111 -10;5 signal 91 93 1 1;6 signal 124 100 1 1;7 feather 175 56 2 -8 42;8 feather 105 37 2 9 39;9 wave 125 66 2 21 166;10 heart 114 80 3 7;11 glow 157 135 2 21;12 feather 173 73 3 -11 42;13 dots 114 98 2 2;15 glow 136 95 3 16',
 77:'night;0 glow 143 27 2 15;2 gust 186 50 3 -147 -19;3 burst 53 53 1.6 17;4 wave 145 29 1.5 16 142;5 burst 145 31 1.45 32;6 spark 134 35 2 28;7 heart 141 48 2 8;8 gull 28 110 3.5 130 -90 33 1.14;9 travel 63 98 2 67 -59 20;10 wave 144 30 3 25 166;11 travel 149 30 3 -125 37 33;12 travel 16 66 3 161 -34 -31',
 78:'sea:52;0 glow 31 22 2 22;1 signal 31 22 1.3 1;2 lamp 31 22 3 153 -5 31;3 signal 185 49 2 2;4 lamp 185 49 3 -149 -26 11;5 flag 112 158 2.85 37 -15 r;5.5 travel 149 144 1.6 28 -32 -6;6 path 99 175 2 33 -11 -5;7 bow 132 164 3 17;7.6 spark 132 164 1.25 12',

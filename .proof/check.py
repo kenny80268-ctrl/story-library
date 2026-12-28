@@ -107,7 +107,7 @@ with sync_playwright() as pl:
    delete log.solved[74];
    return [cueCount,rendered,news]
  }""")
- check(result==[973,1004,23],result)
+ check(result==[973,1008,23],result)
  print('Offline Chrome, all 80 pages and three ending variants. Cues, actions and revised pictures',result)
  for n,i in [(19,4),(31,9),(42,4),(46,6),(75,2),(79,10)]:
   page(n)
