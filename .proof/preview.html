@@ -1,0 +1,140 @@
+<style>
+#proof{--brass:#ffc978;--ice:#a4dada;--faint:#aabed1;--cloud:#f9f5e9;--edge:#375167;background:#101f30;color:var(--cloud);font-family:"PingFang TC","Microsoft JhengHei",sans-serif;max-width:1150px;width:calc(100% - 30px);padding:0;max-height:94dvh;border:1px solid #49637a;border-radius:20px;box-shadow:0 20px 70px #0009;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#59788c transparent;line-height:1.6}
+#proof::backdrop{background:#030c16de;backdrop-filter:blur(9px)}
+#proof *{box-sizing:border-box}
+#proof :is(button,select){font:inherit;font-size:15px;background:#1d364c;color:var(--cloud);border:1px solid var(--edge);padding:8px 14px;border-radius:10px;min-height:42px;cursor:pointer;margin:0;white-space:nowrap;max-width:100%}
+#proof :is(button,select):hover,#proof button[aria-pressed=true]{border-color:var(--brass);color:var(--brass);background:#283c49}
+#proof button:focus-visible,#proof select:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+#proof button.prim{color:#122337;background:var(--brass);border-color:transparent;font-weight:800}
+#proof .ph,#proof .pf,#proof .pr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#proof .ph{background:linear-gradient(126deg,#17364c 0,#132c42 70%,#1e3747);padding:17px 24px;border-bottom:1px solid var(--edge);justify-content:space-between}
+#proof .ph .pr{margin-left:auto}#proof .ph button{padding:5px 12px}
+#proof .folio,#proof .soft,#proof .label{font-weight:600;letter-spacing:.055em;color:var(--ice);font-size:14px}
+#proof .folio{color:var(--brass);letter-spacing:.105em;font-size:13px;margin:0}
+#proof .soft{color:var(--faint);font-size:13px;letter-spacing:0;font-weight:400}
+#proof h2{font:700 clamp(22px,3vw,29px)/1.38 "Noto Serif TC","Songti TC",serif;text-align:left;margin:2px 0;letter-spacing:.045em;color:#fff8e7}
+#proof .inner{padding:16px 24px 18px}#proof .pr{justify-content:flex-start;gap:8px}
+#proof .skip{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+#proof .skip button{min-height:34px;padding:4px 11px;font-size:14px;border-radius:20px}
+#proof .mainrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#proof .field{border:1px solid var(--edge);background:#162a3b;border-radius:13px;overflow:hidden;min-width:0}
+#proof .field:last-child{background:#172e3b;border-color:#437077}
+#proof .tagline{padding:9px 14px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#proof .tagline button{padding:4px 11px;min-height:35px;font-size:14px}
+#proof .field:first-child .label{color:#ced9e5}#proof .field:last-child .label{color:#ffd48a}
+#proof .art{position:relative;overflow:hidden;aspect-ratio:848/418;background:#102336;border:none;cursor:zoom-in}
+#proof .art img{position:absolute;left:-7.901%;top:-43.78%;width:115.92%;height:auto;max-width:none;margin:0;display:block;border-radius:0}
+#proof .art.bonus{aspect-ratio:3/2}#proof .art.bonus img{left:0;top:0;width:100%}
+#proof .mainrow.single{grid-template-columns:1fr}
+#proof .mainrow.single .art{max-width:850px;margin:auto}
+#proof .mainrow.zoomed{grid-template-columns:1fr}
+#proof .mainrow.zoomed .art{cursor:zoom-out}
+#proof .field p{font-size:16px;letter-spacing:.02em;text-align:left;padding:11px 15px;margin:0;color:#d9e6ed;line-height:1.75;white-space:pre-line}
+#proof .field p.copy{font-size:18px;line-height:1.8;color:#fff8e7;background:#0717254d;border-top:1px solid var(--edge)}
+#proof .field p[hidden],#proof [hidden]{display:none!important}
+#proof .memo{display:grid;grid-template-columns:max-content 1fr;gap:12px;padding:14px 0 0;text-align:left;font-size:15px;color:#c8dce7}
+#proof .memo b{color:var(--ice)}#proof .pf{position:sticky;bottom:0;border-top:1px solid var(--edge);background:#0e2033;padding:14px 24px;justify-content:space-between}
+#proof .smallprint{margin-top:9px;line-height:1.6}#proof button:disabled{opacity:.44}
+#proof .step{font-size:14px;font-variant-numeric:tabular-nums;color:#c8d6e3}
+body:has(#proof[open]){overflow:hidden}
+#proof #listenMsg{color:#f6dbaf}#proof #listenMsg:empty{display:none}
+#proof #pfSelect{width:min(33vw,275px);text-overflow:ellipsis}
+#back{color:var(--r-accent)!important}
+@media(max-width:740px){#proof .mainrow{grid-template-columns:1fr}#proof .ph,#proof .pf,#proof .inner{padding:12px}#proof .ph .pr{margin:0;width:100%}#proof #pfSelect{width:auto;min-width:0;flex:1}#proof .pf{gap:7px;justify-content:flex-start}#proof .pf .pr{gap:6px}#proof .pf button{padding:6px 10px}#proof .pf .step{font-size:12px}#proof .field p.copy{font-size:17px}#proof .mainrow.zoomed .art{aspect-ratio:1/1;overflow:auto}#proof .mainrow.zoomed .art img{width:235.2%;top:-43.78%;left:-16%}#proof .mainrow.zoomed .art.bonus img{width:150%;top:0;left:0}#proof .memo{display:block}#proof .memo b{display:block}#proof .skip{gap:6px}#proof .skip button{font-size:13px}#proof{width:calc(100% - 14px);max-height:96dvh}#proof .pf{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+</style>
+<dialog id="proof" aria-labelledby="pfHeading">
+ <div class="ph">
+  <div><div class="folio">霧鎮怪奇事件簿　／　校樣 08</div><h2 id="pfHeading"></h2><div id="pfMeta" class="soft"></div></div>
+  <div class="pr"><select aria-label="切換校樣" id="pfSelect"></select><button id="pfResume" title="回到目前閱讀的頁面">回讀本</button></div>
+ </div>
+ <div class="inner">
+  <div class="skip" id="pfShort"></div>
+  <div class="mainrow" id="pfCards"></div>
+  <div class="memo"><b id="pfLabel">跟著朗讀看</b><span id="pfNote"></span></div>
+  <div class="soft smallprint" id="pfTip"></div><div class="soft" id="listenMsg" role="status"></div>
+ </div>
+ <div class="pf">
+  <div class="pr"><button id="pfPrev" aria-label="上一處修訂">‹ 上一處</button><span class="step" id="pfPos"></span><button id="pfNext" aria-label="下一處修訂">下一處 ›</button></div>
+  <div class="pr"><button id="pfStart">從封面讀</button><button id="pfGo">看這一頁</button><button id="pfPlay" class="prim">▶ 聽這一段</button></div>
+ </div>
+</dialog>
+<script>
+(()=>{
+ const docs=window.proofNotes,labels=docs.map(([k])=>k),get=id=>document.getElementById(id),box=get('proof'),cards=get('pfCards'),list=get('pfSelect');
+ let key='49',player=new Audio(),active=null,until=0;
+ const item=(tag,cls,val)=>{const el=document.createElement(tag);el.className=cls;if(val)el.textContent=val;return el};
+ function stamp(k){return k==='Q'?'第 32 頁後':k.startsWith('B')?'番外 '+k.slice(1):'第 '+k+' 頁'}
+ for(const [k,note] of docs){const opt=item('option','',stamp(k)+'　'+note.title);opt.value=k;list.add(opt)}
+ const quick={'5':'六點整','21':'班級照','Q':'站名卡','33':'十三張卡','40':'魚乾暗號','41':'父女重逢','49':'最後一線','51':'海邊','B1':'番外錄音','B4':'番外合照'};
+ for(const k of ['5','21','Q','33','40','41','49','51','B1','B4']){
+  const b=item('button','',quick[k]);b.dataset.goto=k;b.onclick=()=>show(k);get('pfShort').append(b)
+ }
+ function hush(){
+  player.pause();if(active){active.textContent=active.dataset.title;active.setAttribute('aria-pressed','false')}
+  active=null;get('listenMsg').textContent=''
+ }
+ player.ontimeupdate=()=>{if(active&&player.currentTime>=until)hush()};player.onended=hush;
+ function listen(btn,old){
+  const same=active===btn;hush();if(same)return;
+  const entry=docs[labels.indexOf(key)][1],clip=entry.clips[old?0:1];until=clip[1];
+  active=btn;btn.textContent='■ 停止';btn.setAttribute('aria-pressed','true');
+  player.src=proofFile((old?'old/':'')+'audio/'+(key==='B1'?'bonus-1':key.padStart(3,'0'))+'.mp3');
+  player.currentTime=clip[0];player.play().catch(e=>{if(e.name!=='AbortError'){hush();get('listenMsg').textContent='請再點一次朗讀，或用瀏覽器開啟校樣。'}})
+ }
+ function show(k){
+  hush();key=k;const at=labels.indexOf(k),note=docs[at][1],isB=k.startsWith('B'),isArt=!!note.before;
+  list.value=k;get('pfHeading').textContent=note.title;
+  get('pfMeta').textContent=[stamp(k),isArt?'插圖':'',note.old?(k==='Q'?'關卡說明':'文字與配音'):'',!isB&&k!=='Q'?'動態朗讀':''].filter(Boolean).join('　·　');
+  get('pfPos').textContent=(at+1)+' / '+docs.length;
+  get('pfNote').textContent=note.motion;get('pfLabel').textContent=k==='Q'?'調查桌':isB?'驗收重點':'跟著朗讀看';
+  get('pfTip').textContent=(isArt?'點圖可放大。':'')+'讀本左上角「對照」可回到這裡。校樣已開放番外和全部關卡，不會改動書架進度。';
+  for(const b of box.querySelectorAll('[data-goto]'))b.setAttribute('aria-pressed',String(k===b.dataset.goto));
+  cards.className='mainrow';cards.replaceChildren();
+  for(const old of [true,false]){
+   const section=item('section','field'),head=item('div','tagline');
+   head.append(item('strong','label',old?'原本':'改成'));section.append(head);
+   if(note.clips){const b=item('button','',old?'▶ 聽原句':'▶ 聽新句');b.dataset.title=b.textContent;b.id=old?'pfOld':'pfNew';b.onclick=()=>listen(b,old);head.append(b)}
+   if(isArt){
+    const frame=item('div','art'+(isB?' bonus':'')),im=item('img','');
+    im.src=proofFile((old?'old/':'')+(isB?'bonus/scene-4.webp':k.padStart(3,'0')+'.webp'));
+    im.alt=(old?'原圖　':'修訂圖　')+note.title;
+    frame.setAttribute('role','button');frame.setAttribute('aria-label','放大或縮小'+im.alt);frame.tabIndex=0;
+    frame.onclick=()=>{cards.classList.toggle('zoomed');frame.scrollIntoView({block:'center'})};
+    frame.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();frame.click()}};
+    frame.append(im);section.append(frame,item('p','',old?note.before:note.after))
+   }
+   if(note.old)section.append(item('p','copy',old?note.old:note.new));
+   cards.append(section)
+  }
+  get('pfGo').textContent=k==='Q'?'看第 32 頁':isB?'讀番外':'看這一頁';
+  get('pfPlay').textContent=k==='Q'?'開啟調查桌':isB?'▶ 聽這一頁':note.old?'▶ 聽改動段落':'▶ 看線索動畫';
+  box.scrollTop=0
+ }
+ function jump(n){
+  hush();box.close();stopVoice();autoStory=false;setPage(n)
+ }
+ function enter(playing){
+  const k=key,note=docs[labels.indexOf(k)][1];jump(k==='Q'?32:k.startsWith('B')?51:Number(k));
+  if(k==='Q'){if(playing)document.querySelector('#mistBar [data-mc=start]').click();return}
+  if(k.startsWith('B')){
+   window.proofBonus(k==='B1'?0:3);
+   if(playing)document.querySelector('#mistDesk [data-mc=readBonus]').click();
+   return
+  }
+  if(playing){
+   document.querySelector('#listenModes [data-mode=live]').click();
+   const ix=note.cue??note.moment;
+   playAi(Math.max(0,MIST_CUES[Number(k)][ix][1]/100-.09));
+  }
+ }
+ function open(k){stopVoice();if(!box.open)box.showModal();show(labels.includes(k)?k:key)}
+ get('pfPrev').onclick=()=>show(labels[(labels.indexOf(key)+labels.length-1)%labels.length]);
+ get('pfNext').onclick=()=>show(labels[(labels.indexOf(key)+1)%labels.length]);
+ get('pfGo').onclick=()=>enter(false);get('pfPlay').onclick=()=>enter(true);get('pfStart').onclick=()=>jump(1);
+ get('pfResume').onclick=()=>{hush();box.close()};list.onchange=()=>show(list.value);
+ box.addEventListener('close',hush);
+ const back=get('back');back.textContent='‹ 對照';back.setAttribute('aria-label','回到校樣對照');back.onclick=()=>open(String(storyIndex.current()));
+ get('pdf').textContent='校樣 PDF';window.reviewHome=()=>open(String(storyIndex.current()));
+ open('49')
+})();
+</script>
