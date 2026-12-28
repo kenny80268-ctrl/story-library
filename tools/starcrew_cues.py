@@ -21,8 +21,8 @@ def measure(item):
     quiet = np.nonzero(np.diff(np.r_[False,rms < 65,False]))[0].reshape(-1,2)
     # 64 has an 110 ms pause in the middle of a word.
     gaps = [(int(a),int(b)) for a,b in quiet if b-a >= (15 if n==64 else 10)]
-    # Pick the short release after 等一等 and the two soft joins after 豆豆 and 七.
-    for a,b in {51:[(1965,1973)],57:[(2024,2027)],66:[(1103,1106)]}.get(n,[]):
+    # Pick the short release after 等一等 and the two soft joins after 豆豆 and 七, plus the short pause before 你看 in the recorded p70.
+    for a,b in {51:[(1965,1973)],57:[(2024,2027)],66:[(1103,1106)],70:[(2390,2394)]}.get(n,[]):
         gaps.append((a,b))
     gaps.sort()
     rows = [page['title']] + [line for role,line in page['lines']]

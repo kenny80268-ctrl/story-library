@@ -9,7 +9,36 @@ const KEY = 'story-starcrew-01';
 const missions = pages.flatMap((p,i) => p.task ? [{...p.task, page:i+1}] : []);
 const chapterOf = n => Math.max(0, Math.floor((n-1)/10));
 const heading = i => '第'+'一二三四五六七八'[i]+'章｜'+data.chapters[i];
-const illustration = n => 'books/starcrew/' + (n>10?'season/':'') + String(n).padStart(3,'0') + '.webp';
+const revisedArt = {
+  "8": "6260d52139a2",
+  "10": "0031dcdaa777",
+  "14": "7fdbca0bbdc5",
+  "17": "5daf9f8ffb74",
+  "20": "1411a92c5b45",
+  "25": "9176343e1b23",
+  "30": "151a5e9eb3e9",
+  "31": "413072fa5c23",
+  "46": "c655a42f80d6",
+  "47": "89b2279625e7",
+  "48": "08a8c0905f10",
+  "49": "50a114a181e9",
+  "50": "7948dd0717bc",
+  "54": "6cae062bc712",
+  "56": "dc8673d1ee66",
+  "57": "85ff45995e76",
+  "59": "967e808208e3",
+  "60": "c659eef10816",
+  "61": "8a43190cfea0",
+  "63": "723d6ebb7ad9",
+  "65": "75e8cac0b91d",
+  "66": "b6e025a34973",
+  "67": "3bdac2af321c",
+  "69": "6eb17efe8b38",
+  "72": "713d606da858",
+  "74": "9512885e1632",
+  "78": "37ad3b80fd71"
+};
+const illustration = n => 'books/starcrew/' + (n>10?'season/':'') + String(n).padStart(3,'0') + '.webp' + (revisedArt[n]?'?v='+revisedArt[n]:'');
 const cast = {kid:'阿澈',bot:'豆豆',gran:'外婆'};
 const last = pages.length;
 const audio = $('aiAudio');
