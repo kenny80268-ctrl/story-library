@@ -68,3 +68,18 @@ body:not(.day) {--bg:#091d27;--panel:#10303d;--line:#31505a;--surface:#17414a;--
   .sequence span {padding:9px 6px;font-size:15px}
   #readerBody .text-page {padding:19px}
 }
+
+/* Each new sheet has four equal cells, trimmed just inside the painted edge. */
+#readerBody:not(.jacket) .page-stage #pageImage.quartet,
+#readerBody .page-stage .memory {
+  width:206%;height:206%;left:calc(-1.5% - var(--col) * 103%);top:calc(-1.5% - var(--row) * 103%)
+}
+#readerBody .page-stage .memory {
+  position:absolute;display:none;max-width:none;--col:1;--row:1;object-fit:fill;
+  pointer-events:none;user-select:none;aspect-ratio:auto
+}
+#readerBody .page-stage #cake {width:103%;height:103%;left:-1.5%;top:-1.5%}
+#readerBody #plate.hearing #birthday,#readerBody #plate.dessert #cake {display:block}
+#illustrationDetails{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#illustrationDetails[hidden],#plate.animated-ink #illustrationDetails {display:none}
+#challenge .wish-rule{border-left:3px solid #d7a353;padding:6px 12px;margin:4px 0 12px;line-height:1.6}

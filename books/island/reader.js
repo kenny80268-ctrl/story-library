@@ -10,14 +10,26 @@ const missions = pages.flatMap((p,i) => p.task ? [{...p.task, page:i+1}] : []);
 const chapterOf = n => Math.max(0, Math.floor((n-1)/10));
 const heading = i => '第'+'一二三四五六七八'[i]+'章｜'+data.chapters[i];
 const cast = {kid:'阿禾',mi:'小米',bird:'小逗',gran:'奶奶'};
+// Keys 80–82 follow the ending track. All three are still page 80.
+const revisions = {"3":"F3","4":"B3","7":"C0","11":"B2","21":"D2","22":"D1","25":"C3","29":"D3","39":"B1","46":"B0","49":"E0","50":"E1","67":"D0","68":"C1","69":"E2","71":"E3","72":"F0","74":"F1","75":"C2","78":"F2","80":"A0","81":"A1","82":"A2"};
+const editions = {"A":"53192160308f","B":"42c2aca9c0c1","C":"3462198b2def","D":"38dbe6cbf609","E":"bf60dde16063","F":"87ad927c6be4","G":"306a81f61269"};
+function sheet(letter) {
+  return 'books/island/plates/'+letter+'.webp?v='+editions[letter];
+}
 function illustrate(n, p) {
-  const img=$('pageImage');
-  // The five sheets each contain sixteen independent paintings. Frame just the current one.
-  const tile=(n-1)%16;
-  img.style.setProperty('--col',tile%4);
-  img.style.setProperty('--row',Math.floor(tile/4));
-  img.src=n?'books/island/a'+Math.ceil(n/16)+'.webp':'books/island/cover.webp';
+  const img=$('pageImage'), id=trackId(), pick=revisions[id];
+  const tile=pick ? +pick[1] : (n-1)%16, side=pick?2:4;
+  img.classList.toggle('quartet',Boolean(pick));
+  img.style.setProperty('--col',tile%side);
+  img.style.setProperty('--row',Math.floor(tile/side));
+  img.src=pick?sheet(pick[0]):n?'books/island/a'+Math.ceil(n/16)+'.webp':'books/island/cover.webp';
   img.alt=p?'第 '+n+' 頁插畫，'+p.title:'阿禾和小米捧著發光的海螺，小逗正咬著紅鞋帶。';
+  // These two close-ups appear only while their lines are being read.
+  if(n===last && !$('birthday').hasAttribute('src')) {
+    $('birthday').src=sheet('A');
+    $('cake').src=sheet('G');
+  }
+  window.islandStill($('illustrationDetails'),id);
 }
 const last = pages.length;
 const audio = $('aiAudio');

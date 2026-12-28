@@ -35,7 +35,13 @@ def plan():
         for role, text in lines:
             voice, rate, pitch = roles[role]
             text = text.replace("「", "").replace("」", "")
-            parts.append(f'<voice name="{voice}"><prosody rate="{rate}" pitch="{pitch}">{annotate(text)}</prosody><break time="280ms"/></voice>')
+            spoken = annotate(text)
+            if i == 42 and role == "gran" and text == "句、一、後。最、這、完、聽、請。":
+                # Let readers hear each reversed character, especially 一 and 後.
+                spoken = '<break time="350ms"/>'.join(
+                    '<phoneme alphabet="sapi" ph="ㄧ">一</phoneme>' if ch == '一' else ch
+                    for ch in '句一後最這完聽請') + '。'
+            parts.append(f'<voice name="{voice}"><prosody rate="{rate}" pitch="{pitch}">{spoken}</prosody><break time="280ms"/></voice>')
         xml = '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="zh-TW">' + ''.join(parts) + '</speak>'
         ElementTree.fromstring(xml)
         body = xml.encode("utf8")

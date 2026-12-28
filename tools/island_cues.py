@@ -22,9 +22,9 @@ def measure(item):
     quiet = np.nonzero(np.diff(np.r_[False,rms < 65,False]))[0].reshape(-1,2)
     gaps = [(int(a),int(b)) for a,b in quiet if b-a >= 10]
     # In the chimes scene 小米 reads 中、小、大 in quick succession.
-    # The joins before 小 and 試試看 are below the general silence threshold.
+    # Re-measured after separating the eight reversed characters in track 042.
     if n==42:
-        gaps=sorted(gaps+[(2371,2376),(2472,2480)])
+        gaps=sorted(gaps+[(2406,2410),(2504,2513)])
     rows = [page['title']] + [line for role,line in page['lines']]
     if 'task' in page:
         rows += [page['task']['title'],page['task']['prompt']]

@@ -33,6 +33,7 @@ window.islandMotion = function(fromPhrase) {
     const saved=localStorage.getItem(pref);
     if(modeKeys.some(b=>b.dataset.mode===saved))mode=saved
   }catch{}
+  let started=false, sceneId=0;
   let cues=[],parts=[],active=-1,scene=null,visible=true,last=-1,url='';
   const run=frameClock(refresh);
   function highlight(i){
@@ -41,24 +42,37 @@ window.islandMotion = function(fromPhrase) {
     active=i;
     parts[i]?.forEach(el=>el.classList.add('z-current'))
   }
-  function clear(){run(false);canvas.hidden=true;last=-1;highlight(-1)}
+  function holdStill(){
+    canvas.hidden=true;
+    $('plate').classList.remove('animated-ink','hearing','dessert');
+    last=-1
+  }
+  function clear(){run(false);holdStill();highlight(-1)}
+  function reset(){started=false;clear()}
   function canPaint(){
     return mode==='live' && visible && !document.hidden && scene && img.complete && img.naturalWidth &&
       img.currentSrc===url && !$('readerBody').classList.contains('text-mode')
   }
   function refresh(){
-    if(!scene || mode==='still' || !audio.hasAttribute('src') || audio.readyState<1 || audio.error || audio.ended)return clear();
+    if(!started || !scene || mode==='still' || !audio.hasAttribute('src') || audio.readyState<1 || audio.error || audio.ended)return clear();
     const t=audio.currentTime;
     let i=-1;
     while(i+1<cues.length&&cues[i+1][1]<=100*t+7)i++;
     highlight(i);
-    if(!canPaint()){canvas.hidden=true;return}
+    if(!canPaint()||t===0){holdStill();return}
     if(t===last&&!canvas.hidden)return;
-    scene(t);last=t;canvas.hidden=false
+    const plate=$('plate');
+    if(sceneId>=80){
+      const atTable=t<cues[17][1]/100;
+      plate.classList.toggle('hearing',atTable && t<cues[14][1]/100);
+      plate.classList.toggle('dessert',atTable && t>=cues[14][1]/100);
+    }
+    scene(t);last=t;canvas.hidden=false;
+    if(sceneId===75)plate.classList.add('animated-ink')
   }
   function sync(){
     refresh();
-    run(Boolean(canPaint()&&!audio.paused&&!audio.ended&&audio.readyState>=2))
+    run(Boolean(started&&canPaint()&&!audio.paused&&!audio.ended&&audio.readyState>=2))
   }
   function switchMode(){
     for(const b of modeKeys)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
@@ -94,6 +108,8 @@ window.islandMotion = function(fromPhrase) {
   }).observe($('challenge'),{childList:true});
   function page(n,p,recorded){
     rebindTask=null;
+    if(n!==sceneId)started=false;
+    sceneId=n;
     clear();scene=null;
     $('listenModes').hidden=!recorded;
     if(!recorded)return;
@@ -141,6 +157,11 @@ window.islandMotion = function(fromPhrase) {
     switchMode()
   }
   img.addEventListener('load',sync);
+  audio.addEventListener('playing',()=>{
+    if(!audio.paused && audio.hasAttribute('src'))started=true
+  });
+  audio.addEventListener('ended',reset);
+  audio.addEventListener('emptied',()=>{if(!audio.hasAttribute('src'))reset()});
   for(const ev of ['playing','pause','loadeddata','seeked','seeking','ended','emptied','error','waiting'])audio.addEventListener(ev,sync);
   audio.addEventListener('timeupdate',()=>{if(mode!=='live'||audio.paused||!visible||$('readerBody').classList.contains('text-mode'))refresh()});
   document.addEventListener('visibilitychange',sync);
@@ -148,6 +169,6 @@ window.islandMotion = function(fromPhrase) {
   window.addEventListener('pagehide',clear);
   new MutationObserver(sync).observe($('readerBody'),{attributes:true,attributeFilter:['class']});
   if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe($('plate'));
-  return {page,clear}
+  return {page,clear:reset}
 };
 
