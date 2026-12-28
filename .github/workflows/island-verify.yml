@@ -1,4 +1,4 @@
-name: 無人島｜六校離線更新與朗讀核對
+name: 無人島｜第六本離線與公開書架驗收
 on:
   push:
     branches: [island-proof-20261228]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 13
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,3 +24,7 @@ jobs:
           source "$RUNNER_TEMP/island6/bin/activate"
           pip install -q playwright
           python -u .proof/check.py
+      - name: Check the published Island assets and narration in a fresh Chrome profile
+        run: |
+          source "$RUNNER_TEMP/island6/bin/activate"
+          python -u .proof/pages.py
