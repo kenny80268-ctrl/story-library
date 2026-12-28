@@ -1,0 +1,66 @@
+name: 霧鎮｜核對第八本的 27 段台灣華語新台詞
+on:
+  push:
+    branches: [mist-proof-20261229]
+    paths: ['.github/workflows/mist-proof-20261229.yml']
+permissions:
+  contents: write
+concurrency:
+  group: mist-proof-20261229-tts
+  cancel-in-progress: false
+jobs:
+  speech:
+    if: github.repository == 'kenny80268-ctrl/story-library' && github.ref == 'refs/heads/mist-proof-20261229' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify fixed script and source
+        run: |
+          set -eu
+          test "$(git hash-object tools/repair_pronunciation.py)" = 6597b2130e838ea8c0d1014e7b965fe9a56b606a
+          test "$(git hash-object tools/pronunciation_rules.py)" = 35c842ee575eab98633849a01834f0048771481b
+          test "$(git hash-object catalog.js)" = bab4cebf9803abf3fa0923b75f2254c4050cce32
+          test "$(git hash-object books/mist/cases.js)" = d3a609a219942962d049228f196272bf1a5c0072
+          test ! -e .proof/takes
+          python3 - <<'PY'
+          import hashlib, pathlib, xml.etree.ElementTree as ET
+          body = pathlib.Path('.proof/lines.ssml').read_bytes()
+          assert hashlib.sha256(body).hexdigest()=='fc540e7eaf06674e2dc1bffbf116208795076f87224b9f7576aaaef853c022ad'
+          root=ET.fromstring(body)
+          assert len(root)==27 and len(''.join(root.itertext()))==408
+          print('Only the 408 approved spoken characters, one F0 request')
+          PY
+      - name: Record once using the library's existing East Asia F0 resource
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: |
+          python3 - <<'PY'
+          import sys,pathlib
+          sys.path.insert(0,'tools')
+          from repair_pronunciation import request
+          p=pathlib.Path('.proof')
+          pcm=request((p/'lines.ssml').read_bytes())
+          assert 60*48000 < len(pcm) < 310*48000
+          (p/'spoken.pcm').write_bytes(pcm)
+          print('Voice response received',len(pcm)//48000,'seconds with separator pauses')
+          PY
+      - name: Preserve only synthesized voice takes on this branch
+        run: |
+          python3 - <<'PY'
+          import pathlib, wave
+          p=pathlib.Path('.proof')
+          raw=(p/'spoken.pcm').read_bytes()
+          out=p/'takes'
+          out.mkdir()
+          for i,j in enumerate(range(0,len(raw),480000)):
+              with wave.open(str(out/f'{i:02}.wav'),'wb') as f:
+                  f.setparams((1,2,24000,0,'NONE','not compressed'))
+                  f.writeframes(raw[j:j+480000])
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .proof/takes/*.wav
+          git commit -m "霧鎮｜第 8 本審稿的原聲線錄音，僅供此分支剪接"
+          git push origin HEAD:refs/heads/mist-proof-20261229
+
