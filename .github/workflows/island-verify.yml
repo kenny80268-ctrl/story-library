@@ -1,0 +1,26 @@
+name: 無人島｜六校離線更新與朗讀核對
+on:
+  push:
+    branches: [island-proof-20261228]
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 15
+          persist-credentials: false
+      - name: Verify complete library, cue code and narration without recording
+        run: |
+          for f in books/island/*.js; do node --check "$f"; done
+          python3 tools/island_audio.py --check
+          python3 tools/build_offline.py --check
+      - name: Test an offline shelf update and playback in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/island6"
+          source "$RUNNER_TEMP/island6/bin/activate"
+          pip install -q playwright
+          python -u .proof/check.py

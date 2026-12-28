@@ -105,6 +105,7 @@ window.createIslandCamp = function ({data, state, save, go, el, button, $, missi
     head.append(el('p',(choice?'島上選擇':'動手解謎')+'　·　'+(missions.findIndex(x=>x.page===n)+1)+' / 24','eyebrow'),
       el('span',done?'✓ 已完成':labels[weather(n)]+'加成　'+supplies[natural(n)]+' +1','work-award'));
     host.append(head,el('h2',m.title),el('p',m.prompt,'prompt'));
+    if(n===74) host.append(el('p','這個心願會替一條路線加 1 分。一路上的選擇和營地升級都算分，分數最高的路線決定結局。同分時，看你在這幾條路線中最後選了哪一條。','quiet wish-rule'));
     if(done) {
       const v=log.solved[n];
       const gains=choice? supplies[v]+' +2 · '+trails[v]+' +1':'三種物資各 +1';
