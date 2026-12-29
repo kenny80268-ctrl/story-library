@@ -6,6 +6,7 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefine
 function path(b,p){
   if(b.id==='mist' && p===1)return 'books/mist/cover.webp';
   if(b.id==='mist' && p===13)return 'books/mist/013.webp?v=shadowfix1';
+  if(b.id==='mist' && [5,11,14,15,19,21,22,27,29,33,37,39,40,41,42,43,45,49,51].includes(p))return 'books/mist/'+String(p).padStart(3,'0')+'.webp?v=mist-review8-20261229';
   return `books/${b.id}/${String(p).padStart(3,'0')}.webp`
 }
 function pos(b){return Math.min(b.pages.length,Math.max(1,Number(store[b.id]?.page)||1))}
@@ -291,7 +292,7 @@ function shelf() {
   window.scrollTo(0,0);
 }
 window.addEventListener('pageshow',e=>{if(e.persisted&&!book)shelf()});
-function openBook(b,p){book=b;page=p;mode=!!store.textMode;document.body.classList.add('reading');$('library').hidden=true;$('reader').hidden=false;$('bookTitle').textContent=b.title;$('pageTotal').textContent=' / '+b.pages.length;$('pageNum').max=b.pages.length;$('pdf').href=`books/${b.id}/book.pdf`;setPage(p)}
+function openBook(b,p){book=b;page=p;mode=!!store.textMode;document.body.classList.add('reading');$('library').hidden=true;$('reader').hidden=false;$('bookTitle').textContent=b.title;$('pageTotal').textContent=' / '+b.pages.length;$('pageNum').max=b.pages.length;$('pdf').href=`books/${b.id}/book.pdf`+(b.id==='mist'?'?v=mist-review8-20261229':'');setPage(p)}
 function showWord(v){stopVoice();activeWord=v;$('wordTitle').textContent=v.word;$('zhuyin').textContent=v.zhuyin;$('meaning').textContent=v.meaning;if(!$('wordDialog').open)$('wordDialog').showModal()}
 function richParagraph(t,vs){const p=el('p');let cursor=0;while(cursor<t.length){let hits=vs.map(v=>({v,i:t.indexOf(v.word,cursor)})).filter(x=>x.i>=0).sort((a,b)=>a.i-b.i||b.v.word.length-a.v.word.length);if(!hits.length){p.append(document.createTextNode(t.slice(cursor)));break}const {v,i}=hits[0];p.append(document.createTextNode(t.slice(cursor,i)));const btn=el('button',v.word,'inline-word');btn.onclick=()=>showWord(v);p.append(btn);cursor=i+v.word.length}return p}
 

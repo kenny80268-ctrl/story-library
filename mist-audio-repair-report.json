@@ -46,7 +46,7 @@
     ],
     "19": [
       {
-        "cue": 20,
+        "cue": 25,
         "text": "外婆答應先聯絡舊校管理員。",
         "marks": {
           "2": "ㄉㄚ",
@@ -292,8 +292,8 @@
     {
       "page": 19,
       "phrases": 1,
-      "sha256": "b74e227b464f379d3b6c9c199c25d10be83d99cca1a438d92db6f27619f23338",
-      "seconds": 63.082
+      "sha256": "2529796e1c13611b29326030e90eb47f09368c5b1873486d6fdad88da51e3915",
+      "seconds": 76.872
     },
     {
       "page": 24,
@@ -334,8 +334,8 @@
     {
       "page": 42,
       "phrases": 1,
-      "sha256": "cb584b468b9698e3cc1ad0eae5f6a5634094f8857f200b15ced4677f6c67c220",
-      "seconds": 60.73
+      "sha256": "00373c836216278cdfebbf3a7f062b16be9380e65d3545a1f77bab41f720e28d",
+      "seconds": 60.66
     },
     {
       "page": 43,

@@ -468,6 +468,94 @@ function paint(c){
         }else twinkle(0,0,a*v*.7);
         break;
 
+      // Keep the unsolved upper-right spoke dark. The final page lights
+      // only that segment, following the printed line in the illustration.
+      case 'spokes': {
+        const radius=a,mode=b,angles=[0,2,3,4,5,1];
+        if(mode!==4)oval(0,0,radius,radius,mode===0||mode===1?'#0b294fea':null,blue,.75);
+        for(let k=0;k<6;k++){
+          if(mode===4&&k!==5)continue;
+          if(k===5&&mode!==1&&mode!==4&&mode!==6)continue;
+          const angle=angles[k]*PI/3;
+          const f=(mode===4?smooth(2*u):(mode===1||mode===2)&&k<5?1:mode===1?smooth(1.55*u):smooth(10*u-k))*(mode===1&&k===5?.62:1);
+          if(!f)continue;
+          const X=.832*radius*f*sin(angle),Y=-.832*radius*f*cos(angle);
+          line([0,0,X,Y],'#2d96fcac',2.35);line([0,0,X,Y],mode===4?white:blue,.9);
+          if(f<1&&mode!==1)halo(X,Y,2.6,blue,.84);
+          if(mode===4){halo(X,Y,6,blue,.86);twinkle(X,Y,3*pulse,white)}
+        }
+        break
+      }
+      case 'locus': {
+        // Soft edge light for objects carrying information, leaving the face clear.
+        const ry=b||a;
+        c.beginPath();c.ellipse(0,0,a,ry,h||0,0,turn);shape(null,'#76532a99',1.75);
+        c.beginPath();c.ellipse(0,0,a,ry,h||0,0,turn);shape(null,pale,.66);
+        const z=turn*u;halo(cos(z)*a,sin(z)*ry,4,gold,.89);break
+      }
+      case 'badge':{
+        c.translate(0,2*sin(turn*u));c.rotate(-.08);
+        c.fillStyle='#a82829';c.fillRect(-13,-10,26,20);
+        line([-10,-5,10,-5,9,4,0,8,-9,4,-10,-5],gold,.6,'#c3452e');
+        line([-11,-5,0,0,11,-5],pale,.83);dot(0,-2,1.6,gold);
+        halo(0,-2,8,gold,.75*pulse);break
+      }
+      case 'fish':{
+        c.rotate(-.25+.18*sin(t*4));c.scale(.6+.4*v,.6+.4*v);
+        line([-5,0,-15,-6,-13,0,-15,6,-5,0],ink,.8,'#db853c');
+        oval(2,0,10,5,'#e9ad55',ink,.83);
+        for(let j=0;j<3;j++)line([j*3-5,-2,j*3-3,2],'#934a23',.75);
+        dot(8,-1,1.1,ink);twinkle(1,-6,3,pale);break
+      }
+      case 'kitten':{
+        c.scale(a,a);c.rotate(.09*sin(6*u));
+        line([-8,-2,-10,-12,-3,-8,3,-8,10,-12,8,-2],pale,.9,'#0f1628');
+        oval(0,0,10,8,'#101629');line([-6,7,0,8,6,7],red,1.8);dot(0,9,1.8,gold);
+        for(let dir of [-1,1]){
+          oval(dir*4,-1,1.4,2.1,gold);
+          for(let h of [0,2])line([dir*6,h,dir*13,h*1.8-1],pale,.47)
+        }
+        dot(0,2,.83,pink);break
+      }
+      case 'point':{
+        const x=a*smooth(u*2),y=b*smooth(u*2);c.translate(x,y);
+        line([-18,-3,-13,-3,-8,-7,-6,-6,-8,-3,1,-3,2,-1,1,0,-5,0,-5,4,-8,6,-14,5,-18,5,-18,-3],ink,.55,'#ffd7a2');
+        c.fillStyle='#525970';c.fillRect(-20,-4,6,10);twinkle(4,-1,3*pulse,gold);break
+      }
+      case 'talkie':
+        line([-5,0,-5,-18],ink,2.4);line([-5,0,-5,-18],pale,1.15);
+        c.fillStyle='#172e42';c.fillRect(-8,-10,16,21);
+        c.strokeStyle=gold;c.lineWidth=.86;c.strokeRect(-8,-10,16,21);
+        c.fillStyle=blue;c.fillRect(-5,-7,10,5);
+        for(let j=0;j<3;j++)line([-4,1+j*2.4,4,1+j*2.4],'#bddae5',.74);
+        halo(4,-5,6,blue,pulse);break;
+      case 'slips':
+        for(const dir of [-1,1]){
+          c.save();c.translate(dir*(5+v*9),0);c.rotate(dir*.12);
+          c.fillStyle='#ffecbb';c.strokeStyle=ink;c.lineWidth=.75;
+          c.fillRect(-10,-12,20,24);c.strokeRect(-10,-12,20,24);
+          for(let j=0;j<4;j++)line([-7,-7+j*4,5+j%3,-7+j*4],'#814421',.67);
+          twinkle(5,8,3,blue);c.restore()
+        }
+        break;
+      case 'station':
+        c.rotate(-.07);c.textAlign='center';c.textBaseline='middle';c.font='900 6.1px "PingFang TC","Microsoft JhengHei",sans-serif';
+        c.fillStyle='#66321a';c.fillText('回憶站',0,0);twinkle(-9+v*18,3,2);break;
+      case 'shards':
+        for(let j=0;j<5;j++){
+          const x=(j-2)*10,f=b===1?1:smooth(u*7-j);
+          halo(x,0,8,blue,.9*pulse*f);
+          line([x,-4,x+3,0,x,4,x-3,0,x,-4],pale,.5,f>.55?'#77eeff':'#173352');
+        }break;
+      case 'mistwall':
+        for(let j=-2;j<=2;j++){
+          const X=j*1.24,offset=4*sin(t*4+j);
+          line([X,-42,X,42],'#63c5ff55',1.25);halo(X,offset+34-69*((u+rand(31+j))%1),4,blue,.75)
+        }break;
+      case 'bake':
+        c.save();c.translate(v*a,v*b);c.rotate(-.13);
+        line([-11,-6,11,-6,11,6,-11,6,-11,-6],ink,.54,'#488bd0');
+        line([-11,-6,0,1,11,-6],'#162952',.64);c.restore();break;
       default:throw Error('Unknown Mist action '+name)
     }
   }
@@ -480,58 +568,58 @@ function paint(c){
 const scenes={
 // 第一部　霧鎮的祕密時鐘
 4:'amber;fog 135 138 96 90;lamp 86 144 92 -86 28|glow 110 71 14;bell 94 34 5;trace 109 70 6 9|trace 143 65 6 10|trace 180 58 6 11',
-5:'amber;mist 48 80 38 64;steps 10 82 4 10 -4;clock 115 16 13 .42;bell 32 21 6;lamp 77 15 6 52 23;wave 148 18 12 90;bell 165 20 5;clock 39 65 11 .45;freeze 39 65 11;ping 115 16 14;dial 141 53 8;freeze 115 16 14;mist 137 69 22 21;arc 166 56 11 2;wave 63 75 11 165;clock 27 36 10 -.6;paw 150 86 4 -13 -2|bell 100 90 1 .53;mail 103 77 38 7 12 .8;book 168 74;signal 139 69 3;wave 144 42 14 140;hat 30 41|gear 34 66 9;write 158 72 25;lens 33 44 10',
+5:'amber;mist 84 80 38 64;steps 10 82 4 10 -4;locus 111 27 18;bell 32 21 6;lamp 162 18 12 53 25;wave 103 26 12 150;bell 38 16 5;locus 71 63 7.7;locus 71 63 7.7|spark 71 63 10;locus 111 27 19;locus 179 54 12 6;locus 71 63 7.7|locus 111 27 19|locus 179 54 12 6;mist 175 86 21 15;arc 160 77 10 2;wave 42 82 12 -23;wave 33 79 16 155;paw 108 95 4 9 -8|glow 135 67 5;mail 138 81 -39 2 10 .8;book 168 74;signal 139 69 3;wave 144 42 14 140;hat 30 41|gear 34 66 9;write 158 72 25;lens 33 44 10',
 6:'chart;book 32 24;heart 76 39 5;paw 32 89 5 12 -2;wave 39 66 12 -70;steps 19 72 3 6 -6;ink 77 49 !;ink 87 43 ？;sweep 104 83 65 -83 1.3;bell 24 16 1 .8;clock 45 20 10 .6;steps 16 76 4 1 -14;fog 35 73 34 35;lamp 100 16 -44 39 28;moon 79 23 8;flash 100 23 8|sun 121 23 9;write 82 76 36;moon 30 53 8|ripples 30 68 19;travel 52 52 44 -4 15;gateway 114 51 10 17;mail 184 16 -35 35 6 .75;sun 145 51 10;trace 55 51 6 12;trace 145 51 5 12;line 65 43 68 15 r;path 34 19 128 2 7;ping 40 19 7;dots 100 21 2 b 58;paw 23 88 4 13 0;lens 153 44 10',
 7:'night;glow 84 87 8 b|glow 94 80 8;rim 84 87 10;ping 94 78 6;line 114 63 -19 14;key 96 76 .85|moon 73 10 8;hat 34 29;paw 71 82 4 -12 -2;steps 157 85 4 9 -10;ticket 183 37 -30 18 9 .8;flash 164 25 8;key 161 38 .8;ink 30 39 12;write 17 54 25;book 37 60;lamp 111 65 -36 -49 11;lamp 75 16 80 23 10 b;sun 155 39 10|key 155 47 .78;tail 58 72 -1;tail 159 80 1;write 152 84 31',
 8:'chart;dots 40 51 3 a 60;key 31 38 .74;wave 163 52 20 -151;ink 184 30 !;arc 160 51 14 2;bell 22 18 2 .7;wave 40 53 26 -15;paw 84 88 4 11 -2;ink 130 48 ？;dots 90 31 3 b;key 40 51 .7|key 100 51 .7|key 160 51 .7;glow 39 51 16 b;spark 100 51 16;ping 160 52 13;glow 100 79 12;glow 160 79 12;trace 100 51 6 12;mail 174 20 -19 41 0 .6;wave 94 88 21 -100;clock 121 22 9 .45;lens 100 48 13;wave 58 47 16 -7;trace 100 51 6 12;arc 41 51 16 2;arc 100 51 16 2;arc 160 51 16 2;signal 40 52 1|.28 signal 100 52 1|.58 signal 160 52 1;door 100 52 18;glow 104 48 19;fog 163 68 43 37',
 9:'amber;clock 145 11 11 .12;book 37 54;wave 114 28 14 158;bell 165 21 2;bud 166 66 18;travel 125 57 51 -1 23;fog 37 66 46 56;clock 29 38 13 1.3;freeze 29 38 13;wave 121 58 17 55;trace 122 56 5 10;freeze 172 49 13;lens 122 55 12;hat 26 38;wave 96 58 11 -48;wave 77 39 11 12;ink 34 31 ？;travel 122 57 44 18 8 b;trace 166 75 5 8;arc 122 56 12 1;dots 106 77 3 b;ping 122 57 11;gear 122 56 13;bell 160 17 3;clock 47 68 9 1',
 10:'chart;fog 104 58 165 31;dots 68 22 6 a 13;ping 40 51 15 b;wave 26 49 9 180;trace 40 51 6 12;trace 100 51 5 12;line 100 51 11 -6 r;glow 159 52 19;gear 76 21 9;book 126 27;bell 132 41 1 .87;paw 123 67 1 0 0;wave 152 57 15 180;lens 131 59 9;paw 177 69 2 -6 -6;signal 40 51 1 b;fog 100 72 24 29;dots 147 74 3 b;trace 40 51 6 12|trace 100 51 5 12;travel 41 49 58 0 15 b;glow 40 51 15 b;lens 102 47 11',
-11:'amber;sun 129 17 9;mist 85 82 19 27;wave 83 49 8 80;mail 147 38 -39 37 10 .82;ping 108 73 10;bell 132 76 1 .6;wave 70 82 12 166;smile 159 51 .8;glow 106 73 12 b;moon 32 23 10;shade 35 73 22 1;trace 108 73 6 7;write 20 54 28;drip 102 41 16;ink 30 37 ？;leaf 167 63 19;wave 165 28 14 150;dots 157 43 3 b;wave 161 35 16 130;apple 164 61;sun 169 27 9;shade 155 78 27 1;paw 132 84 2 -8 1;tail 148 85 1',
+11:'amber;sun 129 17 9;mist 119 75 34 33;wave 74 56 11 36;bake 142 55 -23 17;locus 119 74 25 8;glow 152 63 7;wave 70 82 12 166;wave 145 54 11 163;glow 119 72 12 b;moon 32 23 10;shade 35 73 22 1;trace 119 72 6 7;write 20 54 28;drip 102 41 16;ink 30 37 ？;leaf 28 44 13;wave 165 28 14 150;dots 157 43 3 b;wave 161 35 16 130;apple 164 61;sun 169 27 9;shade 165 76 22 1;paw 133 68 2 -10 1;travel 182 41 5 -27 8',
 // 第二部　沒有影子的森林
 12:'wood;leaf 47 44 19;lamp 161 22 -42 103 38 b;shade 119 124 -42 1|steps 128 114 4 9 -15;paw 162 144 4 6 -14|glow 155 53 17 b',
 13:'amber;steps 53 79 4 13 -7;apple 118 26;shade 91 54 24 0;rim 125 68 18;wave 122 14 11 151;ink 158 31 ？;mail 24 63 22 -22 6 .8;heart 85 39 5;photo 31 48;photo 31 48|shade 31 48 8 0;wave 97 29 10 120;shade 84 54 22 1;fog 103 41 34 21;glow 99 72 10 b;shade 171 42 25 0|shade 180 38 25 0;steps 174 54 4 -8 9;mist 172 61 28 45;ink 110 77 ？;lamp 64 74 69 -6 10;lens 125 68 10;fog 147 86 68 32',
-14:'chart;ping 41 51 16|ping 99 51 16;path 41 57 23 -30 6;path 103 55 33 15 8;paw 19 67 4 11 -10;lens 102 49 11;line 40 46 62 9 b;ink 97 71 ！;travel 39 64 121 -11 23;rim 152 57 9;leaf 162 53 10;clock 169 47 6 .7;write 141 69 30;gateway 158 51 18 14;glow 163 51 12;mail 190 15 -23 27 6 .7;shade 158 55 20 1;path 168 55 -66 -4 21;ink 80 20 ？;trace 41 51 6 15;trace 100 51 5 15;book 127 65;ping 40 51 16 b|ping 100 51 16 b;wave 122 47 12 -45;moon 155 25 8;ripples 157 59 19;steps 116 71 4 12 -6',
-15:'night;rim 100 56 32;glow 82 42 9;rim 89 81 26|rim 120 68 12;shade 100 60 32 0;wave 73 21 11 177;fog 41 57 30 43;line 86 83 15 -19 b;gem 101 63 8;lamp 101 63 45 -26 10|lamp 101 63 -50 -17 7 b;signal 104 63 2 b;wave 115 36 10 170;bell 167 24 3;shade 120 49 -35 2;shade 120 49 22 1;lamp 74 41 45 -6 12;rim 120 62 14;shade 93 58 28 0;travel 95 79 66 -61 5 b;ink 42 24 ？;fog 92 94 67 30;heart 100 81 6',
+14:'chart;ping 41 51 16|ping 99 51 16;path 41 57 23 -30 6;path 103 55 33 15 8;paw 19 67 4 11 -10;lens 102 49 11;line 40 46 62 9 b;ink 97 71 ！;travel 39 64 121 -11 23;rim 152 59 8;leaf 155 50 9;locus 168 53 5 7;write 141 69 30;gateway 158 51 18 14;glow 163 51 12;mail 190 15 -23 27 6 .7;shade 158 55 20 1;path 168 55 -66 -4 21;ink 80 20 ？;trace 41 51 6 15;spokes 100 51 15 0;book 127 65;ping 40 51 16 b|ping 100 51 16 b;wave 122 47 12 -45;moon 155 25 8;ripples 157 59 19;steps 116 71 4 12 -6',
+15:'night;rim 100 56 32;glow 82 42 9;rim 89 81 26|rim 120 68 12;shade 100 60 32 0;wave 73 21 11 177;fog 41 57 30 43;line 86 83 15 -19 b;gem 101 63 8;lamp 101 63 45 -26 10|lamp 101 63 -50 -17 7 b;signal 104 63 2 b;wave 117 38 10 162;bell 167 24 3;shade 120 49 -35 2;shade 120 49 22 1;lamp 76 42 43 -6 12;rim 120 62 14;shade 93 58 28 0;travel 95 79 66 -61 5 b;ink 42 24 ？;fog 92 94 67 30;heart 100 81 6',
 16:'chart;gateway 95 53 21 17;shade 95 60 10 0;trace 40 51 5 9;bell 40 35 2 .68;travel 95 57 -54 -5 7 b;wave 127 68 19 -150;arc 95 53 12 1;gateway 98 54 15 16;dots 123 71 3 a 20;line 143 71 23 0;line 143 71 -23 0;line 143 71 0 -23;lamp 40 51 101 19 15;shade 94 60 17 0|shade 98 60 13 0;fog 98 69 40 30;glow 40 51 22;ink 160 51 ？;lamp 40 51 56 3 11;sweep 40 51 57 0 .6 12;shade 96 60 25 2;path 40 51 53 4 13;signal 40 51 1;dial 95 53 17;wave 159 50 16 165;ink 126 43 ！;crack 38 45 5 14',
 17:'wood;steps 165 31 3 -10 14;crack 96 49 7 14;shade 134 77 20 1;paw 103 85 3 -10 2;wave 94 85 10 -145;wave 120 26 13 149;leaf 151 39 14;hat 31 34|travel 29 45 73 10 13;glow 101 56 23;gateway 101 56 10 15;shade 152 73 19 0;line 41 56 61 0;trace 101 56 6 10;trace 41 56 5 10;line 123 61 -17 -4;moon 33 18 9|lamp 36 19 64 37 7 b;lamp 101 56 67 20 9 b|bell 168 66 1 .76;ping 102 56 23 b;fog 101 24 127 30;ink 80 23 ！',
 18:'chart;lamp 40 51 60 0 10 b;glow 41 51 16;trace 100 51 6 11;travel 36 50 64 1 1 b;lamp 100 51 -60 1 8 b;lamp 100 51 63 -25 6;shade 107 62 25 0;line 101 61 -23 -1;shade 107 62 25 2;dial 100 51 13;lamp 41 51 59 0 8 b|lamp 100 51 60 0 8;bell 160 40 1 1.18;shade 45 51 14 1;burst 100 51 30 b;travel 102 50 67 23 15 b;paw 122 73 2 14 -6;shade 135 64 14 2;heart 158 49 7;tail 175 74 -1;smile 68 53 .79;signal 100 51 3 b',
-19:'amber;glow 86 15 19;apple 24 56;gem 79 60 7;photo 161 56;ping 86 38 10;hat 111 24 .65;wave 93 39 12 115;write 149 52 28;gem 153 35 7;write 147 59 35;ink 166 55 12:03 11;paw 94 87 4 12 -3;freeze 23 54 10;write 147 69 35;line 147 57 33 0 r;trace 165 40 5 12;ink 29 27 ！;ink 35 33 ？;lamp 79 60 76 -12 13 b;write 149 57 28;wave 60 47 13 -148;bell 95 88 1 .55;heart 86 77 5',
+19:'amber;glow 86 15 19;apple 24 56;slips 32 51;mail 26 48 10 1 7 .79|shade 157 31 29 1;heart 108 41 5;slips 163 35|.38 ink 164 35 ！ 9;shade 109 64 29 0;gem 79 60 7;locus 130 80 18 16 -.12;ping 121 82 5;locus 129 76 4.6;wave 121 77 10 146;write 149 52 28;gem 144 67 5|lamp 144 67 -15 12 6 b;write 148 58 35;ink 166 55 12:03 11;paw 94 87 4 12 -3;dots 79 64 3 b 5;write 147 69 35;line 147 57 33 0 r;spokes 165 40 12 0;ink 29 27 ！;ink 35 33 ？;lamp 79 60 51 20 13 b;write 149 57 28;wave 60 47 13 -148;bell 95 88 1 .55;heart 86 77 5',
 // 第三部　午夜十二點的教室
 20:'night;moon 77 39 12;clock 134 35 7 .99|glow 154 69 20;write 121 95 44;lamp 152 145 -61 38 22|paw 88 176 4 17 -4',
-21:'amber;fog 154 82 71 49;lamp 141 10 -26 34 24;wave 45 39 14 0;paw 146 77 3 -10 1;hat 110 39 .7;gear 167 41 12;book 30 54;ink 97 79 13;lens 108 50 12;glow 113 53 11 b;heart 113 54 5;clock 173 27 10 -2;train 155 64 37;fog 170 68 49 24;line 110 70 -8 22;write 114 79 19;ink 118 83 13 12;ping 119 82 7;lamp 130 69 -21 12 7 b;signal 132 88 1 b;wave 127 68 13 -150;dots 154 58 3;mist 162 65 24 22;photo 107 52;moon 27 19 9',
-22:'chart;freeze 40 51 15 0;lamp 95 13 7 42 22;fog 90 71 109 26;glow 100 51 18 w;write 82 57 31;write 83 70 36;ping 160 51 15;shade 150 63 24 1;dial 40 51 11;glow 43 41 9 b;wave 41 52 19 -24;paw 55 72 3 14 -2;write 75 49 45 s;line 77 55 44 1 r;write 75 65 45 b;line 77 71 44 -1 b;ink 100 37 ≠;trace 69 49 5 9;trace 130 66 6 9;dots 85 22 3;book 101 52;travel 41 40 120 0 16;shade 88 29 42 2;sweep 100 88 59 -89 1.6 18;fog 99 73 55 46',
+21:'amber;fog 154 82 71 49;lamp 141 10 -26 34 24;wave 45 39 14 0;paw 146 77 3 -10 1;hat 163 42 .7;gear 167 41 12;book 97 84;ink 98 83 13;locus 111 52 24 15 .13;glow 100 78 10 b;heart 99 80 5;clock 173 27 10 -2;ink 167 34 九歲 9;ink 167 46 三年級 9;train 162 59 23|fog 175 69 28 20;steps 164 85 4 9 -9;line 110 70 -8 22;write 114 79 19;ink 118 83 13 12;ping 119 82 7;lamp 130 69 -21 12 7 b;signal 132 88 1 b;wave 127 68 13 -150;dots 154 58 3;mist 162 65 24 22;travel 111 50 -53 30 7;moon 27 19 9',
+22:'chart;freeze 40 51 15 0;lamp 95 13 7 42 22;fog 90 71 109 26;glow 100 51 18 w;write 82 57 31;write 83 70 36;ping 160 51 15;shade 150 63 24 1;dial 40 51 11;glow 43 41 9 b;wave 41 52 19 -24;paw 55 72 3 14 -2;write 75 49 45 s;line 77 55 44 1 r;write 75 65 45 b;line 77 71 44 -1 b;ink 100 37 ≠;spokes 76 52 13 0;spokes 76 52 13 0|ping 124 52 13 b;spokes 76 52 13 2|spokes 124 52 13 1;dots 85 22 3;book 101 52;travel 41 40 120 0 16;shade 88 29 42 2;sweep 100 88 59 -89 1.6 18;fog 99 73 55 46',
 23:'night;glow 135 27 17 b;paw 104 60 4 9 -9;steps 59 88 4 12 -9;wave 136 30 19 152;wave 135 29 14 198;ping 135 30 15 b;sun 171 25 9;shade 141 65 -24 0;wave 134 30 21 124;gem 107 61 7;lamp 107 61 27 -33 17 b;spark 111 56 15 b;wave 134 30 17 -169;ink 153 17 ！;gateway 127 40 23 34;wave 79 46 14 -16;ink 96 31 ？;arc 163 56 12 2;wave 136 30 16 146;circle 162 53 14;line 129 52 28 -4 b;burst 129 33 20 b|heart 110 53 6',
 24:'chart;book 69 46;write 27 54 28 w;write 87 54 28 b;write 147 54 28 s;door 100 50 18;glow 100 51 17;line 29 55 24 0;clock 40 51 12 .57;wave 40 51 18 -12;sweep 157 51 53 174 .34 11;line 145 57 29 -12 r;trace 99 51 5 15;bell 129 31 1 .8;paw 71 66 3 13 -7;gem 73 47 8;ink 126 39 ！;arc 159 51 15 3;travel 160 51 -61 0 14;wave 35 69 17 -35;wave 64 48 12 -29;bell 128 22 2',
 25:'amber;bell 30 27 1;gateway 163 53 13 18;trace 78 16 6 11;bell 98 51 1 .68;rim 82 64 30;wave 98 54 20 -40;lamp 67 63 11 -47 11 b;glow 114 55 12;heart 74 74 7;travel 15 32 63 16 13;trace 166 42 5 10|travel 139 31 28 12 5 b;arc 165 42 12 1;dial 165 42 10;glow 165 42 12;heart 99 58 5;wave 97 43 12 9;fish 24 50 19 -7 6|.2 fish 20 69 23 -5 9|.4 fish 22 87 24 -6 8;wave 122 46 10 168;write 145 60 36;ink 164 50 未來不是命令 9;door 169 66 11;gem 168 61 9',
 26:'chart;glow 100 51 16 b;travel 100 51 -59 0 13 b;lamp 40 51 120 0 9 b|lamp 100 51 60 0 10 b;ticket 112 18 49 34 6 .92;ping 156 51 10;write 164 57 10;arc 41 51 15 2;write 147 55 27;glow 160 50 15;paw 126 71 3 13 -9;wave 151 55 13 151;train 92 35 71;wave 160 51 22 175;book 79 40;photo 121 45;ticket 161 51 -54 -8 16;wave 46 42 16 -31;signal 160 51 1;train 25 70 146;fog 156 75 77 49',
-27:'amber;wave 118 81 16 -137;gateway 132 75 17 22;hat 166 31;gem 169 53 9;heart 169 76 6;ink 32 42 ？;clock 31 48 12 -.65;photo 33 51;mist 80 97 18 22;rim 125 90 14;spark 133 72 16;write 71 92 38;leaf 75 91 11;trace 37 39 5 9|line 40 44 45 45 b;hat 34 33;wave 122 36 12 131;ink 165 48 12;train 90 65 25;ticket 84 72 15 -7 6;glow 103 66 20;write 88 68 28;ink 103 66 回憶站 11;mist 38 67 32 54|wave 33 37 21 -10;signal 138 66 1;wave 142 38 14 -46',
+27:'amber;wave 42 71 13 -32;gateway 31 42 17 22;hat 31 25;gem 39 36 7;heart 37 51 6;ink 95 25 ？;clock 31 48 12 -.65;photo 33 51;mist 149 53 29 24;rim 141 56 9;spark 41 66 10;write 63 95 32;leaf 75 95 10;spokes 38 36 10 0|line 41 42 35 50 b;hat 34 33;wave 123 25 12 133;ink 165 48 12;train 30 22 22;locus 96 68 25 10 -.075;glow 106 68 15;spark 108 67 10;station 107 68;mist 121 45 29 38|wave 122 23 20 128;signal 138 66 1;wave 160 32 14 140',
 // 第四部　不存在的第十三號月台
 28:'night;glow 89 15 26;ink 110 82 13 16|mist 149 134 44 52;lamp 166 87 -83 40 23|mist 160 60 36 56;ticket 154 110 -76 51 20 1.1',
-29:'amber;steps 25 76 4 14 -5;book 39 52;ink 110 57 12 10;trace 107 55 6 9;wave 154 44 16 -169;train 85 56 29;ink 100 86 12:13 10;bell 171 24 1;ink 171 60 13;door 172 60 17|fog 171 83 47 51;train 151 72 27;wave 65 46 14 166;paw 132 78 3 -10 -1;ticket 113 54 -25 11 7 .75;arc 101 87 10 -1;wave 39 45 15 -8;ticket 39 51 62 0 16;write 151 54 29;fog 164 68 36 38;book 40 68|write 31 69 19;lens 108 55 9;steps 117 90 5 15 -10',
+29:'amber;steps 25 79 4 10 -5;book 93 57;ink 86 78 12 10;trace 92 60 6 8;wave 80 47 13 160;mist 184 47 25 24;ink 100 86 12:13 10;bell 73 14 1 .74;locus 115 8 22 6|travel 97 9 36 0 5;door 166 42 17|fog 173 70 52 42;mist 181 33 19 27|signal 186 41 1;locus 18 43 13 16;paw 74 91 3 12 -4;locus 95 59 10 5 -.13;arc 101 87 10 -1;wave 117 43 15 156;ticket 98 57 -44 6 17 .76;write 151 54 29;fog 164 68 36 38;book 40 68|write 31 69 19;lens 95 59 8;steps 117 90 5 15 -10',
 30:'chart;dots 23 25 12 a 5;lamp 45 26 80 0 12;ping 40 52 13;glow 100 49 20 r;wave 68 56 14 -168;smile 39 50 .71;heart 39 53 6;wave 68 56 14 -168;signal 39 48 2;fog 48 68 55 38;paw 75 58 4 -11 -1;mail 45 45 114 5 11 .7;write 149 46 20;glow 156 51 11;heart 165 55 5;wave 39 48 12 15;mist 100 56 19 29;ink 102 49 ？;ticket 161 50 -108 1 18 .8;heart 46 52 6;path 42 51 57 0 15;signal 99 51 1 r;door 100 49 20 -1;glow 100 50 19 r|rim 101 56 18;wave 94 34 16 -151',
 31:'amber;train 25 78 42;rain 124 67 45 60;leaf 127 38 13;fog 117 53 52 32;clock 32 38 12 -1;line 67 44 48 -26;clock 115 21 7 1;lamp 85 64 49 -29 18 b;freeze 171 44 12 0;fog 119 53 49 39;photo 165 47;clock 165 47 12 1;wave 139 14 16 146;ticket 156 38 16 14 7 .68;heart 118 54 6;wave 152 30 16 166;glow 123 45 12 r|paw 122 52 1 0 0;paw 100 78 3 8 -10;ping 99 88 7;rim 123 58 21;lamp 101 71 21 -26 6 b;wave 102 74 9 -36;dots 153 52 3;ink 128 28 ？',
 32:'chart;train 28 30 32;glow 40 50 21;write 31 46 18;wave 100 18 18 90;key 37 45 .75;paw 71 64 3 -12 -5;trace 100 51 5 12;crack 161 40 3 22;book 159 51;travel 160 52 -60 0 13 b;ping 40 53 6;lamp 99 51 -59 0 10 b;lamp 40 51 111 -2 24;hat 158 41;wave 155 47 15 160;heart 157 58 7;wave 41 50 18 8;paw 76 39 4 10 5;gateway 99 51 16 21;door 99 51 19;gear 97 52 13|crack 93 42 12 22;train 41 54 113;bell 129 36 1 .71;heart 133 53 6;tide 130 64 69 0 12',
-33:'amber;wave 61 47 16 -8;door 37 56 16;lens 106 64 11;ink 36 41 13;glow 78 68 12|glow 104 65 12;ping 77 68 10;travel 86 66 22 -3 4;book 36 54;fog 82 76 29 19;trace 104 64 5 9;mist 104 67 21 17;ping 125 60 10;write 116 62 19;dots 121 61 3 b 5;trace 125 60 6 9;clock 167 29 11 .71;ticket 104 64 -68 -18 11 .8;shade 28 43 17 1;wave 105 69 30 -61;gateway 171 50 16 27;bolt 151 17 29 20;write 150 60 32',
+33:'amber;wave 61 47 16 -8;door 37 56 16;lens 100 86 8;ink 36 41 13|locus 100 77 54 20 -.02;locus 69 90 13 7|locus 100 89 13 7;ping 69 90 9;travel 70 90 30 -1 5;book 36 54;fog 69 90 26 18;spokes 100 86 9 0;mist 100 90 18 18;locus 131 89 13 7;write 120 89 19;dots 126 89 3 b 5;trace 131 88 6 7;clock 167 29 11 .71;ticket 100 88 -66 -41 15 .86;shade 28 43 17 1;wave 105 69 30 -61;gateway 171 50 16 27;bolt 151 17 29 20;write 150 60 32',
 34:'chart;dots 24 24 12 a 5;ticket 113 28 46 23 10;fog 160 64 26 27;bell 31 41 1 .86|.49 bell 49 41 1 .86;bell 100 39 1;wave 99 51 15 -25;book 131 54;glow 156 51 14;mail 86 14 13 42 1 .72;trace 100 51 5 14;signal 41 51 2;bolt 113 24 -13 27;gateway 159 51 18 22;wave 171 45 15 -175;wave 120 60 16 -33;ink 130 43 ？;wave 171 45 15 -175;ink 158 51 回家 11;tide 158 69 47 0 9;lamp 99 51 60 0 13 b;trace 159 51 5 11;paw 124 63 2 -10 3;heart 128 55 6;photo 162 50',
 35:'night;gem 88 72 8;trace 102 43 5 11;gateway 102 42 13 21;lamp 77 43 9 43 9;glow 76 42 18;photo 34 51;bell 109 81 1 .54;wave 108 78 11 -90;paw 105 73 2 1 -10;fish 42 55 15 -7 9;heart 110 80 6;steps 93 92 4 -6 -10;mail 105 42 -7 17 5;travel 102 43 -14 22 7 b;trace 102 43 6 11;erase 102 43 11;smile 103 44 .78;wave 103 44 18 116;door 103 42 21 -1;ink 103 42 ？ 16',
 // 第五部　鏡子另一端的世界
 36:'night;lamp 172 21 -60 84 19;gateway 145 95 45 76;glow 113 94 17 b|travel 78 87 39 8 13 b;key 161 89 1.3|signal 161 88 2',
-37:'amber;sun 169 18 10;glow 46 71 13;gateway 125 43 22 32;book 166 56;write 154 58 21;wave 105 61 16 -44;cake 40 54;clock 37 37 11 .65;leaf 44 72 12;book 40 55;gem 127 54 7|door 125 43 29;write 146 66 29;cake 163 54;travel 162 55 -23 -7 7;mist 152 56 17 21;gateway 125 44 20 35 b;steps 82 79 4 12 -9;fog 123 73 56 56;line 144 28 -33 0 b;arc 126 46 18 -1;bell 127 50 2 .57;glow 127 41 21;wave 126 46 17 154',
+37:'amber;sun 30 16 9;glow 46 73 14;locus 162 37 22 31|spark 175 47 7;locus 138 45 17 12 .05;locus 146 46 8 11 .06;wave 102 64 11 188;cake 88 52;clock 37 37 11 .65;leaf 44 72 12;book 40 55;gem 115 64 6|gateway 153 41 34 34;write 71 81 28;cake 86 75;travel 86 75 25 2 7;mist 112 77 16 18;gateway 153 41 35 35 b;steps 80 88 4 15 -6;fog 159 67 32 43;line 181 25 -28 0 b;arc 168 45 11 -1;bell 180 51 2 .56;glow 165 43 16;wave 155 32 14 162',
 38:'chart;gateway 100 51 10 15;travel 42 52 57 0 13 b;cake 160 50;leaf 42 55 14;wave 57 46 17 12;ink 100 51 ？;wave 102 53 13 12;dots 92 53 3 b;write 30 51 21;fog 99 64 19 23;steps 66 72 4 12 -5;heart 102 52 5;door 100 53 16;mist 160 50 17 23;rim 160 51 15;arc 157 51 17 -2;glow 40 50 14;gateway 100 51 13 17 b;wave 108 51 17 9;book 43 52;flower 157 50 8;heart 100 54 6',
-39:'amber;steps 63 78 4 12 -3;shower 162 30 3 27|.4 flower 166 61 8;paw 74 45 3 6 14;ping 92 89 6;wave 83 40 14 25;glow 93 89 10;ink 100 42 ？;wave 116 56 12 185;tide 167 58 47 0 13;drip 104 52 17;wave 94 73 13 -48;paw 95 72 3 10 -7|heart 112 56 6;glow 113 55 14 r;flower 129 31 7;signal 115 55 1;heart 115 55 6;clock 36 37 11 .4;clock 36 37 11 .23;clock 36 37 11 1.2;hat 168 33;door 165 51 17;wave 167 40 17 142;bell 92 83 1 .54;heart 97 67 6;travel 94 88 21 -36 13 b',
-40:'chart;clock 67 25 10 -1;paw 59 69 4 11 -5;door 100 51 17;travel 97 51 -56 0 9;gateway 100 51 12 17;fog 100 64 32 30;bell 40 39 1;ping 40 51 17;wave 45 51 14 5;travel 100 51 -61 0 15 b;ink 127 39 ！;hat 70 39|hat 132 39;wave 71 49 14 15;heart 69 54 5;wave 71 49 14 15;hat 133 38;gem 99 51 11;clock 133 53 11 -1;ink 158 49 ？;line 135 51 25 0;flower 158 51 9;wave 71 49 14 15;glow 132 44 17|trace 160 51 6 12',
-41:'night;steps 187 79 4 -13 -5;trace 164 50 5 15|line 163 20 0 61 b;wave 123 27 11 -12;gear 30 30 10;lamp 27 30 2 41 12|write 18 70 27 s;gem 131 51 8;clock 163 33 12 -1;fog 158 43 54 33;wave 179 40 20 161;hat 174 21 .75;door 165 50 17;clock 165 49 11 .36;lamp 136 50 56 0 14;heart 125 25 5;steps 19 80 4 12 -2;gem 42 54 7;wave 40 51 14 4;cake 58 69;ink 143 26 ！;trace 166 50 5 13|signal 166 50 2 b;crack 112 82 65 7;wave 128 31 12 -14;ink 139 23 ！;gear 170 46 14',
+39:'amber;steps 29 86 4 10 -3;shower 168 13 3 33|.4 flower 166 47 7;paw 40 48 3 9 10|travel 40 48 27 23 4;ping 68 72 6;wave 58 42 12 22;glow 68 72 9;ink 74 37 ？;wave 114 31 10 157;tide 89 84 67 0 13;drip 74 46 19;wave 71 74 13 -46;paw 70 69 4 16 -10|travel 70 69 50 -30 14|.67 heart 117 43 5;glow 111 55 12 r;flower 167 47 8;signal 112 56 1;heart 113 46 6;clock 23 20 10 .4;clock 23 20 10 .23;clock 23 20 10 1.2;hat 168 33;door 165 51 17;wave 167 40 17 142;glow 120 39 7;heart 116 43 6;travel 120 39 -54 -20 12 b',
+40:'chart;clock 67 25 10 -1;paw 59 69 4 11 -5;door 100 51 17;travel 97 51 -56 0 9;gateway 100 51 12 17;fog 100 64 32 30;bell 40 39 1;ping 40 51 17;wave 45 51 14 5;travel 100 51 -61 0 15 b;heart 69 54 5;wave 71 49 14 15;hat 73 39 .73|hat 130 39 .73;wave 73 53 13 0|wave 130 53 13 180;ink 100 36 ？;badge 102 51;wave 109 47 12 -40;badge 100 51|.6 ink 126 48 ？ 11;wave 100 47 11 164;point 87 58 15 -8;wave 73 50 14 0|wave 75 55 14 0;point 119 51 26 1|.46 kitten 159 53 .84;fish 103 53;fish 128 49|kitten 159 53 .84;smile 99 50 .89;hat 127 39 .81|heart 102 49 6;gateway 104 47 17 21;steps 69 73 5 10 -7;gem 100 51 9;clock 100 51 14 -2',
+41:'night;steps 58 85 4 11 -3;spokes 106.5 23 13 3|mistwall 106.5 51;wave 135 32 14 157;gear 72 12 8;lamp 36 20 0 41 12|write 18 71 26 s;clock 78 12 9 -1.5;spark 151 21 8;glow 58 57 10;door 180 36 14;fog 176 73 45 56;gem 124 60 6|clock 178 54 9 -1;wave 81 43 14 8;heart 121 44 5;door 181 45 15;clock 182 49 10 -1;lamp 75 12 -46 48 15;heart 134 41 5;steps 27 85 3 -7 -1;gem 30 65 6;wave 30 52 11 5;cake 21 68;ink 123 40 ！;spokes 106.5 23 13 3|mistwall 106.5 51;crack 110 79 62 14;wave 135 32 11 155;ink 122 31 ！;gear 175 46 14',
 42:'chart;path 167 56 -124 -5 23;fog 97 61 111 35;bell 71 37 3;gateway 40 51 11 16;gateway 66 52 8 13|gateway 40 52 8 13;gem 67 51 8;wave 75 48 16 -12;cake 100 51;wave 40 51 16 10;mist 100 52 16 28;trace 160 51 6 12|.48 glow 40 51 16 b;steps 71 69 4 -10 -6;paw 100 62 4 -14 -5;travel 41 51 57 0 13 b;lamp 39 51 38 -4 10 b;heart 66 52 6;gem 100 49 8|travel 42 51 58 0 9;gear 130 50 10;door 40 51 16 -1',
-43:'night;mist 41 74 20 27;heart 40 60 6;glow 109 54 15 b;gem 161 53 7;dots 151 60 4 b;bell 173 27 1 .82;dots 149 56 5 b;book 34 51;ink 39 54 6;gear 131 16 12;ink 171 45 13;fog 121 51 68 45;dial 169 43 10;clock 164 53 10 -.76;bell 38 30 1;bell 38 30 2;bell 38 30 10|ink 38 62 13;lamp 115 50 17 -34 6 b;glow 131 16 29 p;book 35 56;lens 114 52 9;trace 131 16 6 10;paw 85 87 3 -11 -2;wave 94 83 11 -42;tide 136 79 75 -10 14',
+43:'night;mist 41 74 20 27;heart 40 60 6;glow 115 54 12 b;gem 161 53 7;dots 151 60 4 b;bell 173 27 1 .82;shards 169 55 5 1;book 34 51;ink 37 52 6;gear 162 30 11;ink 171 45 13;fog 121 51 68 45;dial 169 43 10;clock 164 53 10 -.76;bell 38 30 1;bell 38 30 2;bell 38 30 10|ink 38 62 13;lamp 111 54 21 -31 5 b;glow 163 24 18 p;book 35 56;lens 114 52 9;spokes 129 22 14 3|locus 138 17 3 2 -.5;paw 85 87 3 -11 -2;wave 94 83 11 -42;tide 136 79 75 -10 14',
 // 第六部　消失的第十三個小時
 44:'amber;gear 138 117 44;ink 156 36 13 19|arc 139 121 31 -1;erase 140 119 27;trace 140 119 6 30|.36 burst 140 119 51',
-45:'night;fog 104 36 125 43|glow 103 18 41 p;ink 33 29 ？;arc 163 61 12 -1;dots 81 58 5 b 11;trace 104 58 5 11;door 104 56 23;glow 86 56 10;glow 104 58 17;sun 123 57 8;leaf 137 65 11;write 84 69 22;gear 124 59 9|gateway 145 57 6 11;signal 103 58 1 r;write 84 67 38;clock 104 20 16 -1;trace 104 58 5 11;book 169 54;ink 103 58 13;clock 104 20 16 .49;erase 104 58 11;fog 106 72 48 36;glow 104 58 15 b;dots 81 58 6 b 10;freeze 104 20 15 0',
+45:'night;fog 104 36 125 43|glow 103 18 41 p;ink 33 29 ？;arc 163 61 12 -1;shards 163 50 5 0;spokes 105 59 11.6 3;door 104 56 23;glow 86 57 9;spark 105 59 10;sun 165 56 8;leaf 137 65 11;write 150 72 22;gear 125 58 8|gateway 150 57 6 11;signal 131 81 1 r;write 150 66 36;clock 104 20 16 -1;spokes 105 59 11.6 3;book 169 54;ink 167 49 13;clock 104 20 16 .49;shade 169 56 18 1;fog 106 72 48 36;glow 105 59 10 b;dots 146 63 6 b 8;freeze 104 20 15 0',
 46:'chart;key 40 51 .7|key 100 51 .7|key 160 51 .7;write 71 29 57;glow 160 51 20;travel 160 51 -119 0 17;glow 40 51 15;glow 100 51 16 b;glow 160 51 15;hat 72 35;line 146 57 28 -13 r;book 68 44;ping 41 79 6;ping 100 79 6;ping 160 79 6;arc 41 51 14 2;arc 100 51 15 2;arc 160 51 14 2;line 100 51 0 -12 b;clock 100 51 13 .42;wave 67 64 13 -68;cake 95 50;fish 114 52 22 -9 4;smile 72 52 .66;leaf 97 61 15;shade 68 41 18 2|shade 124 41 -21 2|shade 101 42 13 2|shade 88 45 26 0;shade 88 45 26 0;sweep 59 44 53 14 .67 9;wave 44 44 18 19;ink 74 48 ！;heart 89 57 7',
 47:'night;lamp 91 64 65 -6 10;lamp 91 64 -44 0 7;lamp 91 64 0 -44 8;shade 109 61 24 2|shade 121 62 17 2|shade 97 65 23 2;shade 134 62 22 0;lens 132 72 9;line 110 55 11 -6 b;signal 111 55 1;write 149 42 28 w;write 149 51 28 b|write 149 60 28 s;write 149 42 28 w;clock 165 39 10 .5;fog 160 58 38 27;line 149 59 30 -2 r;paw 98 93 3 6 -8;ink 158 39 ？;lamp 92 63 19 -8 10 b;trace 111 55 6 12;write 147 43 33;clock 164 39 10 .5;glow 163 43 19;line 111 55 12 7 b;lens 162 45 10;hat 33 39;trace 30 61 5 10',
 48:'chart;ticket 41 27 0 24 0|ticket 100 27 0 24 0|ticket 160 27 0 24 0;glow 39 51 15;heart 100 54 6;tide 160 51 36 0 10;ink 68 35 ？;gem 68 51 8;ping 40 51 14 b;ticket 100 51 0 -27 4;wave 158 48 17 -162;tide 160 51 33 0 9;sun 160 42 9;line 159 52 0 12 b;gateway 160 51 11 16;door 40 51 15|door 101 51 15;write 29 52 23;glow 39 51 13;write 89 52 23;glow 100 51 14;wave 65 58 14 -18;gem 157 51 9;steps 149 57 5 -11 1;line 101 51 -12 7 b;trace 100 51 5 13;ink 156 51 13;ink 101 50 ？',
-49:'amber;book 27 55;write 81 73 22;clock 92 58 13 -1;line 94 57 44 10 b;gear 33 43 9;dots 70 37 6 b 9;trace 94 58 5 12|ink 139 66 同意 9;wave 45 47 23 8;hat 30 28;wave 165 53 18 168;mist 169 70 16 26;apple 166 47;heart 169 55 6;signal 94 58 2 b|signal 139 67 2 b;wave 50 47 16 -24;clock 138 67 13 .45;wave 107 39 13 109;travel 93 58 44 10 14 b;heart 118 55 7;trace 139 67 6 14|.45 burst 139 67 20 b',
+49:'amber;book 27 55;write 17 72 25;clock 30 51 12 -1;line 71 88 85 0 b;gear 33 43 9;dots 70 37 6 b 9;spokes 92.1 61.3 14.2 3|ink 169 59 同意 8;wave 45 47 23 8;hat 30 28;wave 165 53 18 168;mist 169 70 16 26;apple 166 47;heart 169 55 6;signal 27 51 2 b|signal 170 42 2 b;wave 50 47 16 -24;clock 169 39 11 .45;talkie 32 50;wave 37 46 13 -30;talkie 32 50|wave 39 42 17 0;bud 166 53 14;tide 118 88 84 0 8|glow 123 33 6;spokes 139.1 67.9 14.2 4|.58 spark 149.4 62 7 b',
 50:'chart;arc 40 51 15 -1;gear 100 51 16;dots 76 73 5 b 12;moon 70 26 7;flash 100 24 7;sun 128 26 7;ping 40 51 14;bell 69 38 3;signal 130 32 2 r;wave 77 57 14 -22;travel 156 52 -56 0 14 r;line 123 43 1 15 b;signal 40 51 2 b|signal 100 51 2 b|signal 160 51 2 b;ink 68 51 1;trace 160 51 6 12|.45 burst 160 51 24;glow 100 51 13;face 100 51 14;clock 100 51 14 1;wave 100 51 18 -37;mist 64 65 21 21;smile 68 52 .69;fish 74 53 48 -4 11;heart 130 47 6;drip 132 39 24',
-51:'sky;sun 79 17 9;glow 108 27 19;gear 165 38 10;wave 154 59 11 161;gateway 38 45 9 17;book 36 55;write 23 54 26;clock 107 26 10 .28;train 12 67 60;tide 158 69 68 -6 11;steps 156 87 4 9 -9;glow 111 90 10;photo 167 43;spark 111 56 26;wave 137 59 10 -40;heart 137 58 5;burst 111 59 28;book 30 57|write 18 57 24;ink 101 25 霧鎮怪奇事件簿 10;trace 33 37 6 11|.33 paw 29 61 3 10 2;wave 116 77 11 -46;circle 116 78 15;foam 111 94 41 13|tide 104 91 125 0 12;burst 104 53 38;key 168 55 .91;clock 107 26 10 .46|.3 spark 107 26 24|.43 burst 109 52 43'
+51:'sky;sun 79 17 9;glow 108 27 19;gear 63 18 8;wave 169 35 12 146;gateway 77 27 8 13;book 79 34;write 64 34 23;clock 79 20 9 .28;train 12 67 60;tide 134 22 46 0 10;steps 143 91 4 9 -5;glow 107 52 8;spark 145 36 10|locus 145 36 5 5;spark 100 47 16;wave 95 30 10 -20;heart 99 42 5;burst 106 45 24;book 41 71|write 30 73 21;ink 101 18 霧鎮怪奇事件簿 9;spokes 40 67 8 6|.37 kitten 56 66 .53;wave 108 42 11 175;circle 108 48 13;foam 125 14 37 9|tide 124 19 55 0 11;burst 104 53 38;key 168 55 .91;clock 80 24 10 .46|.3 spark 80 24 24|.43 burst 109 52 43'
 
 };
 window.mistScore=function(canvas,n,cues){
