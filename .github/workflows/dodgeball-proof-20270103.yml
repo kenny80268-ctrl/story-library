@@ -1,0 +1,69 @@
+name: 熱血躲避球第一集配音校樣
+on:
+  push:
+    branches: [dodgeball-proof-20270103]
+    paths: ['.github/workflows/dodgeball-proof-20270103.yml']
+permissions:
+  contents: write
+concurrency:
+  group: dodgeball-proof-20270103-f0
+  cancel-in-progress: false
+jobs:
+  record:
+    if: github.repository == 'kenny80268-ctrl/story-library' && github.ref == 'refs/heads/dodgeball-proof-20270103' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    defaults:
+      run:
+        shell: bash
+        working-directory: .dodgeball-proof
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .dodgeball-proof
+      - name: Check fixed inputs, dry run and failure tests
+        run: |
+          set -euo pipefail
+          test ! -e audio
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          sha256sum -c - <<'HASHES'
+          8c5e8c4d0bcd6a6da363cd8839a9bc1ccad40a5fb25160c47e411574101bc64c  speech/record.py
+          86e24504eb9c7c0519fd13081c3f82bd9c81659ca58f31cb9e6019a688fc3360  speech/plan.json
+          dea995d981e18f08cd3fb6aeaba8f76ad3c34fdc425a787e87d3e8fab0516d1f  speech/pronunciation_rules.py
+          9b29ef5e49cfe5b07b33505638a5e68be702e9e2d6d16d567649d73eb1718a4e  data/voice.json
+          acf48edb92b1815dc04dac5686eac30265338591cb7231c590f8b580dbb2a7be  checks/test_speech.py
+          HASHES
+          python3 -B speech/record.py --check
+          python3 -B checks/test_speech.py
+          if ! command -v ffmpeg >/dev/null || ! /usr/bin/python3 -c 'import numpy'; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg python3-numpy
+          fi
+          /usr/bin/python3 -c 'import numpy'
+          ffmpeg -hide_banner -encoders > "$RUNNER_TEMP/encoders.txt"
+          grep 'libmp3lame' "$RUNNER_TEMP/encoders.txt"
+      - name: Use existing free East Asia resource once
+        id: take
+        env:
+          DODGEBALL_F0: existing-confirmed-free-only
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: /usr/bin/python3 -B speech/record.py --record
+      - name: Check all tracks without the credential
+        run: /usr/bin/python3 -B speech/record.py --verify
+      - name: Save completed recordings or partial progress to the same proof branch
+        if: always() && (steps.take.outcome == 'success' || steps.take.outcome == 'failure')
+        env:
+          TICKET: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/dodgeball-proof-20270103
+          test -d audio || exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          find audio -maxdepth 1 -type f \( -name '*.mp3' -o -name 'manifest.json' -o -name 'part-*.json' -o -name 'pending-*.pcm' \) -print0 | xargs -0 -r git add -f --
+          git diff --cached --quiet && exit 0
+          git commit -m "[dodgeball-proof 2027-01-03] Preserve F0 takes on proof branch only"
+          auth="$(printf 'x-access-token:%s' "$TICKET" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/dodgeball-proof-20270103

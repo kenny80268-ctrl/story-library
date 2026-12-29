@@ -1,0 +1,459 @@
+{
+  "script": "9b29ef5e49cfe5b07b33505638a5e68be702e9e2d6d16d567649d73eb1718a4e",
+  "voices": {
+    "n": [
+      "旁白",
+      "zh-TW-HsiaoChenNeural",
+      "-12%",
+      "+0%",
+      760
+    ],
+    "l": [
+      "小路",
+      "zh-TW-YunJheNeural",
+      "-10%",
+      "+12%",
+      32
+    ],
+    "s": [
+      "小夏",
+      "zh-TW-HsiaoYuNeural",
+      "-10%",
+      "-8%",
+      47
+    ],
+    "b": [
+      "阿竹",
+      "zh-TW-YunJheNeural",
+      "-12%",
+      "+4%",
+      29
+    ],
+    "d": [
+      "多多",
+      "zh-TW-HsiaoYuNeural",
+      "-7%",
+      "+22%",
+      25
+    ],
+    "k": [
+      "石凱",
+      "zh-TW-YunJheNeural",
+      "-12%",
+      "-4%",
+      5
+    ],
+    "r": [
+      "阿蓉",
+      "zh-TW-HsiaoYuNeural",
+      "-12%",
+      "+7%",
+      1
+    ],
+    "u": [
+      "神祕同學",
+      "zh-TW-HsiaoChenNeural",
+      "-10%",
+      "-7%",
+      1
+    ]
+  },
+  "tracks": 169,
+  "cues": 900,
+  "characters": 12115,
+  "batches": [
+    {
+      "group": 1,
+      "keys": [
+        "open-0",
+        "open-1",
+        "001",
+        "word-001",
+        "002",
+        "word-002",
+        "003"
+      ],
+      "sha": "0d05be1be7b50677d114fd2a61b39fa7db2d806e895b2732d4e62f9b86b78432",
+      "count": 36,
+      "characters": 529
+    },
+    {
+      "group": 2,
+      "keys": [
+        "word-003",
+        "004",
+        "word-004",
+        "005",
+        "word-005",
+        "006",
+        "word-006"
+      ],
+      "sha": "09c67be3de4594cd812b86c6174f8cbb26d90dbd71231bbe77f3c58ec4160a02",
+      "count": 34,
+      "characters": 507
+    },
+    {
+      "group": 3,
+      "keys": [
+        "007",
+        "word-007",
+        "008",
+        "word-008",
+        "009",
+        "word-009"
+      ],
+      "sha": "0aa4f09f201b3b49ecaa3e94584f663c6f5de537bddbeaee91247e48f63d02cc",
+      "count": 31,
+      "characters": 436
+    },
+    {
+      "group": 4,
+      "keys": [
+        "010",
+        "word-010",
+        "open-2",
+        "011",
+        "word-011",
+        "012",
+        "word-012"
+      ],
+      "sha": "d0bac66de9c514854085414bff7c25cdca2c99295c9a63e044df997651174ba3",
+      "count": 34,
+      "characters": 521
+    },
+    {
+      "group": 5,
+      "keys": [
+        "013",
+        "word-013",
+        "014",
+        "word-014",
+        "015",
+        "word-015"
+      ],
+      "sha": "905f4ca4b44e62a8c09d56daaf7198e807dbeecc56f829b7f3a012cb85156660",
+      "count": 31,
+      "characters": 440
+    },
+    {
+      "group": 6,
+      "keys": [
+        "016",
+        "word-016",
+        "017",
+        "word-017",
+        "018",
+        "word-018"
+      ],
+      "sha": "206d64c6ed93a0380d7af19e0ac0015048cf10378e397844e0c287f87235082a",
+      "count": 29,
+      "characters": 365
+    },
+    {
+      "group": 7,
+      "keys": [
+        "019",
+        "word-019",
+        "020",
+        "word-020",
+        "open-3"
+      ],
+      "sha": "d956f2f0962e87de61f8ca5033b3e64d6a9ef3d066f791e7abc3b05160e0b291",
+      "count": 28,
+      "characters": 361
+    },
+    {
+      "group": 8,
+      "keys": [
+        "021",
+        "word-021",
+        "022",
+        "word-022",
+        "023",
+        "word-023"
+      ],
+      "sha": "bbe92c1604095034118517e50cdb2cab1f5fc597ca9557f0544b83d93db80879",
+      "count": 29,
+      "characters": 393
+    },
+    {
+      "group": 9,
+      "keys": [
+        "024",
+        "word-024",
+        "025",
+        "word-025",
+        "026",
+        "word-026"
+      ],
+      "sha": "a9bfc1fe106f9db8e6616e5af3214fb22c9489402700f1c993e8b61ca9d7dcdd",
+      "count": 33,
+      "characters": 454
+    },
+    {
+      "group": 10,
+      "keys": [
+        "027",
+        "word-027",
+        "028",
+        "word-028",
+        "029",
+        "word-029"
+      ],
+      "sha": "e39c0ede405a0e671c59c8152c500317bc9f72d238ce69cb185056d77774d7f9",
+      "count": 33,
+      "characters": 430
+    },
+    {
+      "group": 11,
+      "keys": [
+        "030",
+        "word-030",
+        "open-4",
+        "031",
+        "word-031",
+        "032",
+        "word-032"
+      ],
+      "sha": "c187b1e31ff09dff64d1a057bc5755ce477195a7e9ca5b5ca05dfb92953d9a43",
+      "count": 32,
+      "characters": 473
+    },
+    {
+      "group": 12,
+      "keys": [
+        "033",
+        "word-033",
+        "034",
+        "word-034",
+        "035",
+        "word-035"
+      ],
+      "sha": "9ab99aa062bedd8e729b195ce7921abe3f367cc5f590049b1ad612c82ef65990",
+      "count": 32,
+      "characters": 409
+    },
+    {
+      "group": 13,
+      "keys": [
+        "036",
+        "word-036",
+        "037",
+        "word-037",
+        "038",
+        "word-038"
+      ],
+      "sha": "9953d0bfd6230301e7c163d8677d27ed9f62fbc19293f172300a89775be47cf6",
+      "count": 34,
+      "characters": 458
+    },
+    {
+      "group": 14,
+      "keys": [
+        "039",
+        "word-039",
+        "040",
+        "word-040",
+        "open-5",
+        "041",
+        "word-041"
+      ],
+      "sha": "d59ee1d7f4a6804900bf4490c5df52fb4d3094c6b3cc62bc415f7926b9a16411",
+      "count": 33,
+      "characters": 416
+    },
+    {
+      "group": 15,
+      "keys": [
+        "042",
+        "word-042",
+        "043",
+        "word-043",
+        "044",
+        "word-044"
+      ],
+      "sha": "ff6a0cc048b26dd0cce10cdb8410ec12f26c33007075e46eaf5353eb4333891e",
+      "count": 31,
+      "characters": 447
+    },
+    {
+      "group": 16,
+      "keys": [
+        "045",
+        "word-045",
+        "046",
+        "word-046",
+        "047",
+        "word-047"
+      ],
+      "sha": "fd7b236ad29a666be76cf6e26f9e20484a05dfc4accfbebb634cbc6481691447",
+      "count": 34,
+      "characters": 417
+    },
+    {
+      "group": 17,
+      "keys": [
+        "048",
+        "word-048",
+        "049",
+        "word-049",
+        "050",
+        "word-050",
+        "open-6"
+      ],
+      "sha": "5ca600930a82b5c58bbca958c3c37d03f53721a59a374d812f09beb2411b86fd",
+      "count": 35,
+      "characters": 512
+    },
+    {
+      "group": 18,
+      "keys": [
+        "051",
+        "word-051",
+        "052",
+        "word-052",
+        "053",
+        "word-053"
+      ],
+      "sha": "f9d375e7fb7d63c999107999a036901b96dac18f28c2703f59ef20994f367e2b",
+      "count": 33,
+      "characters": 451
+    },
+    {
+      "group": 19,
+      "keys": [
+        "054",
+        "word-054",
+        "055",
+        "word-055",
+        "056",
+        "word-056"
+      ],
+      "sha": "c97bdc8ee95581b20379f154bf655eace1e8761af4a9cf89cfe621e8e0af5516",
+      "count": 32,
+      "characters": 421
+    },
+    {
+      "group": 20,
+      "keys": [
+        "057",
+        "word-057",
+        "058",
+        "word-058",
+        "059",
+        "word-059"
+      ],
+      "sha": "e30793c66128273d943968563f24ee04a7ba73f46e8bec9be6b0772f2945b8d4",
+      "count": 36,
+      "characters": 436
+    },
+    {
+      "group": 21,
+      "keys": [
+        "060",
+        "word-060",
+        "open-7",
+        "061",
+        "word-061",
+        "062",
+        "word-062"
+      ],
+      "sha": "b2d3aeeccc2d7a57fe33eb2b742f1a54058319bc1a656680891720c6e683bcea",
+      "count": 35,
+      "characters": 485
+    },
+    {
+      "group": 22,
+      "keys": [
+        "063",
+        "word-063",
+        "064",
+        "word-064",
+        "065",
+        "word-065"
+      ],
+      "sha": "080cbdad0e3ebedb18d480598f98de4a293bca0642d062b10a4e13e5573ecc5c",
+      "count": 30,
+      "characters": 399
+    },
+    {
+      "group": 23,
+      "keys": [
+        "066",
+        "word-066",
+        "067",
+        "word-067",
+        "068"
+      ],
+      "sha": "9fae95b2efc0710770a76066dead198b02bf61bf4463c19ff727342362dd4326",
+      "count": 36,
+      "characters": 480
+    },
+    {
+      "group": 24,
+      "keys": [
+        "word-068",
+        "069",
+        "word-069",
+        "070",
+        "word-070",
+        "open-8",
+        "071",
+        "word-071"
+      ],
+      "sha": "bde3dccf4826b7c6ba36db5d8bc58c3273f5e1ed2883b8bb6d03ca70fe55a7c4",
+      "count": 36,
+      "characters": 488
+    },
+    {
+      "group": 25,
+      "keys": [
+        "072",
+        "word-072",
+        "073",
+        "word-073",
+        "074",
+        "word-074"
+      ],
+      "sha": "3be25f4ed1e02faa292254ad02a3f12d1520bce787ef7421b90748b7a9decfa6",
+      "count": 35,
+      "characters": 440
+    },
+    {
+      "group": 26,
+      "keys": [
+        "075",
+        "word-075",
+        "076",
+        "word-076"
+      ],
+      "sha": "401d36bee8aa86d5c40faef373656f9f6090a4d73db7ce1cd0b31c50ea009b13",
+      "count": 26,
+      "characters": 274
+    },
+    {
+      "group": 27,
+      "keys": [
+        "077",
+        "word-077",
+        "078",
+        "word-078",
+        "079",
+        "word-079"
+      ],
+      "sha": "222bdc431d914f9a27b456a8c49569927dc796dca27093232d6a0d11da3f4797",
+      "count": 36,
+      "characters": 465
+    },
+    {
+      "group": 28,
+      "keys": [
+        "080",
+        "word-080"
+      ],
+      "sha": "32012f76ccb666b73e419d03801d347dff0bd51f6e34258564af688ddf78726d",
+      "count": 16,
+      "characters": 208
+    }
+  ]
+}
