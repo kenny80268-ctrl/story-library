@@ -10,6 +10,7 @@ const total = book.pages.length;
 let page = Math.min(total, Math.max(1, parseInt(localStorage.getItem('chess-page') || '1', 10) || 1));
 let auto = false;
 let raf = 0;
+const fxState = { line: -1, speaking: false, burstAt: null, burstSeed: 1 };
 
 const audio = $('aiAudio');
 const chapterOf = p => Math.min(book.chapters.length - 1, Math.floor((p - 1) / 5));
@@ -62,6 +63,9 @@ function render() {
   plate.style.backgroundImage = "url('books/chess/" + sheet + ".webp')";
   plate.style.backgroundPosition = (cell % 4) * (100 / 3) + '% ' + Math.floor(cell / 4) * (100 / 3) + '%';
   plate.setAttribute('aria-label', data.title + '插圖');
+  fxState.burstAt = performance.now() / 1000;
+  fxState.burstSeed = page * 13 + 7;
+  fxState.line = -1;
   drawScene(performance.now() / 1000);
 }
 
@@ -76,7 +80,7 @@ function drawScene(t) {
     canvas.height = Math.round(r.height * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  window.CHESS_SCENES.draw(ctx, r.width, r.height, page - 1, t);
+  window.CHESS_SCENES.draw(ctx, r.width, r.height, page - 1, t, fxState);
 }
 function loop(now) { drawScene(now / 1000); raf = requestAnimationFrame(loop); }
 raf = requestAnimationFrame(loop);
@@ -123,9 +127,18 @@ function highlight() {
   const els = document.querySelectorAll('#paragraphs .line');
   if (!times) return;
   const t = audio.currentTime;
+  let active = -1;
   els.forEach((el, i) => {
-    el.classList.toggle('speaking', t >= times[i][0] && t < times[i][1]);
+    const on = t >= times[i][0] && t < times[i][1];
+    el.classList.toggle('speaking', on);
+    if (on) active = i;
   });
+  fxState.speaking = active >= 0 && !audio.paused;
+  if (active >= 0 && active !== fxState.line) {
+    fxState.line = active;
+    fxState.burstAt = performance.now() / 1000;
+    fxState.burstSeed = page * 31 + active * 17 + 3;
+  }
 }
 audio.addEventListener('timeupdate', highlight);
 audio.addEventListener('ended', () => {
@@ -157,7 +170,7 @@ $('audioPlay').addEventListener('click', () => {
   if (audio.paused) play();
   else { audio.pause(); $('audioPlay').textContent = '🎧 AI 故事朗讀'; }
 });
-audio.addEventListener('pause', () => { $('audioPlay').textContent = '🎧 AI 故事朗讀'; });
+audio.addEventListener('pause', () => { $('audioPlay').textContent = '🎧 AI 故事朗讀'; fxState.speaking = false; });
 $('autoRead').addEventListener('click', e => {
   auto = !auto;
   e.currentTarget.textContent = '連續播放：' + (auto ? '開' : '關');
