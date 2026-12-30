@@ -537,13 +537,10 @@ function act(c, w, h, name, p, t) {
 function draw(c, w, h, page, t, state) {
   state = state || {};
   c.clearRect(0, 0, w, h);
+  if (!state.started || !(state.line >= 0)) return; // not read yet: clean picture
   const lines = ACTIONS[Math.min(ACTIONS.length - 1, Math.max(0, page))];
-  const line = state.line >= 0 ? Math.min(lines.length - 1, state.line) : 0;
-  // Before narration reaches a line, hold the first action at its start;
-  // during the page-turn intro it eases in a little, then freezes.
-  let p = state.line >= 0 ? clamp01(state.lineProgress ?? 0)
-    : clamp01((t - (state.burstAt ?? t)) / 1.2) * .35;
-  act(c, w, h, lines[line], p, t);
+  const line = Math.min(lines.length - 1, state.line);
+  act(c, w, h, lines[line], clamp01(state.lineProgress ?? 0), t);
 }
 window.CHESS_SCENES = { draw };
 })();

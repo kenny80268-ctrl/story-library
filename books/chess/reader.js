@@ -14,7 +14,7 @@ let textMode = false;
 let mode = localStorage.getItem('story-chess-mode') || 'live';
 if (!['still', 'live', 'eco'].includes(mode)) mode = 'live';
 let raf = 0, lastDraw = 0;
-const fxState = { line: -1, speaking: false, burstAt: null, burstSeed: 1 };
+const fxState = { line: -1, lineProgress: 0, speaking: false, started: false, burstAt: null, burstSeed: 1 };
 const state = { visited: [] };
 try { state.visited = JSON.parse(localStorage.getItem('chess-visited') || '[]'); } catch {}
 const save = () => {
@@ -126,13 +126,13 @@ function render() {
     plate.style.backgroundPosition = (cell % 4) * (100 / 3) + '% ' + Math.floor(cell / 4) * (100 / 3) + '%';
     plate.setAttribute('aria-label', data.title + '插圖');
   }
-  fxState.burstAt = performance.now() / 1000;
-  fxState.burstSeed = page * 13 + 7;
   fxState.line = -1;
+  fxState.lineProgress = 0;
+  fxState.speaking = false;
+  fxState.started = false; // nothing drawn until narration reaches a line
   renderMode();
   save();
-  drawScene(performance.now() / 1000);
-  burstUntil = performance.now() + 1200; // one short page-turn effect, then freeze
+  clearScene();
   syncAnimation();
   window.ReaderUI?.render();
 }
@@ -140,12 +140,11 @@ function render() {
 // --- canvas scene: animates only while narrating (AI audio or device TTS) ---
 // still: never moves. eco: low frame rate while narrating. live: full effects
 // while narrating. Paused/stopped/idle: freeze on the current frame, no redraw.
-// A page turn gets one short burst, then it freezes again.
+// Before playback starts the canvas stays empty: no object appears early.
 const canvas = $('scene');
 const ctx = canvas.getContext('2d');
 let audioAdvancing = false; // true only while sound is really playing
 let ttsActive = false;
-let burstUntil = 0;
 const narrating = () => audioAdvancing || ttsActive;
 function drawScene(t) {
   const r = canvas.getBoundingClientRect();
@@ -158,10 +157,14 @@ function drawScene(t) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   window.CHESS_SCENES.draw(ctx, r.width, r.height, Math.max(0, page - 1), t, fxState);
 }
+function clearScene() {
+  const r = canvas.getBoundingClientRect();
+  if (r.width) ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
 function loop(now) {
   raf = 0;
   if (mode === 'still' || document.hidden) return;
-  if (!narrating() && now >= burstUntil) return; // freeze on current frame
+  if (!narrating()) return; // freeze on current frame
   raf = requestAnimationFrame(loop);
   if (mode === 'eco' && now - lastDraw < 125) return;
   lastDraw = now;
@@ -169,7 +172,7 @@ function loop(now) {
 }
 function syncAnimation() {
   if (mode === 'still') { cancelAnimationFrame(raf); raf = 0; return; }
-  if (!raf && !document.hidden && (narrating() || performance.now() < burstUntil))
+  if (!raf && !document.hidden && narrating())
     raf = requestAnimationFrame(loop);
 }
 for (const ev of ['playing']) audio.addEventListener(ev, () => { audioAdvancing = true; syncAnimation(); });
@@ -223,20 +226,18 @@ function highlight() {
     el.classList.toggle('speaking', on);
     if (on) active = i;
   });
+  if (active >= 0) fxState.started = true;
   fxState.speaking = active >= 0 && !audio.paused;
   fxState.lineProgress = active >= 0
     ? Math.min(1, Math.max(0, (t - times[active][0]) / Math.max(.01, times[active][1] - times[active][0])))
     : 0;
-  if (active >= 0 && active !== fxState.line) {
-    fxState.line = active;
-    fxState.burstAt = performance.now() / 1000;
-    fxState.burstSeed = page * 31 + active * 17 + 3;
-  }
+  if (active >= 0) fxState.line = active;
 }
 audio.addEventListener('timeupdate', highlight);
 audio.addEventListener('ended', () => {
   document.querySelectorAll('#paragraphs .line').forEach(el => el.classList.remove('speaking'));
   if (auto && page < total) { go(page + 1); play(); }
+  else { fxState.started = false; fxState.line = -1; clearScene(); }
 });
 audio.addEventListener('error', () => {
   if (page) $('voiceStatus').textContent = '這一頁的 AI 配音還沒生成，可以先用裝置朗讀。';
@@ -264,7 +265,8 @@ for (const b of $('listenModes').querySelectorAll('[data-mode]')) {
     mode = b.dataset.mode;
     localStorage.setItem('story-chess-mode', mode);
     renderMode();
-    drawScene(performance.now() / 1000);
+    if (mode === 'still') clearScene();
+    else if (fxState.started) drawScene(performance.now() / 1000);
     highlight();
     syncAnimation();
   });
@@ -297,7 +299,11 @@ $('selectedSpeak').addEventListener('click', () => {
   if (selection) say(selection);
   else $('voiceStatus').textContent = '先長按或拖曳選取想聽的文字。';
 });
-$('stop').addEventListener('click', () => { speechSynthesis.cancel(); ttsActive = false; audio.pause(); syncAnimation(); });
+$('stop').addEventListener('click', () => {
+  speechSynthesis.cancel(); ttsActive = false; audio.pause();
+  fxState.started = false; fxState.line = -1; fxState.speaking = false;
+  clearScene(); syncAnimation();
+});
 $('wordSpeak').addEventListener('click', () => say($('wordTitle').textContent));
 $('closeWord').addEventListener('click', () => $('wordDialog').close());
 for (const dialog of [$('wordDialog'), $('modal')]) {
