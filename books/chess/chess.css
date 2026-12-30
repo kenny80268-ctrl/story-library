@@ -1,30 +1,18 @@
-/* 深海棋盤 reader styles (works with site style.css) */
-body.reading { --chess-ink: #17303f; }
-#scene { width: 100%; aspect-ratio: 16 / 10; display: block; border-radius: 18px;
-  box-shadow: 0 10px 30px rgba(10, 40, 60, .25); background: #14335e; }
-#paragraphs .line { cursor: pointer; border-radius: 10px; padding: .35em .5em;
-  margin: .15em 0; transition: background .25s; line-height: 1.9; }
-#paragraphs .line:hover { background: rgba(25, 181, 201, .12); }
-#paragraphs .line.speaking { background: rgba(255, 216, 110, .55); }
-#paragraphs .role-kui { color: #0d6e8c; }
-#paragraphs .role-gui { color: #2f6247; }
-body.night #paragraphs .role-kui { color: #7fd8ea; }
-body.night #paragraphs .role-gui { color: #9fd8ae; }
-.vocab-word { display: inline-flex; gap: .6em; align-items: baseline; font-size: 1.15em;
-  padding: .4em .9em; border-radius: 999px; border: 2px dashed #19b5c9;
-  background: rgba(25, 181, 201, .08); cursor: pointer; }
-.vocab-word small { opacity: .75; }
-#toc { display: flex; flex-direction: column; gap: .3em; padding: 1em; }
-#toc[hidden] { display: none; }
-#toc h3 { margin: .7em 0 .2em; }
-.toc-page { text-align: left; padding: .45em .8em; border-radius: 10px;
-  border: 1px solid rgba(120, 160, 180, .4); background: transparent; cursor: pointer; font-size: 1em; }
-.toc-page:hover { background: rgba(25, 181, 201, .12); }
-.voice-status { min-height: 1.4em; text-align: center; opacity: .8; }
-
-#plateWrap { position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 18px;
-  overflow: hidden; box-shadow: 0 10px 30px rgba(10, 40, 60, .25); background: #14335e; }
-#plate { position: absolute; inset: 0; background-size: 400% 400%; background-repeat: no-repeat;
-  transition: background-position .45s ease; }
-#plateWrap #scene { position: absolute; inset: 0; width: 100%; height: 100%;
-  aspect-ratio: auto; border-radius: 0; box-shadow: none; background: transparent; pointer-events: none; }
+/* 深海棋盤：版面由 reader-v2 共用閱讀器負責，這裡只管插圖與句子標示 */
+body.r-active[data-reader=chess] { --r-sky:#14335e; --r-tint:#f2bc6c; --r-page:#16283f; }
+#plateWrap { position:relative; width:100%; max-width:min(100%,52dvh); margin:auto;
+  aspect-ratio:4 / 5; border-radius:17px; overflow:hidden;
+  box-shadow:0 10px 30px rgba(6,17,43,.35); background:#14335e; }
+.r-active #reader .jacket #plateWrap { max-width:min(100%,43dvh); aspect-ratio:2 / 3; }
+#plate { position:absolute; inset:0; background-size:400% 400%; background-repeat:no-repeat;
+  transition:background-position .45s ease; }
+#plateWrap #scene { position:absolute; inset:0; width:100%; height:100%;
+  display:block; pointer-events:none; }
+.r-active #reader .r-prose p.line { cursor:pointer; border-radius:10px;
+  padding:.12em .35em; margin:0 -.35em .55em; transition:background .25s; }
+.r-active #reader .r-prose p.line:hover { background:rgba(242,188,108,.14); }
+.r-active #reader .r-prose p.line.speaking { background:rgba(255,223,145,.9); color:#172941; }
+.r-active #reader .r-prose p.line.speaking .speaker { box-shadow:0 1px 0 #e9b452; }
+#listenModes[hidden] { display:none; }
+#listenModes { margin:0 auto 12px; max-width:1140px; }
+@media (max-width:720px) { #listenModes { margin-bottom:9px; } }

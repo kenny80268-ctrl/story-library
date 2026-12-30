@@ -78,8 +78,9 @@ window.createStoryContents = function createStoryContents(book, engine, audio) {
         name:title,first:page,pages:data.pages.slice(page-1,(starts[i+1]?.page || data.pages.length+1)-1)
       }));
     }
+    const per=data.pagesPerChapter||10;
     return data.chapters.map((title,i)=>({
-      name:'第'+'一二三四五六七八九十'[i]+'章｜'+title, first:10*i+1, pages:data.pages.slice(10*i,10*i+10)
+      name:'第'+'一二三四五六七八九十'[i]+'章｜'+title, first:per*i+1, pages:data.pages.slice(per*i,per*i+per)
     }));
   }
 
