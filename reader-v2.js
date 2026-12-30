@@ -16,7 +16,7 @@ const button = (text, id, action) => {
   b.onclick = action;
   return b;
 };
-const book = $('library') ? 'mist' : $('picture') ? 'dino' : $('bookdata') ? 'guozi' : window.ZERO ? 'zero' : $('islandBar') ? 'island' : 'starcrew';
+const book = $('library') ? 'mist' : $('picture') ? 'dino' : $('bookdata') ? 'guozi' : window.ZERO ? 'zero' : window.CHESS ? 'chess' : $('islandBar') ? 'island' : 'starcrew';
 const dino = book === 'dino', mist = book === 'mist';
 const body = document.body, reader = $('reader'), spread = $('readerBody') || reader;
 const stage = $('pageStage') || $('art'), article = $('textPage') || one('#reader article');
@@ -309,8 +309,8 @@ function dialogue(n) {
   }
   for(const tag of story.querySelectorAll('.speaker')) {
     const name=tag.textContent;
-    tag.dataset.color=/^(小宇|阿洛|阿澄|阿禾|阿澈)$/.test(name)?'orange':
-      /^(墨球|墨墨|小米|豆豆|快快)$/.test(name)?'mint':
+    tag.dataset.color=/^(小宇|阿洛|阿澄|阿禾|阿澈|小葵)$/.test(name)?'orange':
+      /^(墨球|墨墨|小米|豆豆|快快|阿龜)$/.test(name)?'mint':
       /婆|奶奶|阿哲|小晴|女孩|紙鶴|爸爸/.test(name)?'violet':
       /小逗|以安|男孩|叔叔|老師/.test(name)?'blue':'rose';
   }
