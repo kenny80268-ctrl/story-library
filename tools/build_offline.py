@@ -7,7 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'offline-library.json'
-READERS = ('index.html', 'guozi_s1_full_color.html', 'starcrew.html', 'island.html', 'dino.html', 'zero.html', 'guozi-s2.html', 'christmas-whale.html')
+READERS = ('index.html', 'guozi_s1_full_color.html', 'starcrew.html', 'island.html', 'dino.html', 'zero.html', 'guozi-s2.html', 'christmas-whale.html', 'dodgeball-s1.html')
 
 
 def assets():
@@ -28,6 +28,20 @@ def assets():
                     raise ValueError(f'Missing {volume} track: '+name)
                 paths.add(season+name+'.mp3')
     paths.update(f'books/christmas-whale-2026/art-v2/chapter-{i}.webp' for i in range(1,9))
+    # Dodgeball ships the picture and recording maps inside its reader.
+    ball = (ROOT / 'dodgeball-s1.html').read_text(encoding='utf8')
+    art, recordings, audio = [
+        json.JSONDecoder().raw_decode(ball.split('window.' + key + '=', 1)[1])[0]
+        for key in ('DB_ART', 'DB_RECORDINGS', 'CLOUD_AUDIO')
+    ]
+    if len(art) != 90 or len(audio) != 169 or set(audio) != set(recordings):
+        raise ValueError('Incomplete Dodgeball assets')
+    paths.update(art.values())
+    for key, src in recordings.items():
+        path = src.split('?', 1)[0]
+        if hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != audio[key]['sha']:
+            raise ValueError('Inconsistent Dodgeball recording: ' + path)
+        paths.add(path)
     # Only include the current teaser. Previous covers may still be in the repository.
     index = (ROOT / 'index.html').read_text(encoding='utf8')
     paths.update(re.findall(r'<img\b[^>]*\bsrc="(books/previews/[\w-]+\.webp)"', index))

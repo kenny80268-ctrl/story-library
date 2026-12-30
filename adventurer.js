@@ -13,14 +13,15 @@ const missions=[
  ['恐龍博士','恐龍島','找齊 30 張恐龍圖鑑',30,64,'🦕'],
  ['時間聽眾','第零號月台','在車票簿找到 30 條線索',30,100,'🎙️'],
  ['雲海聽風者','國字咒術師Ⅱ','收集 16 枚觀測星',16,80,'🪽'],
- ['星光領航員','聖誕夜，鯨魚來敲窗','收集 16 枚星光徽章',16,80,'🐋']
+ ['星光領航員','聖誕夜，鯨魚來敲窗','收集 16 枚星光徽章',16,80,'🐋'],
+ ['戰術高手','熱血躲避球','收集 16 枚戰術徽章',16,80,'🏐']
 ];
 let profile,xp,level,stars,canWrite;
 const num=(x,cap)=>Number.isInteger(x)&&x>=0&&x<=cap?x:0;
 const unique=(arr,lo,hi)=>new Set(Array.isArray(arr)?arr.filter(n=>Number.isInteger(n)&&n>=lo&&n<=hi):[]).size;
 const label=(v)=>typeof v==='string'?[...v.trim()].slice(0,12).join(''):'';
 function data(key){try{return readProgress(key)}catch{if(key===id)canWrite=false;return {}}}
-const tasks=[['答對','題推理題'],['學會','種咒術'],['完成','個維修任務'],['解開','個結局'],['收集','張恐龍圖鑑'],['找到','條車票線索'],['收集','枚觀測星'],['收集','枚星光徽章']];
+const tasks=[['答對','題推理題'],['學會','種咒術'],['完成','個維修任務'],['解開','個結局'],['收集','張恐龍圖鑑'],['找到','條車票線索'],['收集','枚觀測星'],['收集','枚星光徽章'],['收集','枚戰術徽章']];
 const groups={face:'角色',coat:'服裝',prop:'道具',place:'場景'};
 const keys=Object.keys(groups);
 // Each requirement is either a level or a separate reading / collection milestone.
@@ -66,8 +67,8 @@ function gather(update=true){
   const old=data(id);
   const mist=data('story-library-v1'), guozi=data('guozi-s1-preview-v1'), star=data('story-starcrew-01'),
     island=data('story-island-100-v1'), dino=data('story-dino-v1').adventure, zero=data('story-zero-v1');
-  const cloud=data('guozi-s2-v1'),whale=data('christmas-whale-2026-v1');
-  const progress=[mist.mist?.page,guozi.page,star.page,island.page,unique(dino?.seen,1,64),unique(zero.visited,1,100),unique(cloud.visited,1,80),unique(whale.visited,1,80)];
+  const cloud=data('guozi-s2-v1'),whale=data('christmas-whale-2026-v1'),ball=data('dodgeball-s1-v1');
+  const progress=[mist.mist?.page,guozi.page,star.page,island.page,unique(dino?.seen,1,64),unique(zero.visited,1,100),unique(cloud.visited,1,80),unique(whale.visited,1,80),unique(ball.visited,1,80)];
   const results=[
     QUIZZES['mist/53'].questions.filter((q,i)=>q.options&&mist.quizzes?.['mist/53']?.[i]===q.correct).length,
     Object.entries(spells).filter(([p,c])=>c===null?[0,1].includes(guozi.answers?.[p]):guozi.answers?.[p]===c).length,
@@ -76,7 +77,8 @@ function gather(update=true){
     unique(dino?.cards,0,29),
     Math.min(30,unique(zero.rail?.solved,1,99)),
     Object.entries({"6":1,"10":0,"14":2,"17":1,"22":2,"26":2,"33":0,"38":1,"45":0,"48":0,"52":2,"56":1,"62":2,"68":0,"71":1,"76":1}).filter(([n,a])=>cloud.answers?.[n]===a).length,
-    Object.entries({"5":1,"9":0,"12":2,"18":0,"22":1,"29":2,"33":0,"38":1,"44":2,"46":0,"57":1,"59":2,"67":1,"68":0,"75":2,"77":1}).filter(([n,a])=>whale.answers?.[n]===a).length
+    Object.entries({"5":1,"9":0,"12":2,"18":0,"22":1,"29":2,"33":0,"38":1,"44":2,"46":0,"57":1,"59":2,"67":1,"68":0,"75":2,"77":1}).filter(([n,a])=>whale.answers?.[n]===a).length,
+    Object.entries({"4":1,"10":2,"15":0,"20":2,"25":0,"28":1,"32":2,"37":1,"44":2,"49":0,"53":1,"57":0,"62":1,"68":2,"73":0,"77":1}).filter(([n,a])=>ball.answers?.[n]===a).length
   ];
   profile={...old,name:label(old.name),read:[],earned:[]};
   const found=Math.max(num(old.mistClues,18),window.mistCase?.count(mist.mist)||0);

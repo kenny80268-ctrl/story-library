@@ -53,6 +53,15 @@ function say(t,kind='story'){
 // Keep it unchanged when revising the artwork, audio or reader.
 const interactiveBooks = [
   {
+    id:'dodgeball-s1',title:'熱血躲避球：全校最弱的四年三班',genre:'校園運動・動態朗讀',
+    publishedAt:'2026-12-30T20:23:17+08:00',
+    subtitle:'8 章 · 80 頁 · AI 多角色配音',
+    description:'四年三班輸得有多快？加油布上的「油」字還沒打開，比賽就結束了。\n小路把四十七秒的球賽搬到課桌上。七個積木小人排好了，鉛筆盒裡卻還有一個。\n喀啦！這次，他會看見誰在等球？',
+    cover:'books/previews/dodgeball-s1.webp',url:'dodgeball-s1.html',total:80,
+    key:'dodgeball-s1-v1',records:'answers',loss:'答題紀錄和戰術徽章',
+    start:'上場比賽 →',resume:'繼續閱讀 →'
+  },
+  {
     id:'christmas-whale-2026',title:'聖誕夜，鯨魚來敲窗',genre:'聖誕奇幻・動態朗讀',
     publishedAt:'2026-12-20T16:14:04+08:00',
     subtitle:'8 章 · 80 頁 · AI 多角色配音',
@@ -132,7 +141,7 @@ function changeProgress(b, reset) {
   if (b.url) {
     // Standalone readers use page zero for the cover. Collections derive from answers.
     data.page = 0;
-    if (b.id === 'guozi' || b.id === 'christmas-whale-2026') data.chapterIntro = false;
+    if (b.id === 'guozi' || b.id === 'christmas-whale-2026' || b.id === 'dodgeball-s1') data.chapterIntro = false;
     if (reset) { data[b.records] = {}; delete data.visited; }
   } else if (reset) {
     // The original reader shares storage with other stories and reading preferences.
@@ -245,6 +254,7 @@ function appendBook(root, b) {
       const badges = medalIds.filter(id => data.medals?.[id] === true).length;
       text = started ? text + ' · 徽章 ' + badges + '/17' : '17 個維修任務 · 多角色配音';
     }
+    if (b.id === 'dodgeball-s1') text = started ? (data.chapterIntro && n ? '上次停在第 '+Math.ceil(n/10)+' 章扉頁' : text) + ' · 戰術徽章 ' + Object.keys(data.answers || {}).length + '/16' : '16 道挑戰 · 7 個戰術板';
     if (b.id === 'christmas-whale-2026') text = started ? (data.chapterIntro && n ? '上次停在第 '+Math.ceil(n/10)+' 章扉頁' : text) + ' · 星光徽章 ' + Object.keys(data.answers || {}).length + '/16' : '80 幅插畫 · 16 道選讀謎題';
     if (b.id === 'guozi-s2') text = started ? text + ' · 觀測星 ' + Object.keys(data.answers || {}).length + '/16' : '24 幅插畫 · 16 道選讀謎題';
     if (!n && b.id === 'guozi' && Object.keys(data.answers || {}).length) text += ' · 已保留答題紀錄和收藏';

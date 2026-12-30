@@ -15,7 +15,7 @@ let stories=[],tab='all',page=0,cols=0,current=null,origin=null,lastPick=null,di
 const liked=new Set();
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s、，・｜：]/g,'').replace(/二|ii/g,'2');
 const dateLabel=s=>s.release.split('-').slice(1).map(Number).join('/');
-const categories={'christmas-whale-2026':'奇幻',zero:'推理',dino:'冒險',mist:'推理',guozi:'奇幻','guozi-s2':'奇幻',starcrew:'科幻',island:'冒險'};
+const categories={'dodgeball-s1':'運動','christmas-whale-2026':'奇幻',zero:'推理',dino:'冒險',mist:'推理',guozi:'奇幻','guozi-s2':'奇幻',starcrew:'科幻',island:'冒險'};
 function category(id,tags){
  if(Object.hasOwn(categories,id))return categories[id];
  if(/偵探|推理|懸疑|解謎/.test(tags))return '推理';
