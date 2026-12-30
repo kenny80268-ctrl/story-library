@@ -132,12 +132,21 @@ function render() {
   renderMode();
   save();
   drawScene(performance.now() / 1000);
+  burstUntil = performance.now() + 1200; // one short page-turn effect, then freeze
+  syncAnimation();
   window.ReaderUI?.render();
 }
 
-// --- canvas scene (still: frozen, eco: low frame rate, live: full) ---
+// --- canvas scene: animates only while narrating (AI audio or device TTS) ---
+// still: never moves. eco: low frame rate while narrating. live: full effects
+// while narrating. Paused/stopped/idle: freeze on the current frame, no redraw.
+// A page turn gets one short burst, then it freezes again.
 const canvas = $('scene');
 const ctx = canvas.getContext('2d');
+let audioAdvancing = false; // true only while sound is really playing
+let ttsActive = false;
+let burstUntil = 0;
+const narrating = () => audioAdvancing || ttsActive;
 function drawScene(t) {
   const r = canvas.getBoundingClientRect();
   if (!r.width) return;
@@ -150,16 +159,25 @@ function drawScene(t) {
   window.CHESS_SCENES.draw(ctx, r.width, r.height, Math.max(0, page - 1), t, fxState);
 }
 function loop(now) {
+  raf = 0;
+  if (mode === 'still' || document.hidden) return;
+  if (!narrating() && now >= burstUntil) return; // freeze on current frame
   raf = requestAnimationFrame(loop);
-  if (mode === 'still') return;
   if (mode === 'eco' && now - lastDraw < 125) return;
   lastDraw = now;
   drawScene(now / 1000);
 }
-raf = requestAnimationFrame(loop);
+function syncAnimation() {
+  if (mode === 'still') { cancelAnimationFrame(raf); raf = 0; return; }
+  if (!raf && !document.hidden && (narrating() || performance.now() < burstUntil))
+    raf = requestAnimationFrame(loop);
+}
+for (const ev of ['playing']) audio.addEventListener(ev, () => { audioAdvancing = true; syncAnimation(); });
+for (const ev of ['pause', 'ended', 'waiting', 'stalled', 'error'])
+  audio.addEventListener(ev, () => { audioAdvancing = false; fxState.speaking = false; syncAnimation(); });
 document.addEventListener('visibilitychange', () => {
-  cancelAnimationFrame(raf);
-  if (!document.hidden) raf = requestAnimationFrame(loop);
+  if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+  else syncAnimation();
 });
 
 // --- sentence highlight ---
@@ -206,6 +224,9 @@ function highlight() {
     if (on) active = i;
   });
   fxState.speaking = active >= 0 && !audio.paused;
+  fxState.lineProgress = active >= 0
+    ? Math.min(1, Math.max(0, (t - times[active][0]) / Math.max(.01, times[active][1] - times[active][0])))
+    : 0;
   if (active >= 0 && active !== fxState.line) {
     fxState.line = active;
     fxState.burstAt = performance.now() / 1000;
@@ -245,6 +266,7 @@ for (const b of $('listenModes').querySelectorAll('[data-mode]')) {
     renderMode();
     drawScene(performance.now() / 1000);
     highlight();
+    syncAnimation();
   });
 }
 $('autoRead').addEventListener('click', e => {
@@ -255,7 +277,10 @@ $('autoRead').addEventListener('click', e => {
 // --- device TTS fallback ---
 function say(text) {
   speechSynthesis.cancel();
+  ttsActive = false;
   const u = new SpeechSynthesisUtterance(text);
+  u.onstart = () => { ttsActive = true; syncAnimation(); };
+  u.onend = u.onerror = () => { ttsActive = false; syncAnimation(); };
   u.lang = 'zh-TW';
   const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.replace('_', '-').startsWith('zh-TW'));
   if (v) u.voice = v;
@@ -272,7 +297,7 @@ $('selectedSpeak').addEventListener('click', () => {
   if (selection) say(selection);
   else $('voiceStatus').textContent = '先長按或拖曳選取想聽的文字。';
 });
-$('stop').addEventListener('click', () => { speechSynthesis.cancel(); audio.pause(); });
+$('stop').addEventListener('click', () => { speechSynthesis.cancel(); ttsActive = false; audio.pause(); syncAnimation(); });
 $('wordSpeak').addEventListener('click', () => say($('wordTitle').textContent));
 $('closeWord').addEventListener('click', () => $('wordDialog').close());
 for (const dialog of [$('wordDialog'), $('modal')]) {
@@ -284,6 +309,7 @@ $('close').addEventListener('click', () => $('modal').close());
 function go(p) {
   page = Math.min(total, Math.max(0, p));
   speechSynthesis.cancel();
+  ttsActive = false;
   audio.pause();
   render();
   window.scrollTo(0, 0);
