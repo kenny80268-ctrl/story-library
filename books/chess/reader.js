@@ -1,5 +1,5 @@
 // 深海棋盤 reader: same format as the other books (reader-v2 + contents).
-// Page 0 is the cover. Audio: books/chess/audio/001.mp3 ... 030.mp3.
+// Page 0 is the cover. Audio: books/chess/audio/001.mp3 ... 080.mp3.
 // Highlight uses window.CHESS_CUES when measured; otherwise estimates by text length.
 (() => {
 'use strict';
@@ -24,7 +24,7 @@ const save = () => {
 
 const audio = $('aiAudio');
 const chapterOf = p => Math.min(book.chapters.length - 1, Math.floor((p - 1) / book.pagesPerChapter));
-const heading = i => '第' + '一二三四五六'[i] + '章｜' + book.chapters[i];
+const heading = i => '第' + '一二三四五六七八'[i] + '章｜' + book.chapters[i];
 
 function renderMode() {
   $('readerBody').classList.toggle('text-mode', textMode && page > 0);
@@ -41,7 +41,7 @@ function render() {
   $('bookTitle').textContent = book.title;
   $('chapter').textContent = data ? heading(chapterOf(page)) : book.subtitle;
   $('readerBody').classList.toggle('jacket', !page);
-  $('folio').textContent = data ? '深海棋盤   /   ' + String(page).padStart(2, '0') + '   —   ' + total : '短篇   /   基隆港';
+  $('folio').textContent = data ? '深海棋盤   /   ' + String(page).padStart(2, '0') + '   —   ' + total : '完整本   /   基隆港';
   $('pageTitle').textContent = data ? data.title : book.subtitle;
   $('pageNum').value = page || '';
   $('pageNum').placeholder = '封面';
@@ -56,7 +56,7 @@ function render() {
     p.textContent = '颱風過後，基隆港漂來一塊石棋盤，上面刻著「贏我一局，燈塔就亮」。小葵要在三個夜晚裡，跟守塔的海龜阿龜下棋。';
     const facts = document.createElement('p');
     facts.className = 'facts';
-    facts.textContent = '6 章 30 頁   ·   多角色配音';
+    facts.textContent = '8 章 80 頁   ·   多角色配音';
     const begin = document.createElement('button');
     begin.className = 'primary begin';
     begin.textContent = '開始第一章 →';
@@ -119,7 +119,7 @@ function render() {
     plate.setAttribute('aria-label', '深海棋盤封面，小葵與阿龜在石棋盤前');
   } else {
     const idx = page - 1;
-    const sheet = idx < 16 ? 'a1' : 'a2';
+    const sheet = 'a' + (Math.floor(idx / 16) + 1);
     const cell = idx % 16;
     plate.style.backgroundImage = "url('books/chess/" + sheet + ".webp')";
     plate.style.backgroundSize = '400% 400%';
