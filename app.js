@@ -57,7 +57,7 @@ const interactiveBooks = [
     publishedAt:'2026-12-30T23:30:00+08:00',
     subtitle:'6 章 · 30 頁 · AI 多角色配音',
     description:'颱風過後，基隆港漂來一塊石棋盤，背面刻著「贏我一局，燈塔就亮」。\n小葵連三晚跟守塔的大海龜下棋，為了救迷路的漁船，下出最關鍵的一步。',
-    cover:'books/chess/cover.svg',url:'chess.html',total:30,
+    cover:'books/chess/cover.webp',url:'chess.html',total:30,
     key:'chess-v1',records:'answers',loss:'閱讀紀錄',
     start:'下第一步棋 →',resume:'繼續下棋 →'
   },

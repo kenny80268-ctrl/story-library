@@ -55,6 +55,13 @@ function render() {
   localStorage.setItem('chess-page', String(page));
   audio.src = 'books/chess/audio/' + String(page).padStart(3, '0') + '.mp3';
   $('voiceStatus').textContent = '';
+  const plate = $('plate');
+  const idx = page - 1;
+  const sheet = idx < 16 ? 'a1' : 'a2';
+  const cell = idx % 16;
+  plate.style.backgroundImage = "url('books/chess/" + sheet + ".webp')";
+  plate.style.backgroundPosition = (cell % 4) * (100 / 3) + '% ' + Math.floor(cell / 4) * (100 / 3) + '%';
+  plate.setAttribute('aria-label', data.title + '插圖');
   drawScene(performance.now() / 1000);
 }
 

@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#0b1d3a">
 <title>深海棋盤｜贏我一局，燈塔就亮</title>
 <link rel="stylesheet" href="style.css?v=1.5">
-<link rel="stylesheet" href="books/chess/chess.css?v=1">
+<link rel="stylesheet" href="books/chess/chess.css?v=2">
 <script defer src="books/chess/story.js?v=1"></script>
 <script defer src="books/chess/audio/manifest.js?v=1"></script>
 <script defer src="books/chess/cues.js?v=1"></script>
-<script defer src="books/chess/scenes.js?v=1"></script>
-<script defer src="books/chess/reader.js?v=1"></script>
+<script defer src="books/chess/scenes.js?v=2"></script>
+<script defer src="books/chess/reader.js?v=2"></script>
 </head>
 <body class="reading">
 <header class="top">
@@ -42,7 +42,7 @@
 <nav id="toc" hidden aria-label="章節目錄"></nav>
 <div id="readerBody" class="reader-body">
 <div id="pageStage" class="page-stage">
-<canvas id="scene" aria-label="故事場景動畫"></canvas>
+<div id="plateWrap"><div id="plate" role="img" aria-label="故事插圖"></div><canvas id="scene" aria-hidden="true"></canvas></div>
 </div>
 <article id="textPage" class="text-page">
 <div class="text-options">
