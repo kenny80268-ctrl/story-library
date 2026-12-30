@@ -19,6 +19,7 @@ jobs:
         run: python3 tools/chess_audio.py
       - name: Measure sentence cues
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           python3 -m pip install --quiet numpy
           python3 tools/chess_cues.py
       - name: Validate all 30 MP3 tracks
