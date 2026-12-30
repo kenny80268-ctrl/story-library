@@ -1,0 +1,1 @@
+window.CHESS_AUDIO = {};
