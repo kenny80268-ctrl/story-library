@@ -122,7 +122,7 @@ function render() {
     const sheet = 'a' + (Math.floor(idx / 16) + 1);
     const cell = idx % 16;
     plate.style.backgroundImage = "url('books/chess/" + sheet + ".webp')";
-    plate.style.backgroundSize = '408% 408%';
+    plate.style.backgroundSize = '420% 420%';
     plate.style.backgroundPosition = (cell % 4) * (100 / 3) + '% ' + Math.floor(cell / 4) * (100 / 3) + '%';
     plate.setAttribute('aria-label', data.title + '插圖');
   }
