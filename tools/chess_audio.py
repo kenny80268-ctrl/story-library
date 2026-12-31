@@ -1,4 +1,4 @@
-"""Synthesize 深海棋盤 (30 pages) with the existing Taiwan voice profiles.
+"""Synthesize 深海棋盤 (80 pages) with the existing Taiwan voice profiles.
 
 Reads AZURE_SPEECH_KEY from the environment (GitHub Actions secret).
 Run: python3 tools/chess_audio.py [--validate | --check]
@@ -34,7 +34,7 @@ out = book / "audio"
 manifest = out / "manifest.js"
 prefix = "window.CHESS_AUDIO = "
 saved = json.loads(manifest.read_text().strip().removeprefix(prefix).rstrip(";")) if manifest.is_file() else {}
-assert len(data["pages"]) == 30
+assert len(data["pages"]) == 80
 
 
 def plan():
@@ -90,7 +90,7 @@ def render(body):
 if __name__ == "__main__":
     tracks = list(plan())
     print("Planned", len(tracks), "tracks for", len(roles), "roles", flush=True)
-    assert len(tracks) == 30
+    assert len(tracks) == 80
     if "--validate" in sys.argv:
         sys.exit(0)
     out.mkdir(exist_ok=True)
