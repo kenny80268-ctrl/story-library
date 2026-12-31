@@ -378,7 +378,8 @@ function resetInteraction(data){
   let badge=document.getElementById('findBadge');
   if(!badge){badge=document.createElement('div');badge.id='findBadge';$('plateWrap').appendChild(badge);}
   document.querySelectorAll('.tap-fx,.tap-star').forEach(e=>e.remove());
-  badge.textContent=data&&tapTarget?('找一找：點一點'+tapTarget.name):'點一點封面，星星會亮';
+  const foundCount=JSON.parse(localStorage.getItem('chess-found')||'[]').length;
+  badge.textContent=data&&tapTarget?('動手試一試：找一找'+tapTarget.name+'　★ '+foundCount+'/80'):'點一點封面，星星會亮';
   badge.hidden=false;
 }
 $('plateWrap').addEventListener('click',e=>{
@@ -396,7 +397,8 @@ $('plateWrap').addEventListener('click',e=>{
     star.style.left=(x*100)+'%'; star.style.top=(y*100)+'%';
     e.currentTarget.appendChild(star); setTimeout(()=>star.remove(),1100);
     const badge=document.getElementById('findBadge');
-    if(badge) badge.textContent='找到了！'+tapTarget.name+' ★';
+    const found=JSON.parse(localStorage.getItem('chess-found')||'[]'); if(page&&!found.includes(page)){found.push(page);localStorage.setItem('chess-found',JSON.stringify(found));}
+    if(badge) badge.textContent='找到了！'+tapTarget.name+' ★ '+found.length+'/80';
   }
 });
 
