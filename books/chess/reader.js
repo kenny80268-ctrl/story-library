@@ -121,7 +121,7 @@ function render() {
     plate.setAttribute('aria-label', '深海棋盤封面，小葵與阿龜在石棋盤前');
   } else {
     plate.style.backgroundImage =
-      "url('books/chess/art/" + String(page).padStart(3, '0') + ".webp')";
+      "url('books/chess/art/" + String(page).padStart(3, '0') + ".webp?v=2')";
     plate.setAttribute('aria-label', data.title + '插圖');
   }
   fxState.line = -1;
@@ -129,6 +129,7 @@ function render() {
   fxState.speaking = false;
   fxState.started = false; // nothing drawn until narration reaches a line
   renderMode();
+  resetInteraction(data);
   save();
   clearScene();
   syncAnimation();
@@ -342,6 +343,61 @@ document.addEventListener('keydown', e => {
 $('full').addEventListener('click', () => {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => {});
+});
+
+// --- 小互動：找一找熱區（不干擾朗讀/高亮，靜態降級，離線 WebAudio）---
+function targetFor(data){
+  if(!data) return null;
+  const text=data.title+data.lines.map(l=>l[1]).join('');
+  const rules=[
+    ['阿龜',/阿龜|海龜/, (x,y)=>x>.5&&y>.4],
+    ['燈塔',/燈塔|燈座|點燈/, (x,y)=>x>.6&&y<.45],
+    ['阿嬤',/阿嬤/, (x,y)=>x>.45],
+    ['貝殼',/貝殼|海螺/, (x,y)=>y>.55],
+    ['棋盤',/棋盤|棋子|黑棋|白棋|落子|下棋/, (x,y)=>y>.5&&x>.2&&x<.85],
+    ['漁船',/漁船|船/, (x,y)=>y<.6],
+    ['小葵',/小葵/, (x,y)=>x<.55],
+  ];
+  for(const [name,re,hit] of rules) if(re.test(text)) return {name,hit,found:false};
+  return {name:'星星',hit:(x,y)=>y<.4,found:false};
+}
+let tapTarget=null, audioCtx=null;
+function tapSound(good){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.frequency.value=good?880:440; o.type='sine';
+    g.gain.setValueAtTime(.12,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.35);
+    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+.36);
+  }catch{}
+}
+function resetInteraction(data){
+  tapTarget=targetFor(data);
+  document.body.dataset.chessMode=mode;
+  let badge=document.getElementById('findBadge');
+  if(!badge){badge=document.createElement('div');badge.id='findBadge';$('plateWrap').appendChild(badge);}
+  document.querySelectorAll('.tap-fx,.tap-star').forEach(e=>e.remove());
+  badge.textContent=data&&tapTarget?('找一找：點一點'+tapTarget.name):'點一點封面，星星會亮';
+  badge.hidden=false;
+}
+$('plateWrap').addEventListener('click',e=>{
+  const r=e.currentTarget.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+  const fx=document.createElement('div');
+  fx.className='tap-fx'+(tapTarget&&tapTarget.name==='棋盤'?' stone':'');
+  fx.style.left=(x*100)+'%'; fx.style.top=(y*100)+'%';
+  e.currentTarget.appendChild(fx); setTimeout(()=>fx.remove(),mode==='still'?600:900);
+  const good=tapTarget&&tapTarget.hit(x,y);
+  tapSound(!!good);
+  if(good&&!tapTarget.found){
+    tapTarget.found=true;
+    const star=document.createElement('div'); star.className='tap-star'; star.textContent='★';
+    star.style.left=(x*100)+'%'; star.style.top=(y*100)+'%';
+    e.currentTarget.appendChild(star); setTimeout(()=>star.remove(),1100);
+    const badge=document.getElementById('findBadge');
+    if(badge) badge.textContent='找到了！'+tapTarget.name+' ★';
+  }
 });
 
 render();
