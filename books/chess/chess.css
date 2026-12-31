@@ -1,18 +1,12 @@
-/* 深海棋盤：版面由 reader-v2 共用閱讀器負責，這裡只管插圖與句子標示。
-   插圖為每頁獨立圖（img/001.webp–080.webp）與封面 cover.webp，
-   一律 contain 完整顯示：不拉伸、不裁切、無 sprite 偏移。 */
+/* 深海棋盤：版面由 reader-v2 共用閱讀器負責，這裡只管插圖與句子標示 */
 body.r-active[data-reader=chess] { --r-sky:#14335e; --r-tint:#f2bc6c; --r-page:#16283f; }
-body.r-active[data-reader=chess] #plateWrap { position:relative; width:100%;
-  max-width:min(100%,52dvh); height:auto; max-height:none; margin:auto;
+#plateWrap { position:relative; width:100%; max-width:min(100%,52dvh); margin:auto;
   aspect-ratio:1 / 1; border-radius:17px; overflow:hidden;
   box-shadow:0 10px 30px rgba(6,17,43,.35); background:#14335e; }
-/* 封面 900x1125 = 4:5，完整顯示書名與人物 */
-body.r-active[data-reader=chess] #readerBody.jacket #plateWrap {
-  max-width:min(100%,43dvh); aspect-ratio:4 / 5; }
-body.r-active[data-reader=chess] #plate { position:absolute; inset:0;
-  background-size:contain; background-position:center; background-repeat:no-repeat; }
-body.r-active[data-reader=chess] #plateWrap #scene { position:absolute; inset:0;
-  width:100%; height:100%; display:block; pointer-events:none; }
+.r-active #reader .jacket #plateWrap { max-width:min(100%,43dvh); aspect-ratio:2 / 3; }
+#plate { position:absolute; inset:0; background-size:contain; background-position:center; background-repeat:no-repeat; }
+#plateWrap #scene { position:absolute; inset:0; width:100%; height:100%;
+  display:block; pointer-events:none; }
 .r-active #reader .r-prose p.line { cursor:pointer; border-radius:10px;
   padding:.12em .35em; margin:0 -.35em .55em; transition:background .25s; }
 .r-active #reader .r-prose p.line:hover { background:rgba(242,188,108,.14); }

@@ -1,0 +1,5 @@
+/* 深海棋盤動畫重製（比照 books/mist/motion.css）：三模式共用工具列。
+   動態=完整動畫+反白；靜態=安靜閱讀；省電=只反白。畫布不攔截觸控。 */
+#listenModes[hidden]{display:none!important}
+#listenModes #cueHint{letter-spacing:0;font-weight:500}
+#plateWrap #scene{pointer-events:none}

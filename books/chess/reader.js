@@ -29,12 +29,6 @@ const save = () => {
   localStorage.setItem(recordKey, JSON.stringify(state));
   localStorage.setItem('chess-page', String(page));
   localStorage.setItem('chess-visited', JSON.stringify(state.visited));
-  // Shelf/offline progress record: keep chess-v1 in sync (preserve answers).
-  try {
-    const rec = JSON.parse(localStorage.getItem('chess-v1') || '{}');
-    rec.page = page; rec.visited = state.visited; rec.answers = rec.answers || {};
-    localStorage.setItem('chess-v1', JSON.stringify(rec));
-  } catch {}
 };
 
 const audio = $('aiAudio');
@@ -49,6 +43,7 @@ function renderMode() {
   $('listenModes').hidden = !page;
   for (const b of $('listenModes').querySelectorAll('[data-mode]'))
     b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+  $('cueHint').textContent = mode === 'still' ? '安靜看圖，也能聽配音' : mode === 'eco' ? '只標示正在讀的句子' : '點句子重聽';
 }
 
 function render() {
@@ -127,20 +122,18 @@ function render() {
   }
   $('voiceStatus').textContent = '';
   const plate = $('plate');
-  // One standalone illustration per page (img/001.webp .. img/080.webp),
-  // shown whole with contain: no sprite offsets, no stretch, no crop.
+  // Independent per-page art (001-080): contain = whole picture, never
+  // stretched, never cropped, no neighbour-cell bleed from a sprite sheet.
   plate.style.backgroundSize = 'contain';
   plate.style.backgroundPosition = 'center';
-  plate.style.backgroundRepeat = 'no-repeat';
   if (!page) {
     plate.style.backgroundImage = "url('books/chess/cover.webp')";
     plate.setAttribute('aria-label', '深海棋盤封面，小葵與阿龜在石棋盤前');
   } else {
     plate.style.backgroundImage =
-      "url('books/chess/img/" + String(page).padStart(3, '0') + ".webp')";
+      "url('books/chess/art/" + String(page).padStart(3, '0') + ".webp?v=2')";
     plate.setAttribute('aria-label', data.title + '插圖');
   }
-  if (page < total) { const pre = new Image(); pre.src = 'books/chess/img/' + String(page + 1).padStart(3, '0') + '.webp'; }
   fxState.line = -1;
   fxState.lineProgress = 0;
   fxState.speaking = false;
@@ -170,7 +163,15 @@ function drawScene(t) {
     canvas.height = Math.round(r.height * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  window.CHESS_SCENES.draw(ctx, r.width, r.height, Math.max(0, page - 1), t, fxState);
+  // Hybrid full-book animation: MP3 actual playback time is the only clock
+  // (device TTS falls back to accumulated animTime). P22 = accepted V2.
+  const clock = audio.hasAttribute('src') && audio.currentTime > 0 ? audio.currentTime : t;
+  if (page === 22 && window.CHESS_POC22) {
+    window.CHESS_POC22.draw(ctx, r.width, r.height, clock);
+  } else if (window.CHESS_HYBRID && page >= 1) {
+    window.CHESS_HYBRID.draw(ctx, r.width, r.height, page, clock, cuesAll[page - 1],
+      fxState.line + 1, fxState.lineProgress);
+  } else window.CHESS_SCENES.draw(ctx, r.width, r.height, Math.max(0, page - 1), t, fxState);
 }
 function clearScene() {
   const r = canvas.getBoundingClientRect();
@@ -178,23 +179,26 @@ function clearScene() {
 }
 function loop(now) {
   raf = 0;
-  if (mode === 'still' || document.hidden) { lastFrameAt = 0; return; }
+  if (mode !== 'live' || document.hidden) { lastFrameAt = 0; return; } // still: quiet, eco: highlight only
   if (!narrating()) { lastFrameAt = 0; return; } // freeze; clock does not advance while paused
   raf = requestAnimationFrame(loop);
   if (lastFrameAt) animTime += Math.min(0.1, (now - lastFrameAt) / 1000);
   lastFrameAt = now;
-  if (mode === 'eco' && now - lastDraw < 125) return;
   lastDraw = now;
   drawScene(animTime);
 }
 function syncAnimation() {
-  if (mode === 'still') { cancelAnimationFrame(raf); raf = 0; return; }
+  if (mode !== 'live') { cancelAnimationFrame(raf); raf = 0; clearScene(); return; }
   if (!raf && !document.hidden && narrating())
     raf = requestAnimationFrame(loop);
 }
 for (const ev of ['playing']) audio.addEventListener(ev, () => { audioAdvancing = true; syncAnimation(); });
 for (const ev of ['pause', 'ended', 'waiting', 'stalled', 'error'])
-  audio.addEventListener(ev, () => { audioAdvancing = false; fxState.speaking = false; syncAnimation(); });
+  audio.addEventListener(ev, () => { audioAdvancing = false; fxState.speaking = false;
+    if (ev === 'pause' && mode === 'live' && fxState.started) drawScene(animTime); // freeze exact MP3 frame
+    syncAnimation(); });
+audio.addEventListener('seeked', () => { highlight();
+  if (mode === 'live' && audio.currentTime > 0) drawScene(animTime); else clearScene(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
   else syncAnimation();
@@ -239,7 +243,7 @@ function highlight() {
   const t = audio.currentTime;
   let active = -1;
   els.forEach((el, i) => {
-    const on = t >= times[i][0] && t < times[i][1];
+    const on = mode !== 'still' && t >= times[i][0] && t < times[i][1]; // still: quiet; eco: highlight only; live: both
     el.classList.toggle('speaking', on);
     if (on) active = i;
   });
@@ -297,8 +301,8 @@ for (const b of $('listenModes').querySelectorAll('[data-mode]')) {
     mode = b.dataset.mode;
     localStorage.setItem('story-chess-mode', mode);
     renderMode();
-    if (mode === 'still') clearScene();
-    else if (fxState.started) drawScene(animTime);
+    if (mode !== 'live') clearScene();
+    else if (fxState.started && audio.currentTime > 0) drawScene(animTime);
     highlight();
     syncAnimation();
   });
