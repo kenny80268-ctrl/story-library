@@ -20,3 +20,4 @@ body.r-active[data-reader=chess] #plateWrap { aspect-ratio:1 / 1 !important; }
 body.r-active[data-reader=chess] #plate { background-size:408% 408% !important; }
 body.r-active[data-reader=chess] #plateWrap { height:auto !important; max-height:none !important; }
 body.r-active[data-reader=chess] .jacket #plateWrap { aspect-ratio:4 / 5 !important; }
+body.r-active[data-reader=chess] #readerBody.jacket #plateWrap { aspect-ratio:4 / 5 !important; }
