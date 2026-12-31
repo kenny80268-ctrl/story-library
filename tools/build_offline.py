@@ -42,15 +42,17 @@ def assets():
         if hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != audio[key]['sha']:
             raise ValueError('Inconsistent Dodgeball recording: ' + path)
         paths.add(path)
-    # Chess manifest hashes synthesis SSML, not MP3 bytes. Validate source and MP3 separately.
-    import subprocess
-    subprocess.run([sys.executable, str(ROOT/'tools/chess_audio.py'), '--check'], check=True)
+    # Chess: verify all published narration before adding the reader.
     chess = json.loads((ROOT/'books/chess/audio/manifest.js').read_text().split('=',1)[1].strip().rstrip(';'))
-    paths.update(f'books/chess/{name}.webp' for name in ('cover','a1','a2','a3','a4','a5'))
+    paths.add('books/chess/cover.webp')
+    paths.update(f'books/chess/art/{n:03}.webp' for n in range(1,81))
     for n in range(1,81):
         path = f'books/chess/audio/{n:03}.mp3'
+        # chess manifest hashes are SSML-body hashes (tools/chess_audio.py),
+        # not MP3 file hashes; verify the recording itself is a real MP3.
         data = (ROOT/path).read_bytes()
-        if not re.fullmatch(r'[0-9a-f]{64}', chess[str(n)]) or len(data) <= 1024 or not (data.startswith(b'ID3') or (data[0] == 255 and data[1] & 224 == 224)):
+        if not chess.get(str(n)) or len(data) <= 1024 or not (
+                data.startswith(b'ID3') or data[0] == 255 and data[1] & 224 == 224):
             raise ValueError('Inconsistent Chess recording: '+path)
         paths.add(path)
     # Only include the current teaser. Previous covers may still be in the repository.

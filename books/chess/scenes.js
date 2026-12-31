@@ -15,88 +15,89 @@ const clamp01 = x => Math.max(0, Math.min(1, x));
 const ease = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
 const lerp = (a, b, x) => a + (b - a) * x;
 
-// One action per line: ACTIONS[page][line]. Names describe object + verb.
+// One action per spoken line: ACTIONS[page][line], 80 pages x 5 lines = 400.
+// "still" is an explicit choice for abstract/dialogue lines: canvas stays clean.
 const ACTIONS = [
-  ["wavesCalm", "boatRock", "windSway"],  // 1 住在港邊的家
-  ["windSway", "windSway", "rainComing"],  // 2 高馬尾和蛙鏡
-  ["wavesCalm", "wavesCalm", "boatRock"],  // 3 阿嬤的早餐
-  ["shellsPlace", "shellsPlace", "shellsPlace"],  // 4 貝殼收藏盒
-  ["tideOutCrab", "tideOutCrab", "tideOut"],  // 5 退潮的沙灘
-  ["placeBoard", "pieceCapture", "pieceReady"],  // 6 最愛下棋
-  ["vortex", "pieceFall", "pieceReady"],  // 7 輸了也不服氣
-  ["lighthouseDark", "boatRock", "lighthouseDark"],  // 8 熄了三年的燈塔
-  ["constellation", "beamBoatIn", "stormWaves"],  // 9 阿嬤說的故事
-  ["stormWaves", "boatRock", "debrisDrift"],  // 10 颱風要來了
-  ["debrisDrift", "debrisDrift", "boardDriftIn"],  // 11 颱風走後的早晨
-  ["boardDriftIn", "boardDriftIn", "boardBob"],  // 12 一塊棋盤漂來
-  ["boardBob", "boardBob", "boardRise"],  // 13 石頭不會沉
-  ["barnacles", "boardGrid", "barnacles"],  // 14 黏著藤壺
-  ["netLift", "boardRise", "boardCarry"],  // 15 用撈網勾過來
-  ["boardFlip", "carveGlow", "carveText"],  // 16 背面的小字
-  ["boardCarry", "boardFlip", "memoryLine"],  // 17 抱回家給阿嬤看
-  ["memoryLine", "lighthouseLocked", "turtleTalk"],  // 18 五十年前的傳說
-  ["lighthouseDark", "boatRock", "lighthouseHope"],  // 19 望向老燈塔
-  ["moonRise", "boardCarry", "boardCarry"],  // 20 今晚去碼頭
-  ["boardCarry", "wavesCalm", "wavesCalm"],  // 21 安靜的海面
-  ["turtleRise", "turtleRise", "turtleEyes"],  // 22 圓圓的腦袋
-  ["turtleRise", "turtleEyes", "turtleTalk"],  // 23 殼上的海藻
-  ["turtleTalk", "lighthouseLocked", "turtleTalk"],  // 24 守塔的阿龜
-  ["turtleTalk", "lighthouseDark", "piecesMeet"],  // 25 燈塔的歷史
-  ["piecesMeet", "turtleTalk", "pieceReady"],  // 26 輸了怎麼辦
-  ["placeBoard", "boardGrid", "pieceReady"],  // 27 棋子自己出現
-  ["turtleTalk", "wavesCalm", "pieceReady"],  // 28 先看清楚再下
-  ["windSway", "boatRock", "piecesMeet"],  // 29 海風吹馬尾
-  ["slowPiece", "pieceReady", "pieceCapture"],  // 30 阿龜先落子
-  ["pieceCapture", "pieceCapture", "pieceReady"],  // 31 衝得很快
-  ["slowPiece", "turtleEyes", "tideOut"],  // 32 阿龜慢慢想
-  ["vortexStart", "vortex", "pieceThink"],  // 33 不對勁的格子
-  ["vortex", "vortexPull", "vortexPull"],  // 34 海裡的漩渦
-  ["vortexPull", "wavesPush", "turtleTalk"],  // 35 越衝越被捲
-  ["turtleTalk", "tideOut", "tideIn"],  // 36 這叫潮汐陣
-  ["pieceFall", "pieceThink", "memoryLine"],  // 37 第一局，輸了
-  ["constellation", "constellation", "turtleTalk"],  // 38 陪下棋到天亮
-  ["moonPull", "tideInOut", "memoryLine"],  // 39 回家想一想
-  ["boardCarry", "wavesCalm", "tideInOut"],  // 40 明天還要再來
-  ["wavesCalm", "memoryLine", "vortexPull"],  // 41 睡醒先吃早餐
-  ["shellsPlace", "tideOutCrab", "pieceWait"],  // 42 阿嬤的海邊智慧
-  ["tideOutCrab", "tideOutCrab", "pieceWait"],  // 43 去看潮間帶
-  ["moonPull", "tideIn", "tideOut"],  // 44 月亮拉著海水
-  ["tideInOut", "boatRock", "boardGrid"],  // 45 一天兩次漲退
-  ["shellsPlace", "pieceFollow", "pieceWait"],  // 46 用貝殼排棋盤
-  ["placeBoard", "slowPiece", "pieceThink"],  // 47 阿嬤陪她練習
-  ["shellsPlace", "boatHome", "wavesListen"],  // 48 貝殼的故事
-  ["boardCarry", "shellsPlace", "pieceWait"],  // 49 準備第二局
-  ["turtleRise", "turtleTalk", "pieceReady"],  // 50 又見阿龜
-  ["placeBoard", "wavesCalm", "pieceWait"],  // 51 第二局開始
-  ["pieceFollow", "pieceFollow", "tideIn"],  // 52 下得很慢
-  ["tideOutCrab", "pieceWait", "turtleTalk"],  // 53 退潮不搶
-  ["vortexStart", "vortexPull", "tideOut"],  // 54 漩渦捲不到她
-  ["pieceFollow", "pieceWait", "moonRise"],  // 55 一步一步跟
-  ["piecesEqual", "piecesEqual", "turtleSurprise"],  // 56 剩下一樣多
-  ["turtleSurprise", "turtleEyes", "lighthouseHope"],  // 57 五十年第一次平手
-  ["turtleTalk", "stepForward", "pieceThink"],  // 58 還差一步
-  ["boardGrid", "queenDanger", "memoryLine"],  // 59 中央的空位
-  ["stormWaves", "wavesPush", "turtleTalk"],  // 60 風變大了
-  ["rainComing", "boardCarry", "windSway"],  // 61 第三天晚上
-  ["stormWaves", "boatRock", "wavesPush"],  // 62 浪拍碼頭
-  ["boatLost", "boatCircle", "boatLost"],  // 63 港外的漁船
-  ["boatLost", "boatRock", "lighthouseDark"],  // 64 船長的聲音
-  ["piecesMeet", "pieceReady", "boatLost"],  // 65 第三局開始
-  ["pieceThink", "boatCircle", "lighthouseHope"],  // 66 不能只想贏
-  ["stepForward", "queenDanger", "queenToCenter"],  // 67 最危險的一步
-  ["queenToCenter", "lighthouseHope", "turtleStare"],  // 68 大將到中央
-  ["turtleTalk", "turtleTalk", "lighthouseHope"],  // 69 阿龜笑了
-  ["lighthouseOn", "lighthouseOn", "beamBoatIn"],  // 70 燈塔亮了
-  ["beamBoatIn", "boatHome", "boatHome"],  // 71 漁船進港了
-  ["lighthouseOn", "lighthouseOn", "memoryLine"],  // 72 阿嬤也來了
-  ["lighthouseOn", "beamBoatIn", "boatHome"],  // 73 每晚都亮
-  ["placeBoard", "turtleTalk", "turtleTalk"],  // 74 星期五的約定
-  ["constellation", "constellation", "stepForward"],  // 75 看星星辨方向
-  ["wavesListen", "wavesListen", "rainComing"],  // 76 聽浪猜天氣
-  ["turtleTalk", "lighthouseHope", "lighthouseOn"],  // 77 為什麼守五十年
-  ["shellsPlace", "shellsPlace", "wavesCalm"],  // 78 貝殼放在棋盤旁
-  ["boardPlaceDoor", "carveGlow", "carveText"],  // 79 新的刻痕
-  ["lighthouseOn", "turtleTalk", "piecesMeet"],  // 80 新的守塔人
+  ["walkHome", "boatRock", "boatRock", "wavesCalm", "lighthouseDark"],  // 1 住在港邊的家
+  ["windSway", "windSway", "still", "tideOutCrab", "rainComing"],  // 2 高馬尾和蛙鏡
+  ["steamBowl", "steamBowl", "wavesCalm", "walkHome", "rainComing"],  // 3 阿嬤的早餐
+  ["shellsPlace", "shellsPlace", "shellsPlace", "tideOut", "shellHold"],  // 4 貝殼收藏盒
+  ["tideOut", "tideOutCrab", "wavesCalm", "tideOutCrab", "tideOutCrab"],  // 5 退潮的沙灘
+  ["placeBoard", "piecesMeet", "pieceCapture", "pieceCapture", "wavesPush"],  // 6 最愛下圍棋
+  ["pieceCapture", "pieceCapture", "pieceFall", "pieceReady", "pieceThink"],  // 7 輸了也不服氣
+  ["lighthouseDark", "stormWaves", "boatLost", "lighthouseDark", "wavesCalm"],  // 8 熄了三年的燈塔
+  ["lighthouseOn", "beamBoatIn", "lighthouseDark", "boatLost", "boatRock"],  // 9 阿嬤說的故事
+  ["stormWaves", "boatRock", "stormWaves", "debrisDrift", "still"],  // 10 颱風要來了
+  ["sunrise", "debrisDrift", "walkHome", "debrisDrift", "shellHold"],  // 11 颱風走後的早晨
+  ["boardDriftIn", "boardDriftIn", "boardBob", "boardBob", "boardRise"],  // 12 一塊棋盤漂來
+  ["pieceReady", "pieceReady", "boardGrid", "boardBob", "pieceReady"],  // 13 石頭不會沉
+  ["barnacles", "barnacles", "barnacles", "boardBob", "pieceReady"],  // 14 黏著藤壺
+  ["netLift", "pieceReady", "boardRise", "boardCarry", "rainComing"],  // 15 用撈網勾過來
+  ["boardFlip", "carveGlow", "carveText", "lighthouseHope", "still"],  // 16 背面的小字
+  ["pieceReady", "carveText", "wavesCalm", "pieceReady", "steamBowl"],  // 17 抱回家給阿嬤看
+  ["pieceReady", "lighthouseDark", "lighthouseLocked", "still", "stormWaves"],  // 18 五十年前的傳說
+  ["lighthouseDark", "lighthouseOn", "lighthouseOn", "steamBowl", "steamBowl"],  // 19 望向老燈塔
+  ["still", "boardCarry", "steamBowl", "walkHome", "still"],  // 20 跟阿嬤說好
+  ["moonPull", "pieceReady", "wavesCalm", "wavesCalm", "boatRock"],  // 21 安靜的海面
+  ["turtleRise", "turtleTalk", "wavesCalm", "turtleEyes", "turtleTalk"],  // 22 圓圓的腦袋
+  ["turtleTalk", "tideOutCrab", "still", "turtleTalk", "turtleTalk"],  // 23 殼上的海藻
+  ["lighthouseDark", "turtleTalk", "still", "turtleTalk", "pieceReady"],  // 24 守塔的阿龜
+  ["turtleTalk", "lighthouseDark", "lighthouseLocked", "piecesMeet", "lighthouseHope"],  // 25 燈為什麼熄了
+  ["still", "sunrise", "pieceReady", "walkHome", "turtleTalk"],  // 26 輸了怎麼辦
+  ["pieceReady", "pieceReady", "shellsPlace", "pieceReady", "pieceReady"],  // 27 棋子自己出現
+  ["turtleTalk", "pieceReady", "pieceThink", "tideOutCrab", "pieceReady"],  // 28 先看清楚再下
+  ["stormWaves", "steamBowl", "turtleTalk", "turtleTalk", "moonRise"],  // 29 海風吹馬尾
+  ["pieceReady", "turtleTalk", "pieceReady", "pieceCapture", "turtleTalk"],  // 30 阿龜的白棋
+  ["pieceReady", "pieceReady", "pieceCapture", "still", "turtleTalk"],  // 31 衝得很快
+  ["turtleTalk", "pieceReady", "turtleTalk", "tideOut", "turtleTalk"],  // 32 阿龜慢慢想
+  ["still", "pieceReady", "tideInOut", "pieceCapture", "pieceReady"],  // 33 不對勁的格子
+  ["vortex", "pieceCapture", "pieceCapture", "pieceCapture", "vortex"],  // 34 海裡的漩渦
+  ["pieceCapture", "pieceCapture", "wavesCalm", "turtleTalk", "still"],  // 35 越衝越被捲
+  ["turtleTalk", "tideOut", "tideIn", "tideOut", "turtleTalk"],  // 36 這叫潮汐陣
+  ["pieceCapture", "pieceReady", "still", "tideInOut", "turtleTalk"],  // 37 第一局，輸了
+  ["turtleTalk", "turtleTalk", "constellation", "turtleTalk", "turtleTalk"],  // 38 陪下棋到天亮
+  ["pieceReady", "steamBowl", "steamBowl", "vortex", "steamBowl"],  // 39 回家跟阿嬤說
+  ["sunrise", "pieceReady", "barnacles", "wavesCalm", "tideOut"],  // 40 明天還要再來
+  ["steamBowl", "pieceReady", "tideOutCrab", "wavesCalm", "still"],  // 41 睡醒先吃早餐
+  ["shellsPlace", "still", "still", "steamBowl", "still"],  // 42 阿嬤的海邊智慧
+  ["tideOut", "tideOutCrab", "tideOutCrab", "still", "still"],  // 43 去看潮間帶
+  ["bookMoon", "tideIn", "tideOut", "moonPull", "moonRise"],  // 44 月亮拉著海水
+  ["tideInOut", "boatRock", "boatHome", "boardGrid", "bookMoon"],  // 45 一天兩次漲退
+  ["shellsPlace", "shellsPlace", "pieceFollow", "still", "turtleTalk"],  // 46 用貝殼排棋盤
+  ["steamBowl", "steamBowl", "pieceWait", "pieceThink", "steamBowl"],  // 47 阿嬤陪她練習
+  ["shellsPlace", "boatRock", "shellsPlace", "steamBowl", "steamBowl"],  // 48 貝殼的故事
+  ["pieceReady", "shellsPlace", "walkHome", "sunrise", "steamBowl"],  // 49 準備第二局
+  ["turtleTalk", "turtleRise", "turtleTalk", "still", "turtleTalk"],  // 50 又見阿龜
+  ["pieceReady", "pieceReady", "pieceReady", "pieceReady", "turtleTalk"],  // 51 第二局開始
+  ["turtleTalk", "turtleTalk", "tideIn", "still", "pieceReady"],  // 52 下得很慢
+  ["tideOutCrab", "pieceReady", "turtleTalk", "turtleTalk", "tideOutCrab"],  // 53 退潮不搶
+  ["vortex", "vortex", "pieceReady", "wavesCalm", "vortex"],  // 54 漩渦捲不到她
+  ["pieceReady", "pieceCapture", "moonPull", "turtleTalk", "pieceReady"],  // 55 一步一步跟
+  ["pieceReady", "pieceReady", "piecesEqual", "turtleTalk", "turtleTalk"],  // 56 剩下一樣多
+  ["turtleTalk", "turtleTalk", "still", "lighthouseDark", "turtleTalk"],  // 57 五十年第一次平手
+  ["turtleTalk", "lighthouseDark", "still", "turtleTalk", "pieceReady"],  // 58 還差一步
+  ["queenDanger", "queenDanger", "queenDanger", "queenDanger", "queenToCenter"],  // 59 中央的空位
+  ["stormWaves", "turtleTalk", "boatRock", "turtleTalk", "turtleTalk"],  // 60 風變大了
+  ["moonPull", "rainComing", "flashlightBeam", "sunrise", "steamBowl"],  // 61 第三天晚上
+  ["wavesCalm", "boatRock", "stormWaves", "stormWaves", "lighthouseDark"],  // 62 浪拍碼頭
+  ["boatRock", "boatRock", "boatRock", "boatLost", "pieceReady"],  // 63 港外的漁船
+  ["boatRock", "boatRock", "lighthouseDark", "turtleTalk", "turtleTalk"],  // 64 船長的聲音
+  ["pieceWait", "boatRock", "pieceReady", "still", "turtleTalk"],  // 65 第三局開始
+  ["still", "boatRock", "turtleTalk", "still", "pieceReady"],  // 66 不能只想贏
+  ["queenDanger", "queenDanger", "queenToCenter", "queenToCenter", "turtleTalk"],  // 67 最危險的一步
+  ["queenToCenter", "queenToCenter", "lighthouseHope", "turtleStare", "turtleTalk"],  // 68 天元一手
+  ["turtleTalk", "boatHome", "lighthouseHope", "lighthouseLocked", "boardGrid"],  // 69 阿龜笑了
+  ["lighthouseLocked", "lighthouseOn", "beamBoatIn", "lighthouseOn", "still"],  // 70 燈塔亮了
+  ["boatRock", "boatRock", "boatRock", "walkHome", "lighthouseOn"],  // 71 漁船進港了
+  ["flashlightBeam", "lighthouseOn", "lighthouseOn", "steamBowl", "wavesCalm"],  // 72 阿嬤也來了
+  ["lighthouseOn", "beamBoatIn", "wavesCalm", "lighthouseOn", "shellsPlace"],  // 73 每晚都亮
+  ["walkHome", "steamBowl", "placeBoard", "turtleTalk", "turtleTalk"],  // 74 星期五的約定
+  ["constellation", "constellation", "boatRock", "constellation", "stepForward"],  // 75 看星星辨方向
+  ["wavesListen", "wavesListen", "wavesListen", "wavesListen", "rainComing"],  // 76 聽浪猜天氣
+  ["turtleTalk", "turtleTalk", "lighthouseDark", "turtleTalk", "turtleSurprise"],  // 77 為什麼守五十年
+  ["shellHold", "shellHold", "shellsPlace", "turtleTalk", "tideOutCrab"],  // 78 貝殼放在棋盤旁
+  ["boardPlaceDoor", "carveGlow", "carveText", "carveText", "lighthouseOn"],  // 79 新的刻痕
+  ["lighthouseOn", "turtleTalk", "turtleTalk", "turtleRise", "beamBoatIn"],  // 80 新的守塔人
 ];
 
 // ---------- light primitives (no opaque fills over the picture) ----------
@@ -581,6 +582,58 @@ function act(c, w, h, name, p, t) {
       waveLines(c, w, h, .94, t, 2, 2);
       break;
     }
+
+    case 'still': break; // explicit: no overlay for this line
+    case 'steamBowl': {
+      // bowl + rising steam, bottom corner (breakfast / ginger tea / grandma)
+      const x = w * .5, y = h * .92;
+      c.save(); c.strokeStyle = 'rgba(255,240,210,.9)'; c.lineWidth = 2.5; c.lineCap = 'round';
+      c.beginPath(); c.arc(x, y - s * .03, s * .09, .15 * Math.PI, .85 * Math.PI); c.stroke();
+      c.beginPath(); c.moveTo(x - s * .09, y - s * .03); c.lineTo(x + s * .09, y - s * .03); c.stroke();
+      for (let i = -1; i <= 1; i++) {
+        c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2;
+        c.beginPath();
+        const sx = x + i * s * .045;
+        c.moveTo(sx, y - s * .07);
+        c.quadraticCurveTo(sx + Math.sin(t * 3 + i) * 5, y - s * .13, sx, y - s * .19 - ease(p) * s * .03);
+        c.stroke();
+      }
+      c.restore(); waveLines(c, w, h, .96, t, 1.5, 2); break;
+    }
+    case 'shellHold': {
+      waveLines(c, w, h, .95, t, 2, 2);
+      shellHint(c, w * .5, lerp(h * .98, h * .9, ease(p)), s * .07, 'rgba(255,205,195,.95)');
+      glow(c, w * .5, h * .9, s * .16, 'rgba(255,220,180,A)', .35); break;
+    }
+    case 'bookMoon': {
+      moonGlow(c, w * .82, h * .14, s * .04);
+      c.save(); c.strokeStyle = 'rgba(255,240,210,.9)'; c.lineWidth = 2.2; c.lineJoin = 'round';
+      const x = w * .5, y = h * .9, bw = s * .13, bh = s * .07;
+      c.beginPath(); c.moveTo(x, y - bh); c.quadraticCurveTo(x - bw, y - bh * 1.4, x - bw, y);
+      c.quadraticCurveTo(x - bw * .4, y - bh * .5, x, y); c.quadraticCurveTo(x + bw * .4, y - bh * .5, x + bw, y);
+      c.quadraticCurveTo(x + bw, y - bh * 1.4, x, y - bh); c.stroke(); c.restore();
+      waveLines(c, w, h, .96, t, 2, 2); break;
+    }
+    case 'flashlightBeam': {
+      waveLines(c, w, h, .94, t, 2, 2);
+      beam(c, w * .16, h * .86, -.35 + Math.sin(t * 1.5) * .18, s * .8, 1); break;
+    }
+    case 'sunrise': {
+      const y = lerp(h * .34, h * .16, ease(p));
+      glow(c, w * .82, y, s * .3, 'rgba(255,205,130,A)', .65);
+      c.beginPath(); c.arc(w * .82, y, s * .045, 0, TAU);
+      c.fillStyle = 'rgba(255,214,140,.95)'; c.fill();
+      waveLines(c, w, h, .92, t, 2.5); break;
+    }
+    case 'walkHome': {
+      waveLines(c, w, h, .95, t, 2, 2);
+      c.save(); c.fillStyle = 'rgba(255,240,210,.85)';
+      for (let i = 0; i < 5; i++) {
+        const q = clamp01(p * 5 - i); if (!q) continue;
+        c.beginPath(); c.ellipse(w * (.28 + i * .11), h * (.93 + (i % 2) * .025), s * .018, s * .01, .5, 0, TAU); c.fill();
+      }
+      c.restore(); break;
+    }
     default: {
       waveLines(c, w, h, .92, t, 3);
       ripples(c, w * .5, h * .92, t, s * .16);
@@ -592,9 +645,9 @@ function draw(c, w, h, page, t, state) {
   state = state || {};
   c.clearRect(0, 0, w, h);
   if (!state.started || !(state.line >= 0)) return; // not read yet: clean picture
-  const lines = ACTIONS[Math.min(ACTIONS.length - 1, Math.max(0, page))];
-  const line = Math.min(lines.length - 1, state.line);
-  act(c, w, h, lines[line], clamp01(state.lineProgress ?? 0), t);
+  const lines = ACTIONS[page];
+  if (!lines || state.line >= lines.length) return; // never reuse the last action
+  act(c, w, h, lines[state.line], clamp01(state.lineProgress ?? 0), t);
 }
 window.CHESS_SCENES = { draw };
 })();

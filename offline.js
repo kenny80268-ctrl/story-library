@@ -178,7 +178,7 @@
       if(!res.ok) throw Error();
       const m=await res.json();
       if(m.format!==1 || !/^[a-f0-9]{64}$/.test(m.version) ||
-        !['index.html','zero.html','dino.html','adventurer.js','island.html','starcrew.html','guozi_s1_full_color.html','guozi-s2.html','christmas-whale.html','dodgeball-s1.html','offline.js'].every(p=>m.files[p]) ||
+        !['index.html','zero.html','dino.html','adventurer.js','island.html','starcrew.html','guozi_s1_full_color.html','guozi-s2.html','christmas-whale.html','dodgeball-s1.html','chess.html','offline.js'].every(p=>m.files[p]) ||
         !list(m).every(([p,[size,hash]])=>/^[a-zA-Z0-9_./-]+$/.test(p) && !p.includes('..') &&
         !p.startsWith('/') && type[p.split('.').pop()] && Number.isSafeInteger(size) && size>0 &&
         /^[a-f0-9]{64}$/.test(hash))) throw Error();

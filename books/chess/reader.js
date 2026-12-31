@@ -112,18 +112,16 @@ function render() {
   }
   $('voiceStatus').textContent = '';
   const plate = $('plate');
+  // Independent per-page art (001-080): contain = whole picture, never
+  // stretched, never cropped, no neighbour-cell bleed from a sprite sheet.
+  plate.style.backgroundSize = 'contain';
+  plate.style.backgroundPosition = 'center';
   if (!page) {
     plate.style.backgroundImage = "url('books/chess/cover.webp')";
-    plate.style.backgroundSize = 'cover';
-    plate.style.backgroundPosition = 'center';
     plate.setAttribute('aria-label', '深海棋盤封面，小葵與阿龜在石棋盤前');
   } else {
-    const idx = page - 1;
-    const sheet = 'a' + (Math.floor(idx / 16) + 1);
-    const cell = idx % 16;
-    plate.style.backgroundImage = "url('books/chess/" + sheet + ".webp')";
-    plate.style.backgroundSize = '400% 400%';
-    plate.style.backgroundPosition = (cell % 4) * (100 / 3) + '% ' + Math.floor(cell / 4) * (100 / 3) + '%';
+    plate.style.backgroundImage =
+      "url('books/chess/art/" + String(page).padStart(3, '0') + ".webp')";
     plate.setAttribute('aria-label', data.title + '插圖');
   }
   fxState.line = -1;
@@ -222,7 +220,7 @@ function highlight() {
   const t = audio.currentTime;
   let active = -1;
   els.forEach((el, i) => {
-    const on = mode !== 'still' && t >= times[i][0] && t < times[i][1];
+    const on = t >= times[i][0] && t < times[i][1]; // highlight in every mode; only canvas motion differs
     el.classList.toggle('speaking', on);
     if (on) active = i;
   });
