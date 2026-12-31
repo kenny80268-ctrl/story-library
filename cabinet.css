@@ -236,3 +236,11 @@ body.has-cabinet:not(.reading) .top,.has-cabinet .shelf>.sectionhead,
 @media(min-width:1000px) and (max-height:800px){
  .has-cabinet .shelf,.has-cabinet .hint{max-width:min(1000px,max(750px,121vh))}
 }
+
+/* Keep the reading companion within a single shelf slot, including short rows. */
+#cabinet #c-rack .keeper{width:74%;max-width:220px;min-width:0;aspect-ratio:auto;gap:10px;align-self:end;justify-content:flex-end}
+#cabinet #c-rack .keeper img{width:100%;height:auto;transform:none}
+#cabinet #c-rack .tier.few .keeper{width:calc(74% / var(--cols));flex:0 0 auto;margin:0 calc(10% / var(--cols))}
+#cabinet #c-rack .tier.few .slot{flex-shrink:0}
+#cabinet #c-rack .keeper .pick{max-width:100%;font-size:clamp(.72rem,1.25vw,.95rem);padding:.5em .65em;gap:.3em}
+@media(max-width:589px){#cabinet #c-rack .keeper{width:79%;max-width:160px}#cabinet #c-rack .tier.few .keeper{width:calc(79% / var(--cols))}}
