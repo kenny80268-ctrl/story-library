@@ -150,6 +150,7 @@ function render() {
 // while narrating. Paused/stopped/idle: freeze on the current frame, no redraw.
 // Before playback starts the canvas stays empty: no object appears early.
 const canvas = $('scene');
+let scorePage = 0, scoreDraw = null;
 const ctx = canvas.getContext('2d');
 let audioAdvancing = false; // true only while sound is really playing
 let ttsActive = false;
@@ -163,15 +164,19 @@ function drawScene(t) {
     canvas.height = Math.round(r.height * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  // Hybrid full-book animation: MP3 actual playback time is the only clock
-  // (device TTS falls back to accumulated animTime). P22 = accepted V2.
+  // Original-style score animation (same specification as the other nine
+  // books): MP3 actual playback time is the only clock (device TTS falls
+  // back to accumulated animTime). 200x200 score coordinates land on the
+  // square illustration plate.
   const clock = audio.hasAttribute('src') && audio.currentTime > 0 ? audio.currentTime : t;
-  if (page === 22 && window.CHESS_POC22) {
-    window.CHESS_POC22.draw(ctx, r.width, r.height, clock);
-  } else if (window.CHESS_HYBRID && page >= 1) {
-    window.CHESS_HYBRID.draw(ctx, r.width, r.height, page, clock, cuesAll[page - 1],
-      fxState.line + 1, fxState.lineProgress);
-  } else window.CHESS_SCENES.draw(ctx, r.width, r.height, Math.max(0, page - 1), t, fxState);
+  if (page >= 1 && window.chessScore) {
+    if (scorePage !== page) {
+      scorePage = page;
+      scoreDraw = window.chessScore(canvas, page, cuesAll[page - 1]);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    scoreDraw(clock);
+  }
 }
 function clearScene() {
   const r = canvas.getBoundingClientRect();

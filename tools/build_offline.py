@@ -45,7 +45,6 @@ def assets():
     # Chess: verify all published narration before adding the reader.
     chess = json.loads((ROOT/'books/chess/audio/manifest.js').read_text().split('=',1)[1].strip().rstrip(';'))
     paths.add('books/chess/cover.webp')
-    paths.update(f'books/chess/poc22/{n}.webp' for n in ('bg-patch','head','lid','orig'))
     paths.update(f'books/chess/art/{n:03}.webp' for n in range(1,81))
     for n in range(0 if (ROOT/'books/chess/audio/000.mp3').exists() else 1,81):
         path = f'books/chess/audio/{n:03}.mp3'

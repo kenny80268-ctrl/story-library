@@ -98,3 +98,8 @@
 - 實體 iPad Safari 未實測（觸控/效能/主畫面模式）；程式檢查：DPR上限2、strip位移、圖層快取、鄰頁預載。
 - 主體分層為矩形羽化裁切，非逐頁手工精細遮罩；大幅位移動作以小幅自然動作呈現，避免重影失真。
 - 離線更新：開啟書庫連網後依 offline-library.json version 原子更新，不需刪App/清資料；閱讀紀錄/徽章 localStorage 不受影響。
+## 正式上架紀錄
+- Commit：5f90d4b37a8e9885b17d0990201fd53fd61fcb94（146檔）
+- 正式網站：https://kenny80268-ctrl.github.io/story-library/chess.html
+- Pages驗證：chess.html reader.js?v=19 / motion.js?v=hybrid1 / poc22.js?v=hybrid2；poc22/head.webp HTTP 200
+- 線上離線清單：1718檔含 poc22 素材，version 668410bb…（Actions重建後版本）
