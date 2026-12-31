@@ -45,5 +45,5 @@
   interact.js / reader.js / chess.html，size+sha256 驗證一致。
 - 本地 server：chess.html、interact.js?v=4、reader.js?v=16、
   offline-library.json 全 200。
-- Publish 與 GitHub Pages 部署驗證：見交付回報 commit。
+- Publish commit `2be5047`；GitHub Pages 已部署 reader.js?v=16 / interact.js?v=4，線上 interact.js 含 holdAuto/deferLevel，offline-library.json 200。
 - 未實測：實體 iPad（沿用前輪結論，本次未擴大範圍）。

@@ -9,10 +9,10 @@ const LEVELS = [
   { id:'tidepool', verb:'探索', tip:'阿龜：退潮的潮池像小鏡子，水紋最密的地方常有小生物躲著。', page:5, icon:'🦀', name:'潮間帶探索', badge:'潮間帶探索家' },
   { id:'board', verb:'探索', tip:'阿龜：撈網先勾住棋盤邊邊，再慢慢往岸邊拖，不要硬拉。', page:15, icon:'🥅', name:'打撈神秘棋盤', badge:'神秘棋盤發現者' },
   { id:'first-stone', verb:'挑戰', tip:'阿龜：先看整個棋盤。角落容易圍地，但沒有永遠最安全的一格。', page:28, icon:'⚫', name:'第一顆神秘棋子', badge:'第一手棋手' },
-  { id:'vortex', verb:'挑戰', tip:'阿龜：看箭頭，中心往裡捲，邊緣的水往外退。', page:35, icon:'🌀', name:'潮汐漩渦挑戰', badge:'漩渦觀察者' },
-  { id:'moon', verb:'探索', tip:'阿龜：觀測點進到隆起就是漲潮，夾在兩個隆起中間就是退潮。', page:44, icon:'🌙', name:'月亮與潮汐實驗室', badge:'潮汐小科學家' },
-  { id:'wait', verb:'挑戰', tip:'阿龜：不要跟浪打架，等指標進綠色區再落子。', page:54, icon:'⏳', name:'第二局，學會等待', badge:'等待的高手' },
-  { id:'tengen', verb:'挑戰', tip:'阿龜：天元在棋盤正中央，四面都是空的點。', page:68, icon:'✨', name:'最後一手，天元', badge:'天元勇者' },
+  { id:'vortex', verb:'挑戰', tip:'阿龜：這是奇幻棋局的潮汐陣。看箭頭，中心往裡捲，邊緣的水往外退；真實水域不要照做，要找大人幫忙。', page:35, icon:'🌀', name:'潮汐漩渦挑戰', badge:'漩渦觀察者' },
+  { id:'moon', verb:'探索', tip:'阿龜：黃色小點是觀測點。地球自轉會帶著它進出潮汐隆起：進隆起是高潮，在隆起之間是低潮。', page:44, icon:'🌙', name:'月亮與潮汐實驗室', badge:'潮汐小科學家' },
+  { id:'wait', verb:'挑戰', tip:'阿龜：先看紀錄，高潮和低潮會輪流來；找出規律，再預測下一次。', page:54, icon:'⏳', name:'第二局，學會等待', badge:'等待的高手' },
+  { id:'tengen', verb:'挑戰', tip:'阿龜：天元是棋盤正中央的交叉點，從左邊和上面數都是第 5 條線。它影響四方，但開局通常先下角和邊比較容易圍地。', page:68, icon:'✨', name:'最後一手，天元', badge:'天元勇者' },
   { id:'lighthouse', verb:'挑戰', tip:'阿龜：按住不要放，燈會慢慢亮起來。', page:70, icon:'🗼', name:'親手點亮燈塔', badge:'深海守護人' },
 ];
 const byPage = Object.fromEntries(LEVELS.map(l => [l.page, l]));
@@ -213,6 +213,7 @@ function closeShell(resume) {
 function advanceAndPlay(fromPage) {
   if (!window.storyIndex || currentPage() !== fromPage) return;
   window.storyIndex.go(fromPage + 1);
+  deferredPass = null; // pass was for leaving this page; do not carry it on
   const a = audio();
   if (a) a.play().catch(() => {});
 }
@@ -283,17 +284,23 @@ function boardPoints(b, onPick, signal) {
 
 const GAMES = {
   tidepool(level, ui) {
-    ui.say('退潮了！這是故事第 5 頁的沙灘。點一點潮池的水紋，找出小螃蟹、寄居蟹和貝殼。慢慢找，不會扣分。');
+    ui.say('退潮了！這是故事第 5 頁的沙灘。圖裡藏著三隻小螃蟹，點一點白色水紋圈找找看。慢慢找，不會扣分。');
     const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/005.webp?v=2')";
+    stage.dataset.ar = 'square';
     ui.body.appendChild(stage);
+    // Hotspot centres measured on art/005.webp itself (398x394), as % of the
+    // full picture: crab upper-right pool (69,49), crab lower-left sand
+    // (42,89), crab right pool (82,78). The stage keeps the picture's own
+    // aspect ratio (see .ci-art), so % coordinates land on the same spot at
+    // every size and never on the girl (face ~54,34; body left half).
     const items = [
-      ['小螃蟹', '螃蟹橫著走，退潮時躲在潮池邊，漲潮再出來找食物。', '12%', '18%'],
-      ['寄居蟹', '寄居蟹背著別人的殼當家，長大了就要換大一點的殼。', '62%', '52%'],
-      ['貝殼', '貝殼是貝類的硬外殼，可以保護柔軟的身體。', '38%', '68%'],
+      ['小螃蟹', '螃蟹橫著走，退潮時躲在潮池邊，等海水回來再出來找食物。', '69%', '49%', ''],
+      ['小螃蟹', '這一隻在沙地上。退潮露出的沙灘是牠們的家，走路要輕一點，不要踩到洞口。', '42%', '89%', ' ci-label-up'],
+      ['小螃蟹', '潮池裡的水留下來，就像小鏡子，保護小生物等下一次漲潮。', '82%', '78%', ' ci-label-up'],
     ];
     let found = 0;
-    for (const [name, fact, left, top] of items) {
-      const b = el('button', 'ci-ripple');
+    for (const [name, fact, left, top, extra] of items) {
+      const b = el('button', 'ci-ripple' + extra);
       b.style.left = left; b.style.top = top; b.setAttribute('aria-label', '潮池水紋，點點看');
       b.innerHTML = '<span class="ci-ripple-ring"></span><span class="ci-found-name"></span>';
       b.addEventListener('click', () => {
@@ -301,211 +308,342 @@ const GAMES = {
         b.classList.add('found'); b.querySelector('.ci-found-name').textContent = name;
         found++; sfx('drop');
         ui.say(`找到${name}！${fact}（${found}/3）`);
-        if (found === 3) ui.done(level, '三種生物都找到了，你觀察得真仔細！');
+        if (found === 3) ui.done(level, '三隻小螃蟹都找到了，你觀察得真仔細！');
       }, { signal: ui.signal });
       stage.appendChild(b);
     }
   },
   board(level, ui) {
-    ui.say('石棋盤漂在水上！按住撈網往左拖，先勾住棋盤，再把它勾到左邊岸邊。');
+    ui.say('石棋盤漂在水上！按住撈網往左拖，先勾住棋盤，再把它勾到左邊的岸邊區。也可以點撈網後用 ← 鍵慢慢拉。');
     const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/015.webp?v=2')";
+    stage.dataset.ar = 'square';
     ui.body.appendChild(stage);
-    const shore = el('div', 'ci-shore', '岸邊');
+    const shore = el('div', 'ci-shore', '岸邊區');
     const stone = el('div', 'ci-stoneboard');
     stone.innerHTML = '<svg viewBox="0 0 100 100">' +
       Array.from({length:9},(_,i)=>{const q=8+i*10.5;return `<line x1="${q}" y1="8" x2="${q}" y2="92" stroke="#3d4a52" stroke-width="1.4"/><line x1="8" y1="${q}" x2="92" y2="${q}" stroke="#3d4a52" stroke-width="1.4"/>`;}).join('') +
       '<circle cx="50" cy="50" r="2.4" fill="#3d4a52"/></svg><small>石棋盤</small>';
-    const net = el('div', 'ci-net');
+    const net = el('button', 'ci-net');
+    net.type = 'button';
+    net.setAttribute('aria-label', '撈網，按住往左拖到岸邊，也可以用左方向鍵');
     net.innerHTML = '<svg viewBox="0 0 100 140"><line x1="50" y1="0" x2="50" y2="62" stroke="#7a4a21" stroke-width="7" stroke-linecap="round"/>' +
       '<circle cx="50" cy="92" r="38" fill="rgba(190,230,240,.35)" stroke="#7a4a21" stroke-width="6"/>' +
       '<path d="M18 78 Q50 96 82 78 M18 104 Q50 122 82 104 M34 60 Q42 92 34 124 M66 60 Q58 92 66 124" stroke="#d9eef5" stroke-width="2.4" fill="none"/></svg><small>撈網・拖我</small>';
     stage.append(shore, stone, net);
-    let netX = 62, stoneX = 58, hooked = false, dragging = false, lastX = 0, done = false;
-    const place = () => { net.style.left = netX + '%'; stone.style.left = stoneX + '%'; };
+    // Positions are centres, in % of stage width. The drawn shore band is
+    // the left 20%; the board counts as ashore once it overlaps that band
+    // (centre <= 26%, its left edge well inside), so children never have
+    // to drag to the very edge of the screen.
+    const SHORE_X = 26, HOOK_R = 16;
+    let netX = 66, stoneX = 58, hooked = false, dragging = false, done = false, grabDX = 0, hookDX = 0;
+    const place = () => { net.style.left = netX + '%'; stone.style.left = stoneX + '%';
+      stone.classList.toggle('hooked', hooked); };
     place();
-    net.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; net.setPointerCapture(e.pointerId); sfx('splash'); }, { signal: ui.signal });
-    net.addEventListener('pointermove', e => {
-      if (!dragging || done) return;
-      const rect = stage.getBoundingClientRect();
-      const dx = (e.clientX - lastX) / rect.width * 100; lastX = e.clientX;
-      netX = Math.max(2, Math.min(82, netX + dx));
-      if (!hooked && Math.abs(netX - stoneX) < 9) { hooked = true; sfx('creak'); ui.say('勾住了！棋盤好重，慢慢往左邊岸邊拖。'); }
-      if (hooked) stoneX = Math.max(4, Math.min(80, stoneX + dx));
-      place();
-      if (hooked && stoneX <= 12) {
-        done = true; sfx('splash');
-        ui.done(level, '勾到岸邊了！小葵用兩隻手抱起棋盤——翻到下一頁，就能看到背面的小字。');
+    const moveNetTo = (x) => {
+      if (done) return;
+      const prevStone = stoneX;
+      netX = Math.max(6, Math.min(88, x));
+      if (!hooked && Math.abs(netX - stoneX) <= HOOK_R) {
+        hooked = true; hookDX = Math.max(-4, Math.min(4, stoneX - netX)); sfx('creak');
+        ui.say('勾住了！棋盤好重，慢慢往左拖進岸邊區。');
       }
+      if (hooked) {
+        // Board keeps the offset it was hooked at, so one steady drag
+        // (or a few arrow-key presses) reliably brings it ashore.
+        stoneX = Math.max(8, Math.min(84, netX + hookDX));
+        if (stoneX <= SHORE_X) {
+          done = true; stoneX = Math.min(stoneX, 16); place(); sfx('splash');
+          ui.done(level, '勾到岸邊了！小葵用兩隻手抱起棋盤——翻到下一頁，就能看到背面的小字。');
+          return;
+        }
+        if (Math.abs(stoneX - prevStone) > 0.5)
+          ui.say(`棋盤跟著移動了，再往左拖一點，碰到岸邊區就成功。`);
+      }
+      place();
+    };
+    // Absolute tracking (pointer position minus grab offset) instead of
+    // summing deltas: fast swipes, coalesced touch moves and hitting the
+    // clamp no longer lose distance or make the net jump.
+    const stagePct = e => {
+      const r = stage.getBoundingClientRect();
+      return r.width ? (e.clientX - r.left) / r.width * 100 : netX;
+    };
+    net.addEventListener('pointerdown', e => {
+      dragging = true; grabDX = stagePct(e) - netX;
+      try { net.setPointerCapture(e.pointerId); } catch {}
+      sfx('splash'); e.preventDefault();
     }, { signal: ui.signal });
-    for (const ev of ['pointerup','pointercancel']) net.addEventListener(ev, () => {
-      dragging = false;
-      if (!done) ui.say(hooked ? '棋盤還在水上，繼續往左拖到岸邊。' : '撈網還沒勾住棋盤，把網圈移到棋盤上。');
+    net.addEventListener('pointermove', e => { if (dragging) moveNetTo(stagePct(e) - grabDX); }, { signal: ui.signal });
+    for (const ev of ['pointerup','pointercancel','lostpointercapture']) net.addEventListener(ev, () => {
+      if (!dragging) return; dragging = false;
+      if (!done) ui.say(hooked ? '棋盤還在水上，再按住撈網往左拖進岸邊區。' : '撈網還沒勾住棋盤，把網圈移到棋盤上。');
+    }, { signal: ui.signal });
+    net.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        moveNetTo(netX + (e.key === 'ArrowLeft' ? -6 : 6));
+      }
     }, { signal: ui.signal });
   },
   'first-stone'(level, ui) {
-    ui.say('阿龜說：先看清楚再下。故事裡小葵的第一手下在右下角附近——角落是圍棋常見的起手方向之一，因為兩邊有邊界，比較容易圍地；但沒有哪一格永遠最安全，要看整個棋盤。');
+    ui.say('阿龜說：先看清楚再下。這是 9 路練習盤（正式比賽常用 19 路）。故事裡小葵的第一手下在右下角附近——點一點交叉點，找找看。');
+    const note = el('p', 'ci-note', '圍棋小知識：這一關用 9 路練習盤，正式比賽常用 19 路盤。棋子下在格線的交叉點上。角落有兩邊棋盤邊界幫忙，通常用比較少的棋子就能圍地，所以開局常先下角、再下邊；但沒有哪一格永遠最安全，還是要看整個棋盤。');
     const b = board(ui.body, [[2, 2, 'white'], [6, 2, 'white']]);
+    ui.body.appendChild(note);
+    let placed = false;
     boardPoints(b, (x, y) => {
+      if (placed) return;
       if (x === 6 && y === 6) {
-        board(ui.body, []); ui.body.firstChild.remove();
-        board(ui.body, [[2, 2, 'white'], [6, 2, 'white'], [6, 6, 'black', true]]);
-        sfx('stone'); ui.done(level, '落子成功！圍棋下在格線交叉點上。角落附近容易圍地，但高手會看全局，沒有固定最安全的一格。');
+        placed = true;
+        // Reuse the SAME board element: just remove the tap points and add
+        // the stone. (The old code appended extra boards and removed the
+        // wrong child, leaving two boards on screen.)
+        b.querySelectorAll('.ci-point').forEach(n => n.remove());
+        const st = el('div', 'ci-stone black glow');
+        st.style.left = (6 + 6 * 11) + '%'; st.style.top = (6 + 6 * 11) + '%';
+        b.appendChild(st);
+        sfx('stone'); ui.done(level, '落子成功！這是右下角附近、離兩邊各三條線的位置。角落容易圍地，但高手會看全局，沒有固定最安全的一格。');
       } else {
         beep(300);
-        ui.say(x < 6 ? '再往右一點，靠近右下角。' : y < 6 ? '再往下一點。' : '這裡太貼邊，空間小；往左上退一格，故事裡小葵下在那裡。');
+        ui.say(x < 6 ? '再往右一點，靠近右下角。' : y < 6 ? '再往下一點，靠近右下角。' : '這裡太貼邊，圍地的空間小；往左上退一格，故事裡小葵下在那裡。');
       }
     }, ui.signal);
   },
   vortex(level, ui) {
-    ui.say('白棋排成潮汐漩渦！先觀察箭頭：水流繞著中心轉，邊緣的水往外退。哪個位置最安全？');
-    const note = el('p', 'ci-note', '※ 這是故事裡奇幻棋局的規則，不是真實水域的逃生指導。真實生活中遇到漩渦或離岸流，要大聲呼救、不要獨自下水。');
+    ui.say('白棋排成潮汐漩渦！先看下方水面的箭頭：水流繞著中心轉，邊緣的水往外退。哪個位置最安全？');
+    const note = el('p', 'ci-note', '※ 這是故事裡奇幻棋局「潮汐陣」的規則，不是真實水域的逃生指導。真實生活中遇到漩渦、離岸流或大浪，不要下水，也不要照棋局的方法做；要離開水邊、大聲呼救，找大人或救生員幫忙。');
     const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/035.webp?v=2')";
+    stage.dataset.ar = 'square';
     ui.body.append(stage, note);
-    // Observable flow: curved arrows showing rotation + outward flow at edge
+    // Flow diagram sits low over the board/water (centre ~50%,80%), well
+    // below the faces in art/035.webp (girl ~42,33; turtle ~68,46), and
+    // A/B/C markers are all in the lower water band, so nothing covers a face.
     const flow = el('div', 'ci-flow');
-    flow.innerHTML = `<svg viewBox="0 0 200 200" aria-label="水流方向箭頭">
+    flow.innerHTML = `<svg viewBox="0 0 200 120" aria-label="水流方向箭頭">
       <defs><marker id="ci-ah" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#bfe9ff"/></marker></defs>
-      <circle cx="100" cy="84" r="16" fill="rgba(10,40,80,.65)"/>
-      ${[30,52,74].map(r=>`<path d="M ${100-r} 84 A ${r} ${r} 0 0 1 ${100+r} 84" fill="none" stroke="#bfe9ff" stroke-width="4" marker-end="url(#ci-ah)"/>
-      <path d="M ${100+r} 84 A ${r} ${r} 0 0 1 ${100-r} 84" fill="none" stroke="#7fcbe0" stroke-width="4" marker-end="url(#ci-ah)"/>`).join('')}
-      <path d="M150 150 Q172 168 188 186" fill="none" stroke="#ffe08a" stroke-width="5" marker-end="url(#ci-ah)"/>
-      <text x="100" y="90" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">中心</text>
-      <text x="158" y="146" fill="#ffe08a" font-size="12" font-weight="700">邊緣往外退</text></svg>`;
+      <ellipse cx="86" cy="58" rx="17" ry="13" fill="rgba(10,40,80,.7)"/>
+      ${[30,50].map(r=>`<path d="M ${86-r} 58 A ${r} ${r*0.72} 0 0 1 ${86+r} 58" fill="none" stroke="#bfe9ff" stroke-width="4" marker-end="url(#ci-ah)"/>
+      <path d="M ${86+r} 58 A ${r} ${r*0.72} 0 0 1 ${86-r} 58" fill="none" stroke="#7fcbe0" stroke-width="4" marker-end="url(#ci-ah)"/>`).join('')}
+      <path d="M140 84 Q164 96 184 108" fill="none" stroke="#ffe08a" stroke-width="5" marker-end="url(#ci-ah)"/>
+      <text x="86" y="63" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">中心</text>
+      <text x="128" y="78" fill="#ffe08a" font-size="12" font-weight="700">邊緣往外退</text></svg>`;
     stage.appendChild(flow);
     const spots = [
-      ['A', '42%', '30%', false, 'A 太靠近漩渦中心，水流一直往裡捲。'],
-      ['B', '76%', '70%', true, ''],
-      ['C', '8%', '70%', false, 'C 在逆著水流的方向，會一直跟浪打架，很費力氣。'],
+      ['A', '43%', '80%', false, 'A 太靠近漩渦中心，水流一直往裡捲。'],
+      ['B', '84%', '88%', true, ''],
+      ['C', '14%', '88%', false, 'C 在逆著水流的方向，會一直跟浪打架，很費力氣。'],
     ];
     for (const [label, left, top, ok, why] of spots) {
       const b = el('button', 'ci-marker', label);
       b.style.left = left; b.style.top = top;
+      b.setAttribute('aria-label', '位置 ' + label);
       b.addEventListener('click', () => {
         if (ui.isDone(level)) return;
-        if (ok) { sfx('wave'); ui.done(level, '選對了！順著漩渦邊緣退開——這是奇幻棋局「潮汐陣」的道理。'); }
+        if (ok) { sfx('wave'); ui.done(level, '選對了！順著漩渦邊緣退開——這是奇幻棋局「潮汐陣」的道理。真實水域遇到危險，要找大人和救生員，不要自己下水。'); }
         else { sfx('wave'); ui.say(why + ' 再看一次箭頭方向。'); }
       }, { signal: ui.signal });
       stage.appendChild(b);
     }
   },
   moon(level, ui) {
-    ui.say('拖動滑桿讓月亮繞著地球走。地球兩側的海水被引力拉出「潮汐隆起」，觀測點轉進隆起就是漲潮，轉到隆起之間就是退潮。把漲潮和退潮都做出來。');
-    const note = el('p', 'ci-note', '※ 這是簡化模型：真實潮汐還受太陽、海岸形狀和海底地形影響，隆起不會這麼整齊。');
+    ui.say('拖動滑桿，改變月亮的方向。月亮引力把地球兩側的海水拉出「潮汐隆起」；黃色小點是觀測點（想像站在基隆港）。把「高潮」和「低潮」都做出來。');
+    const note = el('p', 'ci-note', '※ 簡化模型：真實潮汐還受太陽、海岸形狀和海底地形影響，隆起不會這麼整齊。主要是地球自轉帶著觀測點進出隆起，所以基隆一天大約有兩次高潮、兩次低潮，時間每天還會慢慢往後移；出海前要看潮汐表。');
     const wrap = el('div', 'ci-moonwrap'); ui.body.append(wrap, note);
     const svgWrap = el('div', 'ci-earthwrap');
-    svgWrap.innerHTML = `<svg viewBox="0 0 320 240" role="img" aria-label="地球、月亮與潮汐隆起簡化模型">
-      <ellipse id="ciBulge" cx="160" cy="120" rx="86" ry="58" fill="rgba(80,170,230,.45)"/>
-      <circle cx="160" cy="120" r="52" fill="#2e7fc2"/>
-      <path d="M128 92 q22-16 38 2 q-8 18-26 16 q-18-2-12-18 M158 132 q26-6 32 14 q-14 16-30 6 q-10-10-2-20" fill="#57b06a"/>
-      <circle id="ciObserver" cx="212" cy="120" r="6" fill="#ffdf6b" stroke="#7a4a21" stroke-width="2"/>
-      <text x="160" y="124" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">地球</text>
-      <text x="218" y="108" fill="#ffdf6b" font-size="12" font-weight="700">觀測點（基隆港）</text>
-      <g id="ciMoonG"><circle r="17" fill="#f4ecd9"/><circle cx="-6" cy="-4" r="4" fill="#d8cdb2"/><circle cx="6" cy="6" r="3" fill="#d8cdb2"/>
-      <text y="34" text-anchor="middle" fill="#f4ecd9" font-size="12" font-weight="700">月亮</text></g>
-      <text x="160" y="228" text-anchor="middle" fill="#bfe9ff" font-size="12">藍色橢圓＝兩側潮汐隆起（簡化模型）</text></svg>`;
+    // Labels live in the HTML legend below, not inside the SVG, so the
+    // observer/moon text can never overlap the bulge at any slider angle.
+    svgWrap.innerHTML = `<svg viewBox="0 0 360 250" role="img" aria-label="地球、月亮與潮汐隆起簡化模型">
+      <ellipse id="ciBulge" cx="160" cy="125" rx="84" ry="55" fill="rgba(80,170,230,.45)"/>
+      <circle cx="160" cy="125" r="50" fill="#2e7fc2"/>
+      <path d="M130 98 q22-16 38 2 q-8 18-26 16 q-18-2-12-18 M158 136 q26-6 32 14 q-14 16-30 6 q-10-10-2-20" fill="#57b06a"/>
+      <circle id="ciObserver" cx="210" cy="125" r="7" fill="#ffdf6b" stroke="#7a4a21" stroke-width="2.5"/>
+      <text x="160" y="130" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">地球</text>
+      <g id="ciMoonG"><circle r="16" fill="#f4ecd9"/><circle cx="-6" cy="-4" r="4" fill="#d8cdb2"/><circle cx="6" cy="6" r="3" fill="#d8cdb2"/></g>
+      </svg>`;
+    const legend = el('div', 'ci-legend');
+    legend.innerHTML = '<span>🌙 月亮</span><span><i class="ci-dot"></i>觀測點（基隆港）</span><span><i class="ci-swatch"></i>藍色＝潮汐隆起</span>';
+    const status = el('div', 'ci-tide-status', '拖動滑桿看看海水怎麼變');
+    status.setAttribute('role', 'status');
+    const checks = el('div', 'ci-checks');
+    checks.innerHTML = '<span data-k="high">☐ 看見高潮</span><span data-k="low">☐ 看見低潮</span>';
+    const sliderLabel = el('label', 'ci-slider-label', '← 拖動月亮的方向 →');
     const range = document.createElement('input');
-    range.type = 'range'; range.min = 0; range.max = 360; range.value = 0;
-    range.setAttribute('aria-label', '移動月亮繞地球');
-    wrap.append(svgWrap, range);
+    range.type = 'range'; range.min = 0; range.max = 360; range.value = 45;
+    range.setAttribute('aria-label', '移動月亮繞地球的方向');
+    sliderLabel.appendChild(range);
+    wrap.append(svgWrap, legend, status, checks, sliderLabel);
     const bulge = svgWrap.querySelector('#ciBulge');
     const moonG = svgWrap.querySelector('#ciMoonG');
-    let high = false, low = false;
+    let high = false, low = false, touched = false;
     const update = () => {
-      if (ui.isDone(level)) return;
       const deg = +range.value, rad = deg * Math.PI / 180;
-      const mx = 160 + Math.cos(rad) * 128, my = 120 - Math.sin(rad) * 92;
+      const mx = 160 + Math.cos(rad) * 132, my = 125 - Math.sin(rad) * 96;
       moonG.setAttribute('transform', `translate(${mx} ${my})`);
-      bulge.setAttribute('transform', `rotate(${-deg} 160 120)`);
-      // Observer fixed at right (0deg): in bulge when moon near 0/180, between at 90/270
+      bulge.setAttribute('transform', `rotate(${-deg} 160 125)`);
+      if (ui.isDone(level) || !touched) return;
+      // Observer fixed at right (0deg): in a bulge when the moon direction
+      // is near 0/180, between bulges near 90/270.
       const align = Math.abs(Math.cos(rad));
-      if (align > 0.86) high = true;
-      if (align < 0.3) low = true;
-      ui.say(align > 0.86 ? '漲潮！觀測點在潮汐隆起裡，海水被拉高，沙灘被淹起來。'
-        : align < 0.3 ? '退潮！觀測點在兩個隆起之間，海水退回去，沙灘露出來。'
-        : '月亮慢慢繞，隆起跟著轉。地球自轉也會讓觀測點一天大約經過兩次隆起——基隆一天大約漲退兩次。');
+      if (align > 0.86) {
+        if (!high) { high = true; checks.querySelector('[data-k="high"]').textContent = '☑ 看見高潮'; }
+        status.textContent = '🌊 高潮（漲潮）：觀測點在隆起裡，海水高，沙灘變小。';
+        ui.say('高潮！觀測點進到潮汐隆起，海水被拉高，沙灘被淹起來。' + (low ? '' : '再拖到低潮看看。'));
+      } else if (align < 0.3) {
+        if (!low) { low = true; checks.querySelector('[data-k="low"]').textContent = '☑ 看見低潮'; }
+        status.textContent = '🏖️ 低潮（退潮）：觀測點在兩個隆起之間，海水低，沙灘露出來。';
+        ui.say('低潮！觀測點在兩個隆起之間，海水退回去，沙灘露出來，小螃蟹的家也露出來了。' + (high ? '' : '再拖到高潮看看。'));
+      } else {
+        status.textContent = '海水正在漲或退……繼續拖動月亮。';
+        ui.say('月亮方向改變，隆起跟著轉。地球自轉也會帶著觀測點，一天大約經過兩次隆起。');
+      }
       if (high && low) { sfx('wave'); ui.done(level, '實驗成功！月亮引力拉出兩側隆起，這是真的科學（簡化模型）；棋盤會浮起來，才是故事裡的奇幻。'); }
     };
-    range.addEventListener('input', update, { signal: ui.signal });
-    update();
+    range.addEventListener('input', () => { touched = true; update(); }, { signal: ui.signal });
+    update(); // draw starting position only; nothing counts until the child drags
   },
   wait(level, ui) {
-    ui.say('第二局要學會等待。潮汐指標來回移動，在綠色安全區時按下「落子」。太早太晚都可以重來。');
-    const meter = el('div', 'ci-meter'); const needle = el('div', 'ci-needle');
-    meter.appendChild(needle); ui.body.appendChild(meter);
-    let pos = 0, dir = 1, stopped = false;
-    const tick = () => {
-      if (!session || stopped) return;
-      pos += dir * ((localStorage.getItem('story-chess-mode')||'live')==='eco' ? 0.55 : 1.1);
-      if (pos >= 100 || pos <= 0) dir *= -1;
-      needle.style.left = `calc(${pos}% - 4px)`;
-      session.raf = requestAnimationFrame(tick);
+    // Education goal: read a tide record, spot the high/low pattern and
+    // predict what comes next. No timer, no reflexes.
+    ui.say('第二局要學會等待，也要學會看規律。下面是小葵抄的潮汐紀錄（簡化時間）：高潮和低潮輪流出現。看完紀錄，回答兩個預測問題。');
+    const note = el('p', 'ci-note', '※ 這是簡化的規律練習。真實潮汐每天的時間會慢慢往後移（大約 50 分鐘），每個港口也不一樣，出海或去海邊前要查當地潮汐表。');
+    const rounds = [
+      { record: [['早上 6:00', '高潮', 92], ['中午 12:00', '低潮', 18], ['傍晚 6:00', '高潮', 92], ['半夜 12:00', '低潮', 18]],
+        q: '照這個規律，下一次高潮大約是什麼時候？',
+        options: [['半夜 3:00', false, '半夜 12:00 是低潮，海水要慢慢漲回來，不會馬上變高潮。'],
+                  ['早上 6:00 左右', true, ''],
+                  ['中午 12:00', false, '中午 12:00 在紀錄裡是低潮。先看高、低、高、低的順序。']],
+        why: '答對了！高潮→低潮→高潮→低潮，下一個就是高潮，大約早上 6:00。高潮和下一次高潮大約相隔 12 小時。' },
+      { record: [['早上 7:30', '高潮', 92], ['下午 1:30', '低潮', 18], ['晚上 7:30', '高潮', 92]],
+        q: '換一天的紀錄：晚上 7:30 高潮之後，下一次低潮大約是什麼時候？',
+        options: [['晚上 10:30', false, '太快了。紀錄裡高潮到低潮大約隔 6 小時，再算算看。'],
+                  ['半夜 1:30 左右', true, ''],
+                  ['早上 7:30', false, '早上 7:30 是下一次高潮的時間，不是低潮。']],
+        why: '答對了！高潮之後大約 6 小時是低潮：晚上 7:30 加 6 小時，就是半夜 1:30 左右。先觀察、找規律，就不用跟浪打架。' },
+    ];
+    let round = 0;
+    const render = () => {
+      ui.body.replaceChildren();
+      const r = rounds[round];
+      const chart = el('div', 'ci-tide-chart');
+      chart.setAttribute('aria-label', '潮汐紀錄：' + r.record.map(([t, k]) => `${t}${k}`).join('，'));
+      for (const [time, kind, levelPct] of r.record) {
+        const col = el('div', 'ci-tide-col');
+        col.innerHTML = `<div class="ci-tide-barwrap"><div class="ci-tide-bar" style="height:${levelPct}%"></div></div>
+          <b>${kind === '高潮' ? '🌊' : '🏖️'} ${kind}</b><small>${time}</small>`;
+        chart.appendChild(col);
+      }
+      const q = el('p', 'ci-question', `第 ${round + 1} 題：${r.q}`);
+      const row = el('div', 'ci-choice-row');
+      for (const [label, ok, wrongWhy] of r.options) {
+        const btn = el('button', 'ci-choice', label);
+        btn.addEventListener('click', () => {
+          if (ui.isDone(level)) return;
+          if (!ok) { beep(300); ui.say(wrongWhy + ' 再看一次紀錄，慢慢想，不用急。'); return; }
+          sfx('wave');
+          if (round === 0) { round = 1; ui.say(r.why); render(); }
+          else ui.done(level, r.why + ' 這就是小葵學會的等待：看清楚規律，再下棋。');
+        }, { signal: ui.signal });
+        row.appendChild(btn);
+      }
+      ui.body.append(chart, q, row, note);
     };
-    if ((localStorage.getItem('story-chess-mode') || 'live') === 'still') {
-      pos = 50; needle.style.left = 'calc(50% - 4px)';
-      ui.say('靜態模式：指標停在安全區，直接按下「落子」就可以。');
-    } else tick();
-    const row = el('div', 'ci-choice-row');
-    const btn = el('button', 'ci-choice', '⚫ 落子');
-    btn.addEventListener('click', () => {
-      if (pos >= 38 && pos <= 62) {
-        stopped = true; sfx('stone');
-        ui.done(level, '時機抓得剛剛好！不搶、不衝，等對的時機，就是小葵學會的事。');
-      } else { beep(300); ui.say(pos < 38 ? '太急了，海水還沒退好。再等一下。' : '等太久，時機過了。下一圈再試。'); }
-    }, { signal: ui.signal });
-    row.appendChild(btn); ui.body.appendChild(row);
+    render();
   },
   tengen(level, ui) {
-    ui.say('最後一手！哪個位置是棋盤正中央的「天元」？下在那裡，離每一顆棋子都很近。');
+    ui.say('最後一手！哪個位置是棋盤正中央的「天元」？從左邊數、從上面數，它都在第 5 條線。');
+    const note = el('p', 'ci-note', '圍棋小知識：天元是棋盤正中央的交叉點（19 路盤也是正中央）。它能影響四個方向，但開局通常先下角和邊，因為比較容易圍地；下天元不是必勝，也不是最安全。故事裡小葵下天元，是為了救漁船的勇敢象徵。');
     const stones = [[2,2,'black'],[6,2,'white'],[2,6,'white'],[6,6,'black'],[4,1,'white'],[1,4,'black'],[7,4,'white'],[4,7,'black']];
     const b = board(ui.body, stones);
-    const row = el('div', 'ci-choice-row');
+    ui.body.appendChild(note);
     const spots = [['A', 2, 4, false], ['B', 4, 4, true], ['C', 6, 4, false]];
     for (const [label, x, y, ok] of spots) {
       const m = el('button', 'ci-marker', label);
-      m.style.left = `calc(${6 + x * 11}% - 29px)`; m.style.top = `calc(${6 + y * 11}% - 29px)`;
+      m.style.left = (6 + x * 11) + '%'; m.style.top = (6 + y * 11) + '%';
+      m.setAttribute('aria-label', '位置 ' + label);
       m.addEventListener('click', () => {
+        if (ui.isDone(level)) return;
         if (ok) {
           b.querySelectorAll('.ci-marker').forEach(n => n.remove());
-          const s = el('div', 'ci-stone black glow');
-          s.style.left = '50%'; s.style.top = '50%'; b.appendChild(s); sfx('stone');
-          ui.done(level, '喀！黑棋落在天元，像把一盞燈放到最黑的地方。阿龜愣住了……');
-        } else { beep(300); ui.say(`${label} 不在正中央。天元在棋盤最中間、四面都是空的點。`); }
+          const st = el('div', 'ci-stone black glow');
+          st.style.left = '50%'; st.style.top = '50%'; b.appendChild(st); sfx('stone');
+          ui.done(level, '喀！黑棋落在天元——棋盤正中央，像把一盞燈放到最黑的地方。阿龜愣住了……');
+        } else { beep(300); ui.say(`${label} 不在正中央。數數看：天元從左邊和上面數，都是第 5 條線的交叉點。`); }
       }, { signal: ui.signal });
       b.appendChild(m);
     }
-    ui.body.appendChild(row);
   },
   lighthouse(level, ui) {
-    ui.say('機關開了！按住按鈕（長按），讓燈塔的燈慢慢亮起來，照出漁船回家的路。');
+    ui.say('機關開了！按住按鈕（長按，不要放），看著進度條和光束慢慢亮起來，照出漁船回家的路。放開也沒關係，亮度會留著，再按住繼續。');
     const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/070.webp?v=2')";
+    stage.dataset.ar = 'portrait';
     ui.body.appendChild(stage);
-    const beam = el('div', 'ci-beam2');
+    // Lamp room measured on art/070.webp (395x492) at ~(84%,11%); the beam
+    // in the picture sweeps left and slightly down to the left edge. The
+    // SVG overlay uses the same 100x124 coordinate space as the picture,
+    // so the beam stays attached to the lamp at every stage size.
+    const beam = el('div', 'ci-beamwrap');
+    beam.innerHTML = `<svg viewBox="0 0 100 124" preserveAspectRatio="none" aria-hidden="true">
+      <polygon class="ci-beam-poly soft" points="84,14 0,34 0,58"/>
+      <polygon class="ci-beam-poly" points="84,14 0,40 0,52"/></svg>`;
     const lamp = el('div', 'ci-lamp');
     stage.append(beam, lamp);
+    const progress = el('div', 'ci-progress');
+    progress.innerHTML = '<div class="ci-progress-fill"></div><span class="ci-progress-text">燈光亮度 0%</span>';
+    progress.setAttribute('role', 'progressbar');
+    progress.setAttribute('aria-valuemin', '0'); progress.setAttribute('aria-valuemax', '100');
+    progress.setAttribute('aria-valuenow', '0');
+    ui.body.appendChild(progress);
+    const fill = progress.querySelector('.ci-progress-fill');
+    const ptext = progress.querySelector('.ci-progress-text');
     const row = el('div', 'ci-choice-row');
     const btn = el('button', 'ci-choice ci-hold', '按住點亮燈塔');
+    btn.setAttribute('aria-label', '按住點亮燈塔，也可以按住空白鍵');
     let timer = null, power = 0;
-    const stop = () => { if (timer) clearInterval(timer); timer = null; };
+    const render = () => {
+      beam.style.opacity = String(0.12 + power / 100 * 0.88);
+      beam.style.transform = `scaleX(${0.25 + power / 100 * 0.75})`;
+      lamp.style.opacity = String(0.3 + power / 100 * 0.7);
+      lamp.style.transform = `translate(-50%,-50%) scale(${0.7 + power / 100 * 0.7})`;
+      fill.style.width = power + '%';
+      ptext.textContent = `燈光亮度 ${power}%`;
+      progress.setAttribute('aria-valuenow', String(power));
+      btn.textContent = power >= 100 ? '燈塔亮了！' : power > 0 ? `繼續按住… ${power}%` : '按住點亮燈塔';
+    };
+    const stop = () => { if (timer) clearInterval(timer); timer = null;
+      if (power > 0 && power < 100 && !ui.isDone(level))
+        ui.say(`燈光亮度 ${power}%，亮度有留著。再按住繼續，就能完全點亮。`); };
+    const start = () => {
+      if (timer || power >= 100) return;
+      sfx('wind');
+      const eco = (localStorage.getItem('story-chess-mode') || 'live') === 'eco';
+      timer = setInterval(() => {
+        power = Math.min(100, power + (eco ? 7 : 4));
+        render();
+        if (power % 28 === 0 && navigator.vibrate) navigator.vibrate(15);
+        if (power >= 100) {
+          clearInterval(timer); timer = null; sfx('bell');
+          if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+          ui.done(level, '燈塔亮了！金色光柱從燈室掃向海面，漁船找到回家的路了。你就是新的深海守護人！');
+        } else if (power % 20 === 0) ui.say(`燈光亮度 ${power}%……繼續按住！`);
+      }, eco ? 110 : 60);
+      if (session) session.timers.push(timer);
+    };
     btn.addEventListener('contextmenu', e => e.preventDefault(), { signal: ui.signal });
     btn.addEventListener('pointerdown', e => {
-      e.preventDefault(); stop(); sfx('wind');
+      e.preventDefault();
       try { btn.setPointerCapture(e.pointerId); } catch {}
-      timer = setInterval(() => {
-        power = Math.min(100, power + 4);
-        beam.style.opacity = power / 100;
-        beam.style.transform = `scaleX(${0.2 + power / 125})`;
-        lamp.style.opacity = 0.25 + power / 133;
-        ui.say(power < 100 ? `燈光亮度 ${power}%……繼續按住！` : '');
-        if (power >= 100) {
-          stop(); sfx('bell');
-          ui.done(level, '燈塔亮了！金色光柱掃過海面，漁船找到回家的路了。你就是新的深海守護人！');
-        }
-      }, (localStorage.getItem('story-chess-mode') || 'live') === 'eco' ? 110 : 60);
-      if (session) session.timers.push(timer);
+      start();
     }, { signal: ui.signal });
-    for (const ev of ['pointerup', 'pointerleave', 'pointercancel'])
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'])
       btn.addEventListener(ev, stop, { signal: ui.signal });
+    btn.addEventListener('keydown', e => {
+      if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); }
+    }, { signal: ui.signal });
+    btn.addEventListener('keyup', e => {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); stop(); }
+    }, { signal: ui.signal });
     row.appendChild(btn); ui.body.appendChild(row);
+    render();
   },
 };
 
