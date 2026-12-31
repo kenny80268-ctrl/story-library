@@ -1,0 +1,7 @@
+7e4cd6b368c0593e4c4f2ee262dbb2b2  qa-chess/manual-fix/art-backup-round3/061.webp
+2bf0935cd74f45f0aa97b47155fc94c0  qa-chess/manual-fix/art-backup-round3/062.webp
+057b35ed4f08f3da9987179311b8fe23  books/chess/art/075.webp
+937be89f700bd9cdaf722b6065ab6918  books/chess/art/077.webp
+b0154eae480ca3cc0ee08b75ebbf28aa  books/chess/art/078.webp
+5ef33e8abb1d182b1b2695b89cd74c36  books/chess/art/079.webp
+2a4ca7bbced1d607d0ab48bb952038b3  books/chess/art/080.webp

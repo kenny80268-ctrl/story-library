@@ -1,0 +1,176 @@
+/* 深海棋盤八大互動關卡 */
+.ci-entry{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.ci-entry button{font:inherit;font-weight:700;border-radius:99px;padding:10px 16px;min-height:48px;cursor:pointer;border:1px solid #e9b452;background:linear-gradient(135deg,#f6c96b,#e99b3f);color:#172941}
+.ci-entry button.ci-coll{background:rgba(255,255,255,.08);color:inherit;border-color:rgba(233,180,82,.6)}
+.ci-overlay{position:fixed;inset:0;z-index:90;background:rgba(6,17,43,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+.ci-card{background:#16283f;color:#f4ecd9;border:1px solid rgba(242,188,108,.55);border-radius:20px;max-width:680px;width:100%;max-height:92dvh;overflow:auto;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.ci-card h2{margin:.1em 0 .3em;font-size:1.45rem}
+.ci-eyebrow{color:#f2bc6c;font-weight:700;letter-spacing:.12em;font-size:.82rem}
+.ci-hint{min-height:3em;background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;line-height:1.6}
+.ci-stage{position:relative;border-radius:16px;overflow:hidden;margin:12px 0;background:linear-gradient(180deg,#bfe6f2,#f3dfae 62%,#e8c98d);min-height:300px;touch-action:none;user-select:none;-webkit-user-select:none}
+.ci-stage.night{background:linear-gradient(180deg,#0d2147,#17456e 65%,#0e3352)}
+.ci-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ci-actions button,.ci-choice{font:inherit;font-weight:700;border-radius:99px;padding:11px 18px;min-height:50px;cursor:pointer;border:1px solid rgba(242,188,108,.7);background:rgba(255,255,255,.09);color:#f4ecd9}
+.ci-actions button.primary{background:linear-gradient(135deg,#f6c96b,#e99b3f);color:#172941}
+.ci-creature{position:absolute;width:84px;height:84px;border-radius:50%;border:3px dashed rgba(23,41,65,.35);background:rgba(255,255,255,.55);font-size:2.2rem;cursor:pointer}
+.ci-creature.found{border-style:solid;border-color:#2e9e6b;background:#d9f5e3;animation:ci-pop .5s}
+@keyframes ci-pop{40%{transform:scale(1.18)}}
+.ci-slab{position:absolute;left:8%;top:16%;width:56%;height:64%;border-radius:14px;background:linear-gradient(145deg,#8fa3ad,#5d7482);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.2rem;cursor:grab;box-shadow:0 10px 24px rgba(0,0,0,.35);touch-action:none}
+.ci-reveal{position:absolute;inset:16% 12%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.7rem;font-weight:900;color:#6b4a12;background:#f7e7bd;border-radius:14px;padding:16px}
+.ci-board{position:relative;margin:18px auto;width:min(88%,420px);aspect-ratio:1;background:linear-gradient(145deg,#e8bd7d,#d9a45c);border-radius:10px}
+.ci-board svg{position:absolute;inset:0;width:100%;height:100%}
+.ci-point{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:0;background:transparent;cursor:pointer}
+.ci-stone{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;pointer-events:none}
+.ci-stone.black{background:radial-gradient(circle at 32% 28%,#666,#111 65%)}
+.ci-stone.white{background:radial-gradient(circle at 32% 28%,#fff,#cfd6da 70%)}
+.ci-stone.glow{box-shadow:0 0 0 4px rgba(246,201,107,.85),0 0 26px 10px rgba(246,201,107,.75)}
+.ci-choice-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.ci-vortex{position:absolute;left:50%;top:42%;width:190px;height:190px;margin:-95px;border-radius:50%;background:repeating-radial-gradient(circle,#9fd8e8 0 12px,#2b7fa8 12px 24px,#17456e 24px 36px);animation:ci-spin 7s linear infinite;opacity:.92}
+@keyframes ci-spin{to{transform:rotate(360deg)}}
+.ci-marker{position:absolute;width:58px;height:58px;border-radius:50%;font-weight:900;font-size:1.25rem;cursor:pointer;border:3px solid #fff;background:#f6c96b;color:#172941}
+.ci-moonwrap{padding:22px;color:#172941}
+.ci-sea{height:150px;border-radius:14px;background:linear-gradient(180deg,#7fcbe0,#176b96);position:relative;overflow:hidden;margin:14px 0}
+.ci-water{position:absolute;left:0;right:0;bottom:0;background:rgba(18,92,140,.82);transition:height .25s}
+.ci-moon{font-size:3rem;text-align:center;transition:transform .25s}
+.ci-card input[type=range]{width:100%;height:48px;accent-color:#e99b3f}
+.ci-meter{height:34px;border-radius:99px;background:linear-gradient(90deg,#c7504a 0 38%,#2e9e6b 38% 62%,#c7504a 62%);position:relative;margin:26px 8px}
+.ci-needle{position:absolute;top:-8px;width:8px;height:50px;background:#fff;border-radius:4px;box-shadow:0 0 8px #0008}
+.ci-lighthouse{text-align:center;font-size:6rem;line-height:1.15;padding-top:26px;position:relative}
+.ci-beam{position:absolute;top:52px;left:50%;width:0;height:0;border-top:34px solid transparent;border-bottom:34px solid transparent;border-left:0 solid rgba(255,224,130,.85);filter:blur(2px);transition:border-left-width .8s}
+.ci-card.ci-still *{animation:none!important;transition:none!important}
+.ci-badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.ci-badge{border:1px solid rgba(242,188,108,.45);border-radius:14px;padding:14px;text-align:center;opacity:.45}
+.ci-badge.got{opacity:1;background:rgba(246,201,107,.16)}
+.ci-badge .ic{font-size:2rem}
+.ci-badge button{margin-top:8px;font:inherit;border-radius:99px;padding:6px 12px;cursor:pointer}
+@media (max-width:720px){.ci-card{padding:16px}.ci-stage{min-height:280px}.ci-creature{width:76px;height:76px}}
+/* round2 */
+.ci-entry{align-items:center}
+.ci-level-btn.ci-ready{box-shadow:0 0 0 3px rgba(246,201,107,.65),0 0 18px rgba(246,201,107,.55)}
+.ci-cue{font-weight:700;color:#e9b452}
+.ci-stage.ci-art{background-size:cover;background-position:center}
+.ci-stage.ci-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,25,50,.12),rgba(10,25,50,.28));pointer-events:none}
+.ci-note{font-size:.92rem;line-height:1.6;background:rgba(255,224,138,.14);border:1px solid rgba(255,224,138,.4);border-radius:12px;padding:9px 12px}
+.ci-ripple{position:absolute;z-index:2;width:88px;height:88px;margin:-44px;border-radius:50%;border:0;background:transparent;cursor:pointer;touch-action:manipulation}
+.ci-ripple-ring{display:block;width:54px;height:54px;margin:auto;border-radius:50%;border:3px solid rgba(255,255,255,.85);box-shadow:0 0 0 8px rgba(255,255,255,.25),0 0 0 18px rgba(255,255,255,.12);animation:ci-ripple 2.2s ease-out infinite}
+@keyframes ci-ripple{50%{transform:scale(1.14);opacity:.75}}
+.ci-ripple.found .ci-ripple-ring{border-color:#2e9e6b;background:rgba(217,245,227,.75);animation:ci-pop .5s}
+.ci-found-name{display:block;margin-top:4px;font-weight:900;color:#fff;text-shadow:0 1px 6px #000}
+.ci-shore{position:absolute;z-index:1;left:0;top:0;bottom:0;width:13%;background:linear-gradient(90deg,rgba(240,214,160,.92),rgba(240,214,160,.25));color:#6b4a12;font-weight:900;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl}
+.ci-stoneboard{position:absolute;z-index:2;top:34%;width:118px;height:118px;margin-left:-59px;border-radius:12px;background:linear-gradient(145deg,#9db2ba,#617987);box-shadow:0 10px 22px rgba(0,0,0,.4);text-align:center;color:#fff}
+.ci-stoneboard svg{width:100%;height:86%}
+.ci-net{position:absolute;z-index:3;top:8%;width:110px;margin-left:-55px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;text-align:center;color:#fff;font-weight:900;text-shadow:0 1px 6px #000}
+.ci-net:active{cursor:grabbing}
+.ci-flow{position:absolute;z-index:1;left:50%;top:44%;width:min(72%,330px);transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+.ci-flow svg{width:100%}
+.ci-marker{z-index:2}
+.ci-earthwrap{background:radial-gradient(circle at 50% 45%,#1d3d63,#0d2147 75%);border-radius:16px;padding:8px}
+.ci-earthwrap svg{width:100%;height:auto;display:block}
+.ci-beam2{position:absolute;z-index:1;left:46%;top:16%;width:52%;height:90px;opacity:0;transform-origin:left center;background:linear-gradient(90deg,rgba(255,236,160,.95),rgba(255,224,130,.25) 70%,transparent);clip-path:polygon(0 42%,100% 0,100% 100%,0 58%);filter:blur(1px);pointer-events:none}
+.ci-lamp{position:absolute;z-index:2;left:43%;top:12%;width:52px;height:52px;border-radius:50%;opacity:.25;background:radial-gradient(circle,#fff8d6,#ffd76b 55%,transparent 72%);pointer-events:none}
+.ci-hold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ci-card.ci-eco .ci-flow{animation:none}
+.ci-card.ci-eco *{animation-duration:4s!important}
+@media (orientation:landscape) and (max-height:600px){.ci-card{max-height:96dvh;padding:14px}.ci-stage{min-height:230px}.ci-hint{min-height:2.2em}}
+@media (max-width:720px){.ci-ripple{width:80px;height:80px}.ci-stoneboard{width:100px;height:100px}.ci-net{width:96px}}
+/* Mist-style UI (沿用霧鎮 cases.css 配色/圓角/遮罩/按鈕) */
+.ci-bar{--brass:#f8cd7e;--mint:#93ead2;--paperwhite:#fff5df;--metal:#47647d;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 12px;max-width:720px;flex-wrap:wrap}
+.ci-btn{background:linear-gradient(155deg,#25455e,#1c344d);border:1px solid #47647d;border-radius:12px;color:#fff5df;font:inherit;font-size:16px;font-weight:700;line-height:1.45;min-height:46px;cursor:pointer;padding:9px 14px;box-shadow:0 2px 0 rgba(5,15,30,.3);touch-action:manipulation}
+.ci-bar .ci-btn{flex:1;min-width:0}
+.ci-bar .ci-coll{flex:0 1 38%}
+.ci-btn.ci-gold{background:#f8cd7e;color:#142333;border-color:transparent}
+.ci-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(hover:hover){.ci-btn:hover{border-color:#f8cd7e;filter:brightness(1.12)}}
+.ci-overlay{background:rgba(3,15,27,.84);backdrop-filter:blur(4px)}
+.ci-card{background:#12273c;color:#fff5df;border:1px solid #618399;border-radius:22px;width:min(94vw,640px);max-width:96vw;padding:0;overflow:hidden auto;box-shadow:0 24px 90px rgba(0,0,0,.65)}
+.ci-head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(125deg,#234964,#132a42);border-bottom:1px solid rgba(255,255,255,.15);padding:15px 21px;position:sticky;top:0;z-index:2}
+.ci-head h2{margin:3px 0 0;font-size:clamp(20px,3vw,26px)}
+.ci-eyebrow{color:#f8cd7e;font-size:13px;letter-spacing:.09em}
+.ci-close{flex:none;padding:4px 12px}
+.ci-content{padding:18px 22px 22px;display:flex;flex-direction:column;gap:12px}
+.ci-hint{background:transparent;border:0;border-left:3px solid #f8cd7e;border-radius:0;padding:3px 12px;color:#f8cd7e}
+.ci-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ci-actions .ci-btn{flex:1 1 auto}
+.ci-badge{border-color:#47647d;border-radius:15px}
+.ci-badge.got{border-color:#93ead2;color:#93ead2;background:#164543}
+.ci-badge button{background:linear-gradient(155deg,#25455e,#1c344d);border:1px solid #47647d;color:#fff5df;min-height:44px;padding:8px 14px}
+.ci-choice{border-radius:12px;background:linear-gradient(155deg,#25455e,#1c344d);border-color:#47647d;color:#fff5df}
+@media(max-width:520px){.ci-head{padding:11px 13px}.ci-content{padding:13px}.ci-btn{font-size:15px;padding-inline:8px}.ci-bar .ci-coll{flex:0 0 auto}}
+
+/* manual-fix round: art-true coordinates + viewport fit (desktop / iPad) */
+/* Card is a flex column capped by dvh; only the content area scrolls and
+   the action row sticks to its bottom, so buttons are never clipped. */
+.ci-overlay{padding:10px;box-sizing:border-box}
+.ci-card{display:flex;flex-direction:column;width:min(96vw,640px);max-height:calc(100dvh - 20px);overflow:hidden}
+.ci-head{flex:none}
+.ci-content{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.ci-body{min-width:0}
+.ci-actions{position:sticky;bottom:0;z-index:3;background:#12273c;padding:8px 0 2px}
+.ci-note{margin:0}
+.ci-hint{min-height:2.6em}
+/* Art stages keep the picture's own aspect ratio: % hotspots/markers/beam
+   then land on the same spot at every size instead of being cover-cropped.
+   Width is also capped by dvh so stage+hint+buttons fit without scrolling. */
+.ci-stage.ci-art{min-height:0;margin:0 auto;background-size:cover;background-position:center}
+.ci-stage.ci-art[data-ar="square"]{aspect-ratio:1/1;width:min(100%,50dvh)}
+.ci-stage.ci-art[data-ar="portrait"]{aspect-ratio:395/492;width:min(100%,calc(50dvh * 0.803))}
+.ci-board{width:min(88%,400px,47dvh);margin:8px auto}
+.ci-stone{width:9.5%;height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%)}
+.ci-point{width:44px;height:44px;margin:0;transform:translate(-50%,-50%)}
+.ci-marker{width:clamp(48px,13%,58px);height:auto;aspect-ratio:1;transform:translate(-50%,-50%);touch-action:manipulation}
+.ci-ripple{width:clamp(64px,20%,88px);height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%)}
+.ci-ripple-ring{width:62%;height:auto;aspect-ratio:1}
+.ci-found-name{position:absolute;left:50%;top:calc(100% - 4px);transform:translateX(-50%);white-space:nowrap;margin:0}
+.ci-ripple.ci-label-up .ci-found-name{top:auto;bottom:calc(100% - 4px)}
+.ci-shore{width:20%}
+.ci-stoneboard{width:clamp(84px,26%,118px);height:auto;aspect-ratio:1;margin:0;transform:translateX(-50%);top:38%}
+.ci-stoneboard.hooked{outline:3px solid #f8cd7e;outline-offset:2px}
+.ci-net{width:clamp(88px,25%,116px);margin:0;transform:translateX(-50%);top:5%;background:transparent;border:0;padding:8px;font:inherit}
+.ci-net svg{display:block;width:100%}
+.ci-flow{left:50%;top:80%;width:64%}
+.ci-moonwrap{padding:4px 2px;color:#fff5df}
+.ci-earthwrap svg{width:min(100%,calc(36dvh * 1.44));max-height:36dvh;margin:0 auto}
+.ci-legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;padding:8px 4px 2px;font-weight:700}
+.ci-dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:#ffdf6b;border:2px solid #7a4a21;vertical-align:-2px;margin-right:5px}
+.ci-swatch{display:inline-block;width:16px;height:11px;border-radius:50%;background:rgba(80,170,230,.65);vertical-align:-1px;margin-right:5px}
+.ci-tide-status{text-align:center;font-size:1.12rem;font-weight:900;background:rgba(147,234,210,.16);border:1px solid rgba(147,234,210,.55);border-radius:12px;padding:9px 12px;margin-top:8px}
+.ci-checks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px;font-weight:700}
+.ci-checks span{background:rgba(255,255,255,.08);border-radius:99px;padding:6px 14px}
+.ci-slider-label{display:block;text-align:center;font-weight:700;margin-top:6px}
+.ci-card input[type=range]{height:44px}
+.ci-tide-chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:10px;align-items:end}
+.ci-tide-col{text-align:center;display:flex;flex-direction:column;gap:3px}
+.ci-tide-barwrap{height:112px;display:flex;align-items:flex-end;background:rgba(255,255,255,.07);border-radius:12px;overflow:hidden}
+.ci-tide-bar{width:72%;margin:0 auto;background:linear-gradient(180deg,#7fcbe0,#176b96);border-radius:8px 8px 0 0}
+.ci-question{font-size:1.08rem;font-weight:800;line-height:1.55;margin:4px 0 0}
+.ci-progress{position:relative;height:30px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:10px}
+.ci-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#e99b3f,#ffe08a);transition:width .12s linear}
+.ci-progress-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff5df;text-shadow:0 1px 4px #000}
+.ci-beamwrap{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.12;transform-origin:84% 11%}
+.ci-beamwrap svg{display:block;width:100%;height:100%}
+.ci-beam-poly{fill:rgba(255,232,150,.75)}
+.ci-beam-poly.soft{fill:rgba(255,224,130,.32)}
+.ci-lamp{left:84%;top:11%;width:19%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%)}
+.ci-card.ci-still .ci-progress-fill{transition:none}
+@media (max-width:520px){
+  .ci-stage.ci-art[data-ar="square"]{width:min(100%,50dvh)}
+  .ci-stage.ci-art[data-ar="portrait"]{width:min(100%,calc(50dvh * 0.803))}
+  .ci-board{width:min(94%,50dvh)}
+  .ci-tide-barwrap{height:88px}
+}
+/* Short landscape (iPad / phone sideways): play area left, hint+actions
+   right, so the stage can use the full height and buttons stay visible. */
+@media (orientation:landscape) and (max-height:600px){
+  .ci-card{width:min(97vw,880px);max-height:calc(100dvh - 12px)}
+  .ci-head{padding:9px 16px}
+  .ci-content{display:grid;grid-template-columns:minmax(0,1fr) 232px;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"body hint" "body actions";overflow:hidden;padding:12px 16px}
+  .ci-body{grid-area:body;overflow-y:auto;min-height:0;padding-right:4px}
+  .ci-hint{grid-area:hint;overflow-y:auto;min-height:0}
+  .ci-actions{grid-area:actions;position:static;flex-direction:column;align-self:end}
+  .ci-actions .ci-btn{width:100%}
+  .ci-stage.ci-art[data-ar="square"]{width:min(100%,calc(100dvh - 148px))}
+  .ci-stage.ci-art[data-ar="portrait"]{width:min(100%,calc((100dvh - 148px) * 0.803))}
+  .ci-board{width:min(88%,calc(100dvh - 168px))}
+  .ci-earthwrap svg{max-height:calc(100dvh - 250px)}
+  .ci-tide-barwrap{height:68px}
+}

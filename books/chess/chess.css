@@ -21,3 +21,7 @@ body.r-active[data-reader=chess] #plateWrap #scene { position:absolute; inset:0;
 #listenModes[hidden] { display:none; }
 #listenModes { margin:0 auto 12px; max-width:1140px; }
 @media (max-width:720px) { #listenModes { margin-bottom:9px; } }
+body.r-active[data-reader=chess] #plateWrap { aspect-ratio:1 / 1 !important; }
+body.r-active[data-reader=chess] #plateWrap { height:auto !important; max-height:none !important; }
+body.r-active[data-reader=chess] .jacket #plateWrap { aspect-ratio:4 / 5 !important; }
+body.r-active[data-reader=chess] #readerBody.jacket #plateWrap { aspect-ratio:4 / 5 !important; }

@@ -26,6 +26,19 @@ def annotate(text):
         for match in re.finditer(re.escape(phrase),text):
             tags[match.start()+offset]=phone
             if phrase=='長長': tags[match.start()+1]=phone
+    # Reader-specific Taiwanese pronunciation. Match the two syllables together.
+    for m in re.finditer('阿公',text):
+        tags[m.start()]='ㄚˊ'
+        tags[m.start()+1]='ㄍㄨㄥ'
+    # Scope each other reading to the reviewed phrase, including the chapter heading.
+    for phrase, offset, phone in (
+        ('熟人的船屋',0,'ㄕㄡˊ'), ('調好的光束',0,'ㄊㄧㄠˊ'),
+        ('往西邊看',2,'ㄅㄧㄢ'), ('阿澄想，',2,'ㄒㄧㄤˇ'),
+        ('按記號走',2,'ㄏㄠˋ'), ('運轉的設備',1,'ㄓㄨㄢˇ'),
+        ('被霧藏起來的路',2,'ㄘㄤˊ'), ('燈籠',1,'ㄌㄨㄥˊ')
+    ):
+        for m in re.finditer(re.escape(phrase),text):
+            tags[m.start()+offset]=phone
     return ''.join(f'<phoneme alphabet="sapi" ph="{tags[i]}">{escape(c)}</phoneme>' if i in tags else escape(c) for i,c in enumerate(text))
 from xml.etree import ElementTree as ET
 

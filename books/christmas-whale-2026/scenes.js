@@ -109,10 +109,122 @@ function paint(c){
     c.beginPath();c.moveTo(1,1);c.quadraticCurveTo(0,3,-4,7+beat*.7);c.quadraticCurveTo(2,6,3,2);shape(col,white,.45);
     dot(7,-1,.72,white);c.restore()
   }
+  // The resting lantern belongs to the picture. Reuse the identical drawing
+  // for the single gesture timed to the last line on page four.
+  function lantern(u=0){
+    const reach=smooth((u-.24)/.48),recoil=smooth((u-.744)/.225);
+    const lift=smooth((u-.085)/.18)*(1-smooth((u-.41)/.30));
+    const hold=reach-recoil;
+    const x=94-14*lift+48*hold, y=172-31*lift-19*hold-19*sin(recoil*PI);
+    const theta=.16*sin(reach*turn)-.24*sin(recoil*turn)+.055*sin(lift*PI);
+    c.save();c.translate(x,y);
+    const shadow=c.createRadialGradient(0,0,0,0,0,20);
+    shadow.addColorStop(0,'#331306a0');shadow.addColorStop(1,'#38150300');
+    c.save();c.translate(0,15+8*lift);c.scale(1,.27);dot(0,0,20,shadow);c.restore();
+    c.translate(0,-24);c.rotate(theta);c.translate(0,24);
+    const brass=c.createLinearGradient(-12,0,12,0);
+    for(const [j,k] of [[0,'#3a1b11'],[.12,'#cf7424'],[.25,'#ffdd86'],[.34,'#854212'],[.47,'#4d260e'],[.72,'#a4571c'],[.91,'#f3b947'],[1,'#46210b']])brass.addColorStop(j,k);
+    const edge='#341a12',g=c.createRadialGradient(0,3,0,0,2,12);
+    g.addColorStop(0,'#fffee3');g.addColorStop(.4,'#fff293');g.addColorStop(.74,'#ffa320');g.addColorStop(1,'#cf5310');
+    function wire(points,w=1){line(points,edge,w+1.2);line(points,brass,w);line(points,'#ffd883',.32)}
+    halo(0,1,30,'#ff9b18',.48);
+    c.beginPath();c.moveTo(-7,-10);c.bezierCurveTo(-18,-28,18,-28,7,-10);
+    shape(null,edge,2);shape(null,'#dc972f',1.14);shape(null,'#ffe495',.34);
+    oval(0,13.95,12.5,2.6,brass,edge,.85);
+    line([-12,14,-9.5,10,-8.1,8,8.1,8,9.5,10,12,14,-12,14],edge,.71,brass);
+    oval(0,10,10,1.8,brass,edge,.8);
+    c.beginPath();c.moveTo(-7,-8);c.bezierCurveTo(-10,1,-13,9,-4,10);c.lineTo(4,10);c.bezierCurveTo(13,9,10,1,7,-8);c.closePath();shape(g,'#ffdf7e',.69);
+    for(const dir of [-1,1])wire([dir*7,-12,dir*10,-10,dir*12,6,dir*10,10,dir*8,11],1.15);
+    line([-8,-8,-6,-14,-4,-15,-4,-17,4,-17,4,-15,6,-14,8,-8,-8,-8],edge,.75,brass);
+    oval(0,-17,4.7,1.28,brass,edge,.61);oval(0,-13.2,7.4,1.15,brass,edge,.6);
+    oval(0,-8.5,9.6,1.68,brass,edge,.69);
+    line([-7,-8,0,-7.65,7,-8],'#ffdf88',.52);
+    halo(0,1,17,'#ffbb38',.67);
+    c.beginPath();c.moveTo(0,9);c.quadraticCurveTo(-6,6,.2+1.9*sin(u*23),-4);c.quadraticCurveTo(6,6,0,9);shape('#ffffdd');
+    for(const r of [1,-1]){
+      c.beginPath();c.moveTo(-r*7,-7);c.bezierCurveTo(-r*6,-1,r*7,4,r*7,10);
+      shape(null,'#7d3412',.8);shape(null,'#ffc45a',.3)
+    }
+    line([-7,12,1,12.6,8,12],'#ffd268',.53);
+    line([-6,-5,-7,0,-7,4],'#ffffd7',.8);
+    c.restore();
+  }
+  function labels(){
+    for(const [x,y,angle,time] of [[110,81,-.107,'19:10'],[144,139,-.157,'19:50']]){
+      c.save();c.translate(x,y);c.rotate(angle);
+      c.shadowColor='#251610a0';c.shadowBlur=3;c.shadowOffsetY=1;
+      c.fillStyle='#fff0c9';c.fillRect(-15.4,-5.4,30.8,10.8);
+      c.shadowColor='transparent';c.lineWidth=.4;c.strokeStyle='#995c2b';c.strokeRect(-14.65,-4.72,29.3,9.44);
+      c.font='bold 8px monospace';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#4c220f';c.fillText(time,0,.53,26);
+      c.restore()
+    }
+  }
   function cue(name,t,u,args){
     const [a,b,d,e,f]=args, v=smooth(u), pulse=.5-.5*cos(turn*u), shimmer=.5+.5*sin(t*3.1);
     const col=typeof a==='string'?a:gold;
     switch(name){
+      case 'almost':{
+        // Hold just over the plate, then lift back to the clear side of the table.
+        c.globalAlpha=1;lantern(u);
+        const shock=sin(PI*clamp((u-.65)/.20));
+        if(shock>0){
+          c.save();c.globalAlpha*=shock;
+          for(let j=-1;j<=1;j++){
+            const r=.52*j-.53;
+            line([143+16*cos(r),142+16*sin(r),143+(16+shock*7)*cos(r),142+(16+shock*7)*sin(r)],pale,1.35)
+          }
+          c.restore()
+        }
+        break
+      }
+      case 'beacon':{
+        // Only the lighthouse lens behind the speakers. Hand lamp remains still.
+        for(const [start,end] of [[.255,.39],[.425,.56]]){
+          const q=(u-start)/(end-start);
+          if(q<=0||q>=1)continue;
+          const k=sin(PI*q);c.save();c.globalAlpha*=k;
+          c.beginPath();c.rect(-39,-31,147,59);c.clip();
+          halo(0,0,43,amber,.94);halo(0,0,27,pale,.92);
+          beam(0,0,91,-9,18,pale,.8);
+          for(let i=-2;i<=2;i++){
+            const a=i*.37-.08;
+            line([cos(a)*14,sin(a)*14,cos(a)*(20+k*30),sin(a)*(20+k*30)],pale,1.1)
+          }
+          for(let j=0;j<3;j++){
+            c.beginPath();c.ellipse(0,0,15+q*12+j*4,12+q*8+j*3,0,-1.9,1.82);shape(null,gold,1.2-.25*j)
+          }
+          c.restore()
+        }break
+      }
+      case 'pencil':{
+        // Complete a hand-drawn loop starting at the painted pencil point.
+        const q=smooth(u/.86),angle=2.06+turn*q;
+        c.beginPath();c.ellipse(0,0,12.5,9.15,-.10,2.06,angle);shape(null,'#ae2018',1.35);
+        c.beginPath();c.ellipse(-.24,.22,12.35,9.21,-.10,2.06,angle);shape(null,'#ff7950',.56);
+        dot(12.46*cos(angle)+.91*sin(angle),-1.25*cos(angle)+9.13*sin(angle),1.37,pale);
+        break
+      }
+      case 'tuft':{
+        const q=smooth(u),a=sin(q*PI);
+        for(let j=0;j<3;j++){
+          c.beginPath();c.moveTo(-2-j*3,-.3-j);
+          c.quadraticCurveTo(-6-j*3-5*q,-3-6*a,-12-j*3-3*q,-1.4+2*j-3*a);
+          shape(null,j===1?'#ffce83':'#fce4b8',.43+a*.5)
+        }
+        break
+      }
+      case 'pennote':{
+        // A short ink mark follows the pencil, holding on the last character.
+        const q=smooth(u/.84);
+        for(let j=0;j<3;j++){
+          const f=clamp(q*3-j),dx=j*6,dy=-j*1.6;
+          if(f===0)continue;
+          line([dx,dy,dx+1.3*f,dy-1.1*f,dx+2.6*f,dy+.6*f,dx+4.3*f,dy-1.8*f],'#24446a',.79)
+        }
+        dot(17*q,-4.7*q,1.04,amber);
+        break
+      }
+
       // Hand-keyed spoken beats, relative to this particular recorded sentence.
       // A pause in the pattern has no visible pulse, even after speed changes.
       case 'taps':case 'flashes':{
@@ -342,8 +454,17 @@ function paint(c){
       default:throw Error('Unknown whale cue: '+name)
     }
   }
-  return {cue}
+  return {cue,lantern,labels}
 }
+window.whaleStill=function(canvas,n){
+ const c=canvas.getContext('2d');if(!c)return;
+ c.setTransform(canvas.width/200,0,0,canvas.height/200,0,0);
+ c.clearRect(0,0,200,200);c.save();c.lineCap='round';c.lineJoin='round';
+ const graphic=paint(c);
+ if(n===4)graphic.lantern();
+ if(n===29)graphic.labels();
+ c.restore()
+};
 const focus=[null,[99,91],[100,108],[132,88],[121,91],[115,70],[103,92],[140,91],[108,111],[116,96],[100,95],[119,84],[115,105],[123,112],[108,84],[110,96],[141,107],[118,113],[127,122],[125,105],[107,109],[96,126],[81,108],[120,119],[114,105],[107,103],[114,101],[124,101],[121,86],[107,94],[136,103],[128,123],[117,155],[126,89],[96,113],[107,87],[105,136],[107,103],[114,102],[117,89],[142,89],[88,96],[109,86],[104,145],[99,109],[114,95],[138,82],[152,91],[107,143],[118,91],[124,116],[113,102],[108,105],[111,97],[101,124],[94,104],[119,69],[101,71],[131,73],[101,92],[123,68],[102,97],[114,79],[117,84],[119,126],[110,103],[104,101],[109,137],[126,100],[112,124],[121,88],[132,81],[102,101],[97,138],[102,139],[102,157],[125,123],[100,126],[98,127],[106,82],[116,71]];
 // One ordered timeline per illustration. Each cue starts with an optional
 // interval as a fraction of the sentence, a gesture and its (x, y) anchor.
@@ -353,17 +474,17 @@ const storyCues=[
   /* 01 */ ["breeze 142 41 74",".3-.79 hang 99 63|.58 spark 97 97 a 10 42 62","lamp 146 161 a 19|.45 steam 54 158 25","lamp 22 38 a 18|spark 158 29 b 6 31 22",".41 sweep 15 13 178 26 a 11 37|.55 boat 184 52 -48 0 .54"],
   /* 02 */ ["lamp 100 112 a 19|.39 wave 99 115 -1.65 19 a","trace 89 115 24 -5 a 5|.5 lamp 100 115 o 16","lamp 22 35 a 16","chain 97 48 5 63 1 6 a","ink 98 177 45 -9 a 2|.47 stars 119 164 3 9 a"],
   /* 03 */ ["taps 107 97 a 20 .03 .25 .37 .59 .70 .93","echo 106 98 39 a","0-.4 breeze 151 23 44|.71 taps 106 105 a 19 .06 .91","taps 108 94 b 17 .13 .35 .39 .60 .65 .91","spark 123 32 b 10 72 36|.48 fog 133 69 62 20 34","clear 146 68 64 41 69|.46 eye 149 67 w"],
-  /* 04 */ ["breeze 72 85 61","spark 151 64 b 16 80 46|.58 shaft 96 86 68 15 w 9","wave 98 92 -2.13 18 b|.21 spark 87 77 b 6 18 22","aside 87 70 2.6 .85 b|.45 lamp 26 17 a 13","aside 88 71 2.75 .95 b|.4 water 131 145 b 66 13","clap 56 102 one a"],
+  /* 04 */ ["breeze 81 74 45","spark 148 46 b 19 79 37|.64 trace 113 75 51 15 w -5","wave 103 92 -2.26 17 b|.32 wave 104 93 -2.11 12 b","aside 87 68 2.6 .85 b|.44 lamp 94 173 a 15","aside 88 69 2.75 .95 b|.4 water 132 143 b 66 13","almost 0 0"],
   /* 05 */ ["aside 2 103 -.42 1.28 a|.25 water 119 160 a 79 30","aside 3 102 -.42 1.44 a","eye 169 23 b","wave 86 67 -2.83 26 b|.21 fall 54 89 49 55 a","spark 123 63 b 14 83 29","swim 16 36 115 -8 0.8 0 b|.37 fog 111 57 154 46 64","clear 148 61 106 41 73"],
   /* 06 */ ["lamp 97 145 a 20","shaft 97 145 48 -84 a 26|.27 spark 148 62 a 11 52 20","lamp 97 145 a 17","wave 165 46 3.12 18 b|eye 172 43 b","wake 111 52 -96 -31 b 10","water 162 126 a 49 21"],
   /* 07 */ ["0-.67 water 171 118 a 26 44|flashes 171 77 a 21 .66 .746 .775 .863 .895 .992","wave 105 78 -.33 19 b|wake 86 79 34 -11 b 5","aside 69 105 -.24 1.1 a","aside 69 105 -.6 .88 a","water 169 121 o 40 49|.61 wave 97 46 0 13 b","flashes 171 77 b 22 .12 .24 .275 .4 .756 .947","flashes 171 77 a 19 .16 .32 .34 .5 .52 .68","ink 57 173 20 -2 a 3"],
   /* 08 */ ["course 53 139 80 -21 a 13","lamp 16 118 a 15|.4 water 127 145 b 81 22","arc 126 116 15 8 a","aside 123 70 2.31 .93 a","ink 45 145 57 -10 b 3"],
   /* 09 */ ["fog 131 100 120 65 70|.33 wake 90 109 87 -40 b 14","lamp 113 42 b 16|.25 fog 111 51 74 24 31","breeze 118 87 64","fog 121 82 104 27 31","breeze 133 104 64|.36 water 131 137 b 57 15","lamp 56 169 o 17"],
   /* 10 */ [".34 taps 111 90 a 25 .08 .76|.53 echo 111 90 25 b","eye 176 51 b","lamp 105 105 a 10","wake 104 109 38 -27 a 10","aside 85 108 -.3 .75 a","wave 64 61 -1.89 13 a","arc 150 91 74 93 a|spark 131 67 b 17 75 58"],
-  /* 11 */ ["fog 117 102 93 30 32|.5 lamp 105 66 b 11","arc 134 96 13 6 r|.42 signal 134 92 three o 9",".14-.63 lamp 104 65 b 15|.43 rings 104 67 19 b"],
+  /* 11 */ ["fog 117 102 93 30 32|.49 lamp 108 70 b 12",".17-.61 pencil 137 94|.58 signal 139 83 three o 8",".22-.68 lamp 108 70 b 12|.54 rings 108 70 21 b"],
   /* 12 */ ["fog 144 86 62 24 16","aside 64 115 -.38 1 a","grin 102 94 -.1 a","0-.51 steam 135 86 23|.32-.75 drops 118 60 53 36|.59 fog 132 89 57 14 23","fog 113 96 68 12 -25","fog 140 70 55 19 23|signal 134 84 home b 11","eye 53 89 a"],
   /* 13 */ [".38 wave 117 79 -1.61 11 a","trace 124 110 14 10 a 5","lamp 134 121 a 8","swim 69 35 100 7 1.25 -.08 b","spark 156 41 b 8 30 19",".48 aside 135 86 3.09 .7 a|.53 spark 160 27 b 6 48 17"],
-  /* 14 */ ["wake 107 92 -12 -29 a 5","tune 65 44 51 6 a|.4 spark 152 30 b 12 76 29","chord 133 68 -49 3 b","clap 100 143 one a","eye 98 96 a","aside 103 109 -.27 1 a|.37 trace 84 143 25 -7 a 2","spark 119 55 a 8 41 25"],
+  /* 14 */ [".04-.5 tuft 90 68|.45 aside 99 87 -.42 .8 a","tune 65 44 51 6 a|.4 spark 152 30 b 12 76 29","chord 133 68 -49 3 b","clap 100 143 one a","eye 98 96 a","aside 103 109 -.27 1 a|.37 trace 84 143 25 -7 a 2","spark 119 55 a 8 41 25"],
   /* 15 */ ["trace 55 101 116 20 a 6","water 149 88 b 55 16",".26 threeLamps 109 78 35 2|.5 ink 67 153 73 8 a 2","wake 122 42 39 -16 b 6|.35 shade 139 37 32 12"],
   /* 16 */ ["water 139 135 a 68 34","lamp 118 120 o 14|lamp 152 120 o 14|.3 rings 137 139 27 a","rings 125 140 20 b","eye 180 88 b","grin 67 101 -.37 a|.43 rings 121 144 19 a",".21 lamp 78 157 a 14|.48 trace 87 126 22 -16 w 3"],
   /* 17 */ ["lamp 185 94 a 19|.32 lamp 114 103 a 12","sweep 114 103 -60 22 a 11 43|.38 shade 114 103 13 23","shaft 185 94 -71 9 o 7|.4 shaft 114 103 -49 12 b 9","water 109 109 o 28 42","ink 111 159 27 2 a 1"],
@@ -375,40 +496,40 @@ const storyCues=[
   /* 23 */ ["wake 178 50 -59 74 b 9","shaft 125 100 -7 39 b 12|water 120 142 b 65 15","lamp 119 135 b 14|.46 lamp 15 124 a 17","0-.55 eye 86 88 a|.33 wave 128 118 -.66 13 b","spark 160 55 b 7 41 22"],
   /* 24 */ ["trace 82 168 54 -55 a 17|.4 spark 141 110 a 10 79 45","fog 134 135 67 34 38|.45 lamp 136 92 a 8","eye 158 17 w","fog 142 28 96 24 -52"],
   /* 25 */ ["wake 117 85 -8 33 a 4","arc 106 109 22 12 a","eye 104 104 a|.4 spark 108 100 b 7 33 10","aside 96 69 1.26 .85 a|.32 trace 91 119 39 -8 a 21|.6 lamp 110 109 a 8","lamp 17 170 a 15"],
-  /* 26 */ ["course 122 144 43 -85 a 14","signal 108 95 two r 8|.5 lamp 101 130 o 14","eye 52 39 b","chain 116 132 5 48 -66 15 a","spark 109 26 w 16 115 31","aside 97 89 -.69 .96 a"],
-  /* 27 */ ["arc 38 34 29 23 a|.4 lamp 105 89 a 19","trace 97 121 35 -6 a 6","sweep 104 99 -80 -38 a 13 51|.55 trace 79 106 68 -51 a 7"],
+  /* 26 */ ["0-.54 course 117 156 44 -63 a 4|.47 course 161 93 -8 -38 a 7|.75 lamp 163 38 a 11",".21-.54 lamp 177 134 r 7|.3-.6 lamp 192 128 r 6|.63 lamp 108 147 o 13","eye 69 30 b","chain 119 136 5 32 -66 5 a","spark 109 24 w 16 115 31","aside 91 89 -.69 .85 a"],
+  /* 27 */ ["arc 37 31 23 20 a|.54 lamp 140 109 a 13",".05-.43 aside 86 88 -.06 .78 a|.32-.64 trace 110 114 21 13 a 2|.55 aside 160 88 2.48 .71 a",".1 sweep 97 103 -63 -24 a 10 27|.61 trace 112 77 56 -34 a 3"],
   /* 28 */ [".2 panes 155 69 16|.38 trace 131 76 60 -43 a 0","lens 122 74 14 1|.34 lamp 122 74 a 12","shaft 183 27 -61 47 a 9|.38 eye 102 85 a","aside 98 95 -.51 .94 a","wake 51 39 12 -15 b 3|.25 fog 87 34 98 26 26"],
-  /* 29 */ ["trace 77 52 52 0 w 4","spark 92 47 b 12 66 28|.43 fog 116 119 47 18 12","trace 93 78 7 14 a 0","fog 120 111 55 25 32|.28 spark 90 54 b 6 51 25","eye 57 92 a","eye 187 27 b","lamp 168 155 o 14"],
-  /* 30 */ ["lamp 146 112 o 16",".24 call 130 98 -82 7 a","shade 150 104 11 6","wake 148 53 14 -19 b 6","tune 141 78 -73 6 b","ink 39 181 9 1 a 1"],
+  /* 29 */ ["trace 77 52 52 0 w 4","spark 92 47 b 12 66 28|.43 fog 116 119 47 18 12",".24-.61 trace 96 88 29 -3 a 0|.59-.96 trace 130 147 29 -4 a 0","fog 120 111 55 25 32|.28 spark 90 54 b 6 51 25","eye 57 92 a","eye 187 27 b","lamp 168 155 o 14"],
+  /* 30 */ [".4 lamp 149 113 o 17",".22 call 135 102 -79 7 a","shade 153 113 9 5","wave 102 45 -1.94 9 b","tune 132 84 -57 5 b","0-.55 pennote 83 158|.53-.84 arc 84 159 5 3 a"],
   /* 31 */ ["chord 162 124 -54 4 a|.4 eye 177 43 b","echo 160 125 31 b|.39 chord 158 126 -98 7 a","chord 162 124 -64 4 w"],
-  /* 32 */ ["ink 148 154 -78 2 b 5","chord 53 155 120 9 b","taps 92 149 a 16 .092 .168 .19 .262 .278 .36|taps 92 149 b 16 .42 .5 .51 .592 .824 .96|.08-.38 chord 59 155 44 5 a|.44-.61 chord 111 153 32 6 b|.83 chord 148 156 18 5 b","lamp 21 135 a 16|.44 chord 35 108 92 9 b","wave 129 47 2.96 11 b|eye 172 48 b"],
+  /* 32 */ [".45 trace 151 151 -78 2 b 2",".19-.46 lamp 21 135 a 12|.4 chord 53 155 120 9 b","taps 92 149 a 16 .092 .168 .19 .262 .278 .36|taps 92 149 b 16 .42 .5 .51 .592 .824 .96|.08-.38 chord 59 155 44 5 a|.44-.61 chord 111 153 32 6 b|.83 chord 148 156 18 5 b","lamp 21 135 a 16|.44 chord 35 108 92 9 b","wave 128 47 2.96 11 b|eye 173 46 b"],
   /* 33 */ ["chord 129 75 -88 11 b",".39-.69 chord 129 76 -39 8 b|.7-.98 chord 129 76 -39 8 b","water 101 139 b 76 19|chord 55 131 73 4 b","tune 120 74 -86 12 b","aside 124 76 3.1 1.12 b","ink 44 149 43 -1 b 1|.46 trace 48 164 8 0 b|.67 trace 71 164 8 0 b"],
   /* 34 */ ["clap 78 119 one a|.37 echo 80 106 88 b","trace 83 112 82 -36 b 9|.4 trace 166 74 -81 22 a 7","echo 154 89 48 b|.34 echo 107 88 49 b","lamp 55 34 o 12"],
-  /* 35 */ ["shade 150 100 42 21","fog 136 73 126 49 -78","wake 96 97 47 -59 w 1","lamp 67 152 a 15","breeze 124 117 70|.47 clear 136 68 71 20 25"],
-  /* 36 */ ["0-.41 course 173 127 -55 13 a 8|.39-.72 lamp 135 150 a 9|.45-.76 lamp 121 163 a 9|.5-.8 lamp 147 165 a 9|.57-.83 lamp 72 134 a 10|.74 course 118 139 -54 8 b 7","arc 118 139 14 8 a","aside 101 60 1.95 .86 a","chord 149 158 -57 7 b|.45 course 120 125 -70 -6 b 12"],
-  /* 37 */ ["water 156 80 a 46 25","breeze 150 42 40","breeze 169 139 49|.48 echo 152 105 17 a",".35 chord 188 111 -92 5 b|water 143 119 b 62 17"],
-  /* 38 */ ["echo 121 96 44 b|.38 chord 90 114 76 7 b|.56 water 127 136 b 83 26","wake 136 92 -26 -38 b 8|spark 145 76 b 9 56 31","call 139 79 -55 5 b"],
+  /* 35 */ ["shade 158 96 43 17","fog 144 68 102 34 -54","trace 164 139 8 -55 w 9",".04-.41 lamp 81 163 a 13|.45-.97 arc 44 128 14 8 a","breeze 118 98 40|.47 clear 146 72 62 18 25"],
+  /* 36 */ ["0-.36 course 172 124 -55 16 a 8|.32-.59 lamp 135 150 a 9|.41-.72 lamp 121 163 a 9|.45-.77 lamp 147 165 a 9|.56-.84 lamp 72 134 a 10|.74 course 118 139 -54 8 b 7","arc 118 139 14 8 a","aside 105 65 1.95 .86 a","chord 152 154 -55 5 b|.46 course 119 142 -63 12 b 5"],
+  /* 37 */ ["water 159 108 a 66 15","0-.42 breeze 75 28 43|.55 water 137 112 a 59 18","0-.54 breeze 81 21 62|.49 echo 182 91 16 a",".03-.54 chord 122 75 55 3 b|.38 chord 183 124 -75 5 b|.39 water 151 122 b 75 12"],
+  /* 38 */ ["echo 142 107 44 b|.38 chord 85 118 99 6 b|.56 water 125 135 b 92 26","wave 145 83 2.71 15 b|spark 153 75 b 9 55 32","0-.31 pennote 69 126|.28-.79 call 137 82 -50 5 b|.69 pennote 70 130"],
   /* 39 */ ["call 85 54 -66 8 b",".37 reply 182 109 -84 5 a","ink 93 167 39 2 a 3","chord 99 65 48 5 b",".45 eye 144 41 b|.56 spark 134 34 b 10 62 14"],
   /* 40 */ ["wake 75 83 102 -43 a 8","sweep 179 43 -132 7 a 11 56|.27 signal 179 43 three o 11",".36 signal 179 43 home a 17","trace 60 86 107 -40 a 1","lamp 180 43 a 19|.22 water 163 114 a 45 31"],
   /* 41 */ ["breeze 142 99 88|lamp 95 103 o 13","wake 103 40 62 -25 b 9|spark 143 26 b 9 73 31","chain 15 188 5 74 -52 7 a","course 39 159 51 -68 a 5"],
   /* 42 */ ["lamp 104 97 a 38|.33 lens 102 87 59 1","panes 105 101 52","lamp 102 94 a 38|.3 sweep 102 95 118 -40 a 30 101"],
   /* 43 */ ["lens 96 159 47 .54|.36 arc 97 158 33 16 a","lens 95 159 38 .51","aside 3 78 -.5 1.25 a|.12 lens 98 158 23 .52","lamp 53 61 a 20|.37 lens 95 155 42 .5"],
-  /* 44 */ ["flashes 99 128 a 18 .21 .36 .384 .555","aside 145 114 -2.59 .93 a","lamp 144 45 a 27|sweep 123 44 -91 -13 a 11 30",".19 lamp 95 119 o 19"],
+  /* 44 */ ["beacon 118 29","aside 145 114 -2.59 .93 a",".39-.91 sweep 118 28 80 -5 a 10 28",".19-.65 lamp 100 131 o 17|.63 arc 100 130 16 13 a"],
   /* 45 */ ["lamp 117 117 a 18","shutter 110 109","flashes 111 109 a 23 .012 .16 .185 .32 .695 .92","orbit 111 40 42 23 b|spark 121 29 b 11 62 35","signal 115 112 home o 19","aside 67 26 2.38 .98 b"],
   /* 46 */ ["signal 143 89 home o 22|.37 fog 145 88 56 28 24","lamp 140 87 a 12","drops 119 59 41 25|.25 shaft 142 87 -32 -65 a 17|.25 shaft 142 87 49 -52 o 15|.3 shaft 142 87 44 34 a 11","signal 144 89 home o 11"],
   /* 47 */ ["signal 171 94 one a 8","wake 67 68 51 18 b 6","eye 83 62 b","flashes 174 92 a 10 .51 .74","fog 140 105 73 26 37"],
   /* 48 */ ["0-.38 ink 98 100 24 11 a 6|.38-.57 chain 100 118 3 26 0 0 a|.59-.834 chain 94 139 2 13 0 0 a|.846 lamp 139 140 a 9","trace 94 133 35 0 a|.47 trace 94 161 50 0 b","stars 97 161 3 22 a","signal 43 112 home a 19"],
   /* 49 */ ["lamp 81 73 a 17","flashes 81 73 a 19 .02 .217 .265 .46 .756 .958","0-.57 fog 142 77 90 28 29|flashes 184 82 b 15 .585 .67 .697 .782 .897 .981","eye 104 122 b","rings 146 121 31 b","aside 118 112 -.24 .88 b"],
   /* 50 */ ["fog 112 63 152 51 42","ink 66 179 49 -5 a 3","course 109 127 47 -66 b 2","call 133 97 -65 5 b|.5 tune 141 83 -58 7 b"],
-  /* 51 */ ["chain 10 48 7 78 -17 6 a","lamp 116 131 o 17","water 156 104 b 42 20","chain 36 57 9 101 17 9 a|.36 course 74 94 72 -25 a 7"],
+  /* 51 */ ["chain 8 38 7 64 -16 6 a|.5 steam 53 60 19","0-.57 aside 159 99 2.59 .87 a|.48 trace 138 148 -42 7 a 5","aside 51 92 -.53 .9 a|.46 arc 94 158 9 7 a","chain 97 26 9 96 11 -9 a|.41 course 81 159 68 19 a 6"],
   /* 52 */ ["chain 29 72 11 94 -18 9 a|.4 water 142 76 a 67 23","trace 49 137 53 -40 a 5|.54 chain 104 100 8 -72 -27 11 a","chain 38 71 10 82 -17 9 a|.36 chain 34 84 8 63 17 -5 a|.55 chain 103 104 7 -56 39 8 a"],
   /* 53 */ ["fog 133 60 155 53 -75","wave 118 103 2.96 15 b|.25 chord 105 103 54 2.8 b","lamp 85 92 a 10","clear 119 63 65 39 52","water 128 122 b 37 17",".35 eye 163 77 a|.62 spark 141 46 b 8 83 25"],
   /* 54 */ ["0-.44 chain 41 122 3 29 0 0 a|.44 chain 100 120 2 14 0 0 a|.75 lamp 137 122 a 6","arc 56 121 25 11 a|.48 arc 113 121 30 13 b","signal 95 171 home a 21"],
-  /* 55 */ ["lamp 90 106 r 21|.38 chain 129 64 9 63 -33 7 a","water 71 94 a 46 10","chain 115 73 7 80 -54 13 a|.34 trace 115 74 80 -54 a 13"],
+  /* 55 */ [".12-.64 lamp 84 128 o 22|.49 chain 140 66 8 51 -32 8 a","aside 108 77 2.89 .76 a|.44 water 166 136 a 51 12","chain 140 68 7 54 -36 10 a|.34 trace 140 68 54 -36 a 11"],
   /* 56 */ ["clear 136 56 109 45 40","fog 126 77 82 30 -47|.51 wave 125 72 -.65 30 b|.55 wake 125 67 40 -31 b 7","eye 100 97 b",".28 call 96 111 76 8 b","signal 75 145 home a 20"],
-  /* 57 */ [".15 call 187 69 -108 9 b","spark 113 55 w 23 116 49|.24 wake 41 86 113 -52 b 9","lamp 116 48 b 13","echo 116 61 35 b","aside 168 27 -.31 1.39 b|echo 167 27 23 b","ink 36 173 81 1 a 3|.53 stars 77 175 3 12 a"],
+  /* 57 */ [".15 call 187 70 -106 8 b","spark 117 40 w 23 112 41|.24 wake 44 60 131 -43 b 8","lamp 133 39 b 14","echo 122 55 29 b","aside 172 26 -.31 1.1 b|echo 167 27 19 b","0-.22 grin 60 128 .1 a|.31-.59 pennote 71 176|.59 stars 96 182 3 12 a"],
   /* 58 */ ["wake 70 105 111 -52 b 8|.41 fog 115 76 77 15 21","water 149 132 a 58 18","swim 68 38 69 -8 .94 -.1 b","course 75 91 92 -58 b 14|.4 spark 151 37 b 9 43 20"],
-  /* 59 */ ["lamp 104 124 a 16","flashes 99 148 a 21 .02 .217 .265 .46 .756 .958","call 90 101 61 5 b","0-.49 signal 114 50 home b 16|.37 clear 141 57 126 45 64","spark 145 41 b 17 103 30|.22 wake 83 51 108 -19 w 7"],
+  /* 59 */ [".29 lamp 99 140 a 16","flashes 99 140 a 20 .02 .217 .265 .46 .756 .958",".05-.31 wave 96 150 2.8 9 a|.37 call 129 91 54 4 b","0-.53 signal 108 46 home b 16|.37 clear 141 55 111 38 56","spark 143 37 b 18 105 32|.22 wake 91 46 100 -24 w 6"],
   /* 60 */ ["0-.44 orbit 125 41 25 15 b|.38 wake 108 66 51 -13 b 11","chord 92 75 -46 5 b","aside 102 85 2.85 1 b","wave 65 128 -1.18 15 a","eye 53 106 a","lamp 16 103 a 18","swim 52 132 129 -98 1.1 -.5 b|.18 wake 48 140 134 -92 b 34"],
   /* 61 */ ["wake 158 54 -61 41 b 4|wake 49 133 49 -39 a 7","0-.42 lamp 102 90 a 20|.08-.49 echo 102 90 26 b|.32 orbit 97 99 40 26 b","eye 63 111 a","spark 125 71 a 16 100 63"],
   /* 62 */ ["call 150 59 -83 9 b|.29 call 109 92 -64 6 a","chord 155 49 -123 11 b|chord 152 56 -114 8 a","wake 51 118 69 -47 a 3","eye 49 117 a"],
@@ -421,15 +542,15 @@ const storyCues=[
   /* 69 */ ["echo 27 45 33 a","shaft 83 125 16 22 a 9|.28 lamp 99 149 b 14","steam 114 100 28|.37 steam 159 101 25","spark 118 58 b 12 85 34"],
   /* 70 */ ["wake 108 24 60 23 b 6","call 146 68 -108 10 b",".23 taps 91 118 a 16 .03 .44 .57 .75 .79 .96","0-.55 taps 122 115 a 14 .06 .445 .54 .715 .78 .961|.42 taps 55 124 a 14 .05 .436 .52 .69 .76 .95","tune 56 92 95 6 a|.35 spark 153 56 b 13 76 53"],
   /* 71 */ ["shaft 147 142 -151 0 p 20|water 134 163 o 51 28","wake 67 83 101 -58 a 10|.18 trace 29 75 132 -49 a 7","wake 87 97 12 -17 a 7","spark 131 41 a 16 96 36|.45 lamp 146 139 o 18"],
-  /* 72 */ ["clear 89 34 76 27 33","steam 94 155 35|.22 steam 127 148 23",".32 lamp 134 80 b 12","eye 53 72 a","aside 56 84 -.51 .65 a"],
+  /* 72 */ ["clear 91 38 72 23 33","0-.62 steam 27 143 26|.14-.66 steam 171 148 23|.52-.85 trace 54 156 36 -4 a 4|.74 stars 107 157 3 9 b",".32 lamp 134 80 b 12","eye 49 77 a","aside 56 87 -.51 .65 a"],
   /* 73 */ ["ink 57 132 56 -19 a 4","0-.45 chain 70 140 4 39 -6 5 o|.3-.7 lamp 132 112 b 12|.56 course 55 164 86 -22 b 8","course 68 142 82 -15 a 13|.49 ink 115 161 45 1 a"],
   /* 74 */ ["arc 73 130 18 13 a|.37 rainbow 141 147 47 10 2","ink 34 169 53 3 b|.47 ink 118 173 59 -1 b","sweep 64 131 68 -52 a 8 50|.3 lens 64 127 18 .7"],
   /* 75 */ ["0-.48 wave 105 170 -1.79 12 a|taps 105 170 a 17 .504 .577 .595 .67 .864 .984","echo 111 171 32 a","chord 55 159 97 7 a","wake 57 136 86 -8 b 15"],
   /* 76 */ ["lamp 111 158 b 15|.22 lamp 174 117 a 23","spark 82 58 a 7 44 25","aside 197 67 -3.14 1.16 a|.19 lamp 104 161 b 11","signal 172 116 home a 15","eye 111 158 b"],
   /* 77 */ ["flashes 103 162 b 22 .545 .698 .741 .941","echo 103 162 23 b","flashes 103 162 b 23 .64 .901","shaft 104 12 0 147 a 14|.43 spark 105 157 b 10 38 23","eye 102 160 b"],
   /* 78 */ ["trace 45 147 112 -16 b 2","wake 80 172 61 -23 w 7","arc 122 99 20 13 a|.53 spark 154 162 b 10 42 16"],
-  /* 79 */ ["lamp 34 43 a 13","taps 146 48 a 16 .679 .766 .791 .875 .896 .99",".13 breeze 158 42 70|.38 twig 198 22","eye 110 76 a"],
-  /* 80 */ ["ink 95 179 54 -4 a 1|.3 spark 128 40 b 12 90 47|.66 lamp 167 73 a 12|.78 water 134 103 a 50 19","flashes 148 14 b 14 .608 .739 .77 .938","flashes 148 14 b 16 .586 .911","eye 75 71 a|.55 spark 150 15 b 6 32 17"]
+  /* 79 */ [".47 lamp 34 33 a 12","taps 145 42 a 16 .679 .766 .791 .875 .896 .99",".06 breeze 168 41 51|.41 twig 204 15","grin 129 75 -.19 a"],
+  /* 80 */ ["0-.38 pennote 138 167|.38 spark 145 31 b 9 83 33|.66 lamp 168 72 a 12|.78 water 135 110 a 57 17","flashes 148 14 b 14 .608 .739 .77 .938","flashes 148 14 b 16 .586 .911","grin 86 80 -.12 a|.5 spark 148 14 b 6 32 17"]
 ];
 // The drawing and the page share square coordinates (0..200). Group related
 // gestures by the recorded sentence. Quizzes and titles have no props.
@@ -445,7 +566,7 @@ const openingCues=[
   /* 01 */ ["0-.47 lamp 35 7 a 13|.45 taps 74 98 a 17 .02 .28 .33 .59 .64 .92","eye 134 67 b|.32 spark 143 45 b 11 74 38"],
   /* 02 */ ["0-.46 chain 111 99 3 56 0 1 a|.25 water 139 128 a 80 21|.5 wake 149 47 33 -21 b 9"],
   /* 03 */ ["0-.6 shaft 0 99 67 15 w 4|.1-.78 rainbow 67 114 138 8 6.2|.57 clear 145 46 78 33 49|.7 spark 141 28 w 8 52 20"],
-  /* 04 */ ["0-.42 lamp 151 104 o 14|.39 chord 177 159 -110 9 b|.56 echo 151 105 39 a"],
+  /* 04 */ ["0-.42 lamp 151 112 o 13|.35 chord 142 155 -75 8 b|.54 echo 152 110 36 a"],
   /* 05 */ ["0-.54 lens 135 53 51 1|.12-.53 sweep 135 53 -128 -26 a 14 33|.44 eye 164 104 b|.57 signal 135 53 home a 21"],
   /* 06 */ ["0-.61 fog 98 62 151 34 52|.3 lamp 177 153 a 13|.57 signal 142 35 home b 15"],
   /* 07 */ ["0-.56 call 164 64 -111 7 b|.4 wake 86 128 75 -43 b 17|.5 spark 95 44 b 28 148 62"],
@@ -471,7 +592,8 @@ window.cloudScore=function(canvas,n,word,lines,opening=-1){
  let dirty=false;
  function draw(t,i,elapsed,seconds){
    const actions=timeline[i]||[];
-   if(dirty){c.clearRect(0,0,200,200);dirty=false}
+   draw.lifted=n===4&&actions.some(a=>a.name==='almost')&&elapsed>=0&&elapsed<seconds;
+   if(dirty){c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);c.restore();dirty=false}
    if(!actions.length||!Number.isFinite(seconds)||seconds<=0)return false;
    const u=clamp(elapsed/seconds);
    if(n){

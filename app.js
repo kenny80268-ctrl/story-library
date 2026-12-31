@@ -75,7 +75,7 @@ const interactiveBooks = [
     publishedAt:'2026-12-20T16:14:04+08:00',
     subtitle:'8 章 · 80 頁 · AI 多角色配音',
     description:'篤、篤、篤。聖誕夜，燈塔頂樓的窗外，竟然游來一頭會飛的小鯨魚。\n「可以借我一盞燈嗎？媽媽找不到回家的路了。」\n小漁提起燈，海岸那頭卻有一盞燈跟著眨了三下。',
-    cover:'books/previews/christmas-whale-2026.webp',url:'christmas-whale.html',total:80,
+    cover:'books/previews/christmas-whale-2026.webp',url:'christmas-whale.html?v=whale-7f5ff4095ca7',total:80,
     key:'christmas-whale-2026-v1',records:'answers',loss:'解謎紀錄和星光徽章',
     start:'打開圓窗 →',resume:'繼續閱讀 →'
   },
