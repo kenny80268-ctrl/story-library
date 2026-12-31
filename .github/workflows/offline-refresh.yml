@@ -1,0 +1,36 @@
+name: Offline manifest refresh
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/build_offline.py'
+      - 'offline.js'
+      - 'app.js'
+      - 'index.html'
+      - 'books/**'
+      - '*.html'
+      - '.github/workflows/offline-refresh.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: offline-manifest
+  cancel-in-progress: false
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          python3 tools/build_offline.py
+          python3 tools/build_offline.py --check
+          node --check offline.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add offline-library.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh verified offline library manifest"
+            git push origin main
+          fi
