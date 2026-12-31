@@ -73,3 +73,26 @@
 .ci-card.ci-eco *{animation-duration:4s!important}
 @media (orientation:landscape) and (max-height:600px){.ci-card{max-height:96dvh;padding:14px}.ci-stage{min-height:230px}.ci-hint{min-height:2.2em}}
 @media (max-width:720px){.ci-ripple{width:80px;height:80px}.ci-stoneboard{width:100px;height:100px}.ci-net{width:96px}}
+/* Mist-style UI (沿用霧鎮 cases.css 配色/圓角/遮罩/按鈕) */
+.ci-bar{--brass:#f8cd7e;--mint:#93ead2;--paperwhite:#fff5df;--metal:#47647d;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 12px;max-width:720px;flex-wrap:wrap}
+.ci-btn{background:linear-gradient(155deg,#25455e,#1c344d);border:1px solid #47647d;border-radius:12px;color:#fff5df;font:inherit;font-size:16px;font-weight:700;line-height:1.45;min-height:46px;cursor:pointer;padding:9px 14px;box-shadow:0 2px 0 rgba(5,15,30,.3);touch-action:manipulation}
+.ci-bar .ci-btn{flex:1;min-width:0}
+.ci-bar .ci-coll{flex:0 1 38%}
+.ci-btn.ci-gold{background:#f8cd7e;color:#142333;border-color:transparent}
+.ci-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(hover:hover){.ci-btn:hover{border-color:#f8cd7e;filter:brightness(1.12)}}
+.ci-overlay{background:rgba(3,15,27,.84);backdrop-filter:blur(4px)}
+.ci-card{background:#12273c;color:#fff5df;border:1px solid #618399;border-radius:22px;width:min(94vw,640px);max-width:96vw;padding:0;overflow:hidden auto;box-shadow:0 24px 90px rgba(0,0,0,.65)}
+.ci-head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(125deg,#234964,#132a42);border-bottom:1px solid rgba(255,255,255,.15);padding:15px 21px;position:sticky;top:0;z-index:2}
+.ci-head h2{margin:3px 0 0;font-size:clamp(20px,3vw,26px)}
+.ci-eyebrow{color:#f8cd7e;font-size:13px;letter-spacing:.09em}
+.ci-close{flex:none;padding:4px 12px}
+.ci-content{padding:18px 22px 22px;display:flex;flex-direction:column;gap:12px}
+.ci-hint{background:transparent;border:0;border-left:3px solid #f8cd7e;border-radius:0;padding:3px 12px;color:#f8cd7e}
+.ci-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ci-actions .ci-btn{flex:1 1 auto}
+.ci-badge{border-color:#47647d;border-radius:15px}
+.ci-badge.got{border-color:#93ead2;color:#93ead2;background:#164543}
+.ci-badge button{background:linear-gradient(155deg,#25455e,#1c344d);border:1px solid #47647d;color:#fff5df;min-height:44px;padding:8px 14px}
+.ci-choice{border-radius:12px;background:linear-gradient(155deg,#25455e,#1c344d);border-color:#47647d;color:#fff5df}
+@media(max-width:520px){.ci-head{padding:11px 13px}.ci-content{padding:13px}.ci-btn{font-size:15px;padding-inline:8px}.ci-bar .ci-coll{flex:0 0 auto}}

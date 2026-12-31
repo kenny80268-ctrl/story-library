@@ -6,14 +6,14 @@
 const $ = id => document.getElementById(id);
 const KEY = 'chess-achievements-v1';
 const LEVELS = [
-  { id:'tidepool', page:5, icon:'🦀', name:'潮間帶探索', badge:'潮間帶探索家' },
-  { id:'board', page:15, icon:'🥅', name:'打撈神秘棋盤', badge:'神秘棋盤發現者' },
-  { id:'first-stone', page:28, icon:'⚫', name:'第一顆神秘棋子', badge:'第一手棋手' },
-  { id:'vortex', page:35, icon:'🌀', name:'潮汐漩渦挑戰', badge:'漩渦觀察者' },
-  { id:'moon', page:44, icon:'🌙', name:'月亮與潮汐實驗室', badge:'潮汐小科學家' },
-  { id:'wait', page:54, icon:'⏳', name:'第二局，學會等待', badge:'等待的高手' },
-  { id:'tengen', page:68, icon:'✨', name:'最後一手，天元', badge:'天元勇者' },
-  { id:'lighthouse', page:70, icon:'🗼', name:'親手點亮燈塔', badge:'深海守護人' },
+  { id:'tidepool', verb:'探索', tip:'阿龜：退潮的潮池像小鏡子，水紋最密的地方常有小生物躲著。', page:5, icon:'🦀', name:'潮間帶探索', badge:'潮間帶探索家' },
+  { id:'board', verb:'探索', tip:'阿龜：撈網先勾住棋盤邊邊，再慢慢往岸邊拖，不要硬拉。', page:15, icon:'🥅', name:'打撈神秘棋盤', badge:'神秘棋盤發現者' },
+  { id:'first-stone', verb:'挑戰', tip:'阿龜：先看整個棋盤。角落容易圍地，但沒有永遠最安全的一格。', page:28, icon:'⚫', name:'第一顆神秘棋子', badge:'第一手棋手' },
+  { id:'vortex', verb:'挑戰', tip:'阿龜：看箭頭，中心往裡捲，邊緣的水往外退。', page:35, icon:'🌀', name:'潮汐漩渦挑戰', badge:'漩渦觀察者' },
+  { id:'moon', verb:'探索', tip:'阿龜：觀測點進到隆起就是漲潮，夾在兩個隆起中間就是退潮。', page:44, icon:'🌙', name:'月亮與潮汐實驗室', badge:'潮汐小科學家' },
+  { id:'wait', verb:'挑戰', tip:'阿龜：不要跟浪打架，等指標進綠色區再落子。', page:54, icon:'⏳', name:'第二局，學會等待', badge:'等待的高手' },
+  { id:'tengen', verb:'挑戰', tip:'阿龜：天元在棋盤正中央，四面都是空的點。', page:68, icon:'✨', name:'最後一手，天元', badge:'天元勇者' },
+  { id:'lighthouse', verb:'挑戰', tip:'阿龜：按住不要放，燈會慢慢亮起來。', page:70, icon:'🗼', name:'親手點亮燈塔', badge:'深海守護人' },
 ];
 const byPage = Object.fromEntries(LEVELS.map(l => [l.page, l]));
 let got = {};
@@ -53,35 +53,44 @@ let entrySig = '';
 function injectEntry(force) {
   const page = currentPage();
   const sig = page + '|' + LEVELS.filter(l => got[l.id]).length + '|' + (byPage[page]?.id || '');
-  if (!force && sig === entrySig && document.querySelector('.ci-entry')) return;
+  if (!force && sig === entrySig && document.querySelector('.ci-bar')) return;
   entrySig = sig;
-  document.querySelectorAll('.ci-entry').forEach(e => e.remove());
-  const host = $('paragraphs');
+  document.querySelectorAll('.ci-entry,.ci-bar').forEach(e => e.remove());
+  const host = $('readerBody');
   if (!host) return;
-  const wrap = document.createElement('div');
-  wrap.className = 'ci-entry';
+  // Mist-style bar above the reader: collection (like 線索簿) + level entry.
+  const bar = document.createElement('div');
+  bar.className = 'ci-bar';
+  const coll = document.createElement('button');
+  coll.className = 'ci-btn ci-coll';
+  coll.textContent = `深海探索收藏冊　${LEVELS.filter(l => got[l.id]).length}/8`;
+  coll.addEventListener('click', openCollection);
+  bar.appendChild(coll);
   const level = byPage[page];
   if (level) {
     const b = document.createElement('button');
-    b.className = 'ci-level-btn';
+    b.className = 'ci-btn ci-level-btn' + (got[level.id] ? '' : ' ci-gold');
     b.dataset.level = level.id;
-    b.textContent = `${level.icon} 互動關卡：${level.name}${got[level.id] ? ' ✓' : ''}`;
+    b.textContent = `${got[level.id] ? '✓ 重玩' : level.verb} · ${level.name}`;
     b.title = '可以隨時挑戰，也可以等朗讀到情節時再玩';
     b.addEventListener('click', () => openLevel(level));
-    wrap.appendChild(b);
+    bar.appendChild(b);
     const cue = document.createElement('span');
     cue.className = 'ci-cue'; cue.hidden = true;
-    cue.textContent = '故事講到這裡了，可以試試互動！';
-    wrap.appendChild(cue);
+    cue.textContent = '故事講到這裡了！';
+    bar.appendChild(cue);
+  } else {
+    const idx = document.createElement('button');
+    idx.className = 'ci-btn';
+    idx.textContent = `徽章 ${LEVELS.filter(l => got[l.id]).length}/8　·　查看關卡`;
+    idx.addEventListener('click', openCollection);
+    bar.appendChild(idx);
   }
-  if (!page || level) {
-    const c = document.createElement('button');
-    c.className = 'ci-coll';
-    c.textContent = `🏅 深海探索收藏冊 ${LEVELS.filter(l => got[l.id]).length}/8`;
-    c.addEventListener('click', openCollection);
-    wrap.appendChild(c);
-  }
-  if (wrap.children.length) host.after(wrap);
+  host.before(bar);
+  // Mist-style: bottom-right next becomes 挑戰/探索 on an unfinished level page.
+  const next = $('next');
+  if (next && level && !got[level.id]) next.textContent = level.verb + ' ›';
+  else if (next && level && got[level.id]) next.textContent = '下一頁 →'; // done: restore paging
   updateEntryCue();
 }
 // Entry glows when narration reaches the relevant part of the page;
@@ -95,9 +104,17 @@ function updateEntryCue() {
   btn.classList.toggle('ci-ready', ready);
   if (cue) cue.hidden = !ready;
 }
+// Intercept 下一頁 on unfinished level pages (capture, before reader handler).
+$('next')?.addEventListener('click', e => {
+  const level = byPage[currentPage()];
+  if (level && !got[level.id] && !session) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    openLevel(level);
+  }
+}, true);
 
 let session = null;
-function openShell(title, eyebrow) {
+function openShell(title, eyebrow, level) {
   // Re-challenge / collection switching: inherit the ORIGINAL narration
   // state saved when the first overlay opened, never the paused overlay state.
   const prev = session;
@@ -112,18 +129,34 @@ function openShell(title, eyebrow) {
   const overlay = document.createElement('div');
   overlay.className = 'ci-overlay';
   overlay.innerHTML = `<div class="ci-card${mode === 'still' ? ' ci-still' : mode === 'eco' ? ' ci-eco' : ''}" role="dialog" aria-modal="true" aria-label="${title}">
-    <div class="ci-eyebrow">${eyebrow}</div><h2>${title}</h2>
-    <div class="ci-body"></div><p class="ci-hint" role="status"></p>
-    <div class="ci-actions"></div></div>`;
+    <div class="ci-head"><div><div class="ci-eyebrow">${eyebrow}</div><h2>${title}</h2></div>
+    <button class="ci-btn ci-close" aria-label="關閉互動視窗">✕</button></div>
+    <div class="ci-content"><div class="ci-body"></div><p class="ci-hint" role="status"></p>
+    <div class="ci-actions"></div></div></div>`;
   document.body.appendChild(overlay);
   session = { overlay, wasPlaying, at, pageAtOpen, doneIds: new Set(), ctrl: new AbortController(), raf: 0, timers: [] };
   const body = overlay.querySelector('.ci-body');
   const hint = overlay.querySelector('.ci-hint');
   const actions = overlay.querySelector('.ci-actions');
-  const skip = document.createElement('button');
-  skip.textContent = '先略過，繼續看故事';
-  skip.addEventListener('click', () => closeShell(true));
-  actions.appendChild(skip);
+  overlay.querySelector('.ci-close').addEventListener('click', () => closeShell(true));
+  // Mist-style unified bottom row: 阿龜提示 / 重來 / 稍後再挑戰
+  if (level) {
+    const help = document.createElement('button');
+    help.className = 'ci-btn'; help.textContent = '阿龜提示';
+    help.addEventListener('click', () => { hint.textContent = level.tip; });
+    const restart = document.createElement('button');
+    restart.className = 'ci-btn'; restart.textContent = '重來';
+    restart.addEventListener('click', () => openLevel(level));
+    const later = document.createElement('button');
+    later.className = 'ci-btn'; later.textContent = '稍後再挑戰 ›';
+    later.addEventListener('click', () => closeShell(true));
+    actions.append(help, restart, later);
+  } else {
+    const later = document.createElement('button');
+    later.className = 'ci-btn ci-gold'; later.textContent = '繼續閱讀';
+    later.addEventListener('click', () => closeShell(true));
+    actions.appendChild(later);
+  }
   return { body, hint, actions, signal: session.ctrl.signal, isDone: l => !!session?.doneIds.has(l.id),
     say: t => { hint.textContent = t; },
     done(level, msg) {
@@ -138,10 +171,10 @@ function openShell(title, eyebrow) {
       hint.textContent = msg + `　🏅 得到成就「${level.badge}」！`;
       actions.replaceChildren();
       const back = document.createElement('button');
-      back.className = 'primary'; back.textContent = '完成，回到故事';
+      back.className = 'ci-btn ci-gold primary'; back.textContent = '完成，回到故事';
       back.addEventListener('click', () => closeShell(true));
       const again = document.createElement('button');
-      again.textContent = '再挑戰一次';
+      again.className = 'ci-btn'; again.textContent = '再挑戰一次';
       again.addEventListener('click', () => openLevel(level));
       actions.append(back, again);
       entrySig=''; injectEntry(true);
@@ -415,12 +448,12 @@ const GAMES = {
 };
 
 function openLevel(level) {
-  const ui = openShell(`${level.icon} ${level.name}`,
-    `互動關卡 ${LEVELS.indexOf(level) + 1} / 8　·　第 ${level.page} 頁`);
+  const ui = openShell(level.name,
+    `深海探索　／　關卡 ${LEVELS.indexOf(level) + 1} / 8　·　第 ${level.page} 頁`, level);
   GAMES[level.id](level, ui);
 }
 function openCollection() {
-  const ui = openShell('🏅 深海探索收藏冊', '成就收藏');
+  const ui = openShell('深海探索收藏冊', '阿龜的收藏　／　成就 ' + LEVELS.filter(l => got[l.id]).length + ' / 8');
   ui.say(`已完成 ${LEVELS.filter(l => got[l.id]).length} / 8 個關卡。點關卡名稱可以重複挑戰，重置只會清除該成就。`);
   const grid = el('div', 'ci-badge-grid');
   for (const level of LEVELS) {
