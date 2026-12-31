@@ -17,3 +17,4 @@ body.r-active[data-reader=chess] { --r-sky:#14335e; --r-tint:#f2bc6c; --r-page:#
 #listenModes { margin:0 auto 12px; max-width:1140px; }
 @media (max-width:720px) { #listenModes { margin-bottom:9px; } }
 body.r-active[data-reader=chess] #plateWrap { aspect-ratio:1 / 1 !important; }
+body.r-active[data-reader=chess] #plate { background-size:408% 408% !important; }
