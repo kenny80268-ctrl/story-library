@@ -1,7 +1,7 @@
 /* 深海棋盤：版面由 reader-v2 共用閱讀器負責，這裡只管插圖與句子標示 */
 body.r-active[data-reader=chess] { --r-sky:#14335e; --r-tint:#f2bc6c; --r-page:#16283f; }
 #plateWrap { position:relative; width:100%; max-width:min(100%,52dvh); margin:auto;
-  aspect-ratio:4 / 5; border-radius:17px; overflow:hidden;
+  aspect-ratio:1 / 1; border-radius:17px; overflow:hidden;
   box-shadow:0 10px 30px rgba(6,17,43,.35); background:#14335e; }
 .r-active #reader .jacket #plateWrap { max-width:min(100%,43dvh); aspect-ratio:2 / 3; }
 #plate { position:absolute; inset:0; background-size:400% 400%; background-repeat:no-repeat;
