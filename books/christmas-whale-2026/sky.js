@@ -46,14 +46,27 @@ const chapter=()=>Math.floor((state.page-1)/10);
 const current=()=>!state.chapterIntro&&pages[state.page-1]||null;
 const rate=()=>Number($('speed')?.value)||1;
 // Each story page owns an individual square WebP illustration.
+const artRevision={"004":"6e06302776cc","011":"bd7d30d635c1","026":"2338069a1423","027":"4ab44954328c","030":"7de1cc0aa2e8","032":"a75d004fa173","035":"7fa5b7a00222","036":"dfae72aebf1b","037":"361151959f98","038":"de10c6a4aba6","051":"86891a4e859b","055":"98a2640413dd","057":"7f062c7638a4","059":"205e730e5e59","072":"319b83f44707","079":"5023d7e68bf0","080":"cc4da0cfdc88","chapter-4":"8a1f3a62397e"};
+const still=el('canvas');
+still.width=still.height=960;
+still.setAttribute('aria-hidden','true');
+still.style.cssText='position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:0';
+frame.insertBefore(still,canvas);
+function setProp(no){
+  still.hidden=no!==4&&no!==29;
+  still.style.opacity='1';
+  if(!still.hidden)window.whaleStill(still,no);
+}
 function picture(no,opening){
  let ratio=.75,style='--x:0%;--y:0%;--w:100%;--h:100%',src='books/previews/christmas-whale-2026.webp',alt='聖誕夜，鯨魚來敲窗封面';
  if(no){
   if(!Number.isInteger(no)||no<1||no>80)throw new Error('Unknown story illustration: '+no);
   ratio=1;
-  src='books/christmas-whale-2026/art-v2/'+(opening?'chapter-'+Math.ceil(no/10):String(no).padStart(3,'0'))+'.webp';
+  const key=opening?'chapter-'+Math.ceil(no/10):String(no).padStart(3,'0');
+  src='books/christmas-whale-2026/art-v2/'+key+'.webp'+(artRevision[key]?'?v='+artRevision[key]:'');
   alt=opening?chapters[chapter()].title+'・扉頁':'第 '+no+' 頁・'+pages[no-1].title;
  }
+ setProp(opening?0:no);
  frame.style.cssText='--ratio:'+ratio+';'+style;
  if(img.getAttribute('src')!==src)img.src=src;
  img.alt=alt;frame.setAttribute('aria-label','放大插畫，'+alt);
@@ -69,9 +82,10 @@ function running(){return !!(allowed()&&narrating&&audio.hasAttribute('src')&&!a
 // During dialogue, use a slow push toward the page's focal point. Never start
 // a timed transition on render, and never continue moving after audio stalls.
 const actionPages=new Set([3,4,5,6,7,10,15,18,19,21,22,26,28,30,33,35,39,40,42,45,46,48,51,52,56,57,59,60,61,62,63,70,71,77,79,80]);
-function resetCamera(){img.style.transform='';canvas.style.transform=''}
+const lockedArt=new Set([4,11,14,26,27,29,30,32,35,36,37,38,44,51,55,57,59,72,79,80]);
+function resetCamera(){img.style.transform='';canvas.style.transform='';still.style.opacity='1'}
 function storyCamera(t){
- if(!paint.focus||lines[active]?.choice||lines[active]?.question){resetCamera();return}
+ if((state.chapterIntro?state.page===31:lockedArt.has(state.page))||!paint.focus||lines[active]?.choice||lines[active]?.question){resetCamera();return}
  const [x,y]=paint.focus,action=actionPages.has(state.page);
  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
  const span=track.cues[lines.findIndex(l=>l.question)]??track.duration;
@@ -92,6 +106,7 @@ function draw(){
  const dt=Math.max(0,Math.min(cueSpan-.001,audio.currentTime-track.cues[active]));
  storyCamera(audio.currentTime);
  canvas.hidden=!paint(audio.currentTime,active,dt,cueSpan);
+ if(!still.hidden)still.style.opacity=paint.lifted&&!canvas.hidden?'0':'1';
 }
 function loop(now){
  frameId=0;if(!running())return;
@@ -302,6 +317,9 @@ $('characters').onclick=()=>{
 frame.onclick=()=>{
  const box=el('div',null,'cloud-picture');box.style.cssText=frame.style.cssText;
  const image=img.cloneNode();image.removeAttribute('id');image.style.transform='';box.append(image);
+ if(!still.hidden){
+   const overlay=still.cloneNode();overlay.style.opacity='1';overlay.getContext('2d').drawImage(still,0,0);box.append(overlay)
+ }
  box.onclick=()=>modal.close();showModal(img.alt,box);modal.classList.add('character-modal')
 };
 $('close').onclick=()=>modal.close();$('closeWord').onclick=()=>wordDialog.close();
