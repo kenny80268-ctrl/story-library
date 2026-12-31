@@ -119,13 +119,6 @@ function bookButton(s){
  b.onclick=()=>openStory(s,b);
  return b;
 }
-function keeper(pool){
- const b=document.createElement('button');
- b.className='keeper';b.setAttribute('aria-haspopup','dialog');
- b.innerHTML='<span class="pick">'+icon('dice')+'幫我挑一本</span><img src="icons/keeper.webp" alt="">';
- b.onclick=()=>chooseOne(pool,b);
- return b;
-}
 function bookList(){
  const word=norm(query.value);
  return stories.filter(s=>
@@ -147,10 +140,9 @@ function render(){
  $('pages').hidden=pages<2;
  $('prevPage').disabled=page===0;$('nextPage').disabled=page+1>=pages;
  $('pageNo').textContent=(page+1)+' / '+pages;
- const visible=list.slice(page*size,(page+1)*size),items=visible.map(bookButton);
- const random=ready.length>1 && tab==='all' && !kind.value && !query.value.trim();
- if(random && items.length%cols)items.push(keeper(ready));
- $('random').hidden=!random || visible.length%cols!==0;
+ const items=list.slice(page*size,(page+1)*size).map(bookButton);
+ // Keep the picker beside the wish list. Only published books in this view qualify.
+ $('random').disabled=!ready.length;
  $('random').onclick=()=>chooseOne(ready,$('random'));
  const fragment=document.createDocumentFragment();
  for(let i=0;i<items.length;i+=cols){
@@ -224,7 +216,7 @@ dialog.onclose=()=>{
  if(dirty||cols!==columnCount())render();
  if(!by('library').hidden){
   const match=origin.dataset.book?[...rack.querySelectorAll('[data-book]')].find(el=>el.dataset.book===origin.dataset.book):
-    (rack.querySelector('.keeper')||$('random'));
+    (origin.disabled?null:origin);
   (match||cabinet.querySelector('[data-tab][aria-pressed=true]')).focus({preventScroll:true});
  }
  current=origin=null;dirty=false;
