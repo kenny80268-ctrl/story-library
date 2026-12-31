@@ -44,3 +44,32 @@
 .ci-badge .ic{font-size:2rem}
 .ci-badge button{margin-top:8px;font:inherit;border-radius:99px;padding:6px 12px;cursor:pointer}
 @media (max-width:720px){.ci-card{padding:16px}.ci-stage{min-height:280px}.ci-creature{width:76px;height:76px}}
+/* round2 */
+.ci-entry{align-items:center}
+.ci-level-btn.ci-ready{box-shadow:0 0 0 3px rgba(246,201,107,.65),0 0 18px rgba(246,201,107,.55)}
+.ci-cue{font-weight:700;color:#e9b452}
+.ci-stage.ci-art{background-size:cover;background-position:center}
+.ci-stage.ci-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,25,50,.12),rgba(10,25,50,.28));pointer-events:none}
+.ci-note{font-size:.92rem;line-height:1.6;background:rgba(255,224,138,.14);border:1px solid rgba(255,224,138,.4);border-radius:12px;padding:9px 12px}
+.ci-ripple{position:absolute;z-index:2;width:88px;height:88px;margin:-44px;border-radius:50%;border:0;background:transparent;cursor:pointer;touch-action:manipulation}
+.ci-ripple-ring{display:block;width:54px;height:54px;margin:auto;border-radius:50%;border:3px solid rgba(255,255,255,.85);box-shadow:0 0 0 8px rgba(255,255,255,.25),0 0 0 18px rgba(255,255,255,.12);animation:ci-ripple 2.2s ease-out infinite}
+@keyframes ci-ripple{50%{transform:scale(1.14);opacity:.75}}
+.ci-ripple.found .ci-ripple-ring{border-color:#2e9e6b;background:rgba(217,245,227,.75);animation:ci-pop .5s}
+.ci-found-name{display:block;margin-top:4px;font-weight:900;color:#fff;text-shadow:0 1px 6px #000}
+.ci-shore{position:absolute;z-index:1;left:0;top:0;bottom:0;width:13%;background:linear-gradient(90deg,rgba(240,214,160,.92),rgba(240,214,160,.25));color:#6b4a12;font-weight:900;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl}
+.ci-stoneboard{position:absolute;z-index:2;top:34%;width:118px;height:118px;margin-left:-59px;border-radius:12px;background:linear-gradient(145deg,#9db2ba,#617987);box-shadow:0 10px 22px rgba(0,0,0,.4);text-align:center;color:#fff}
+.ci-stoneboard svg{width:100%;height:86%}
+.ci-net{position:absolute;z-index:3;top:8%;width:110px;margin-left:-55px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;text-align:center;color:#fff;font-weight:900;text-shadow:0 1px 6px #000}
+.ci-net:active{cursor:grabbing}
+.ci-flow{position:absolute;z-index:1;left:50%;top:44%;width:min(72%,330px);transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+.ci-flow svg{width:100%}
+.ci-marker{z-index:2}
+.ci-earthwrap{background:radial-gradient(circle at 50% 45%,#1d3d63,#0d2147 75%);border-radius:16px;padding:8px}
+.ci-earthwrap svg{width:100%;height:auto;display:block}
+.ci-beam2{position:absolute;z-index:1;left:46%;top:16%;width:52%;height:90px;opacity:0;transform-origin:left center;background:linear-gradient(90deg,rgba(255,236,160,.95),rgba(255,224,130,.25) 70%,transparent);clip-path:polygon(0 42%,100% 0,100% 100%,0 58%);filter:blur(1px);pointer-events:none}
+.ci-lamp{position:absolute;z-index:2;left:43%;top:12%;width:52px;height:52px;border-radius:50%;opacity:.25;background:radial-gradient(circle,#fff8d6,#ffd76b 55%,transparent 72%);pointer-events:none}
+.ci-hold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ci-card.ci-eco .ci-flow{animation:none}
+.ci-card.ci-eco *{animation-duration:4s!important}
+@media (orientation:landscape) and (max-height:600px){.ci-card{max-height:96dvh;padding:14px}.ci-stage{min-height:230px}.ci-hint{min-height:2.2em}}
+@media (max-width:720px){.ci-ripple{width:80px;height:80px}.ci-stoneboard{width:100px;height:100px}.ci-net{width:96px}}

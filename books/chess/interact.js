@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const KEY = 'chess-achievements-v1';
 const LEVELS = [
   { id:'tidepool', page:5, icon:'🦀', name:'潮間帶探索', badge:'潮間帶探索家' },
-  { id:'board', page:14, icon:'🪨', name:'打開神秘棋盤', badge:'神秘棋盤發現者' },
+  { id:'board', page:15, icon:'🥅', name:'打撈神秘棋盤', badge:'神秘棋盤發現者' },
   { id:'first-stone', page:28, icon:'⚫', name:'第一顆神秘棋子', badge:'第一手棋手' },
   { id:'vortex', page:35, icon:'🌀', name:'潮汐漩渦挑戰', badge:'漩渦觀察者' },
   { id:'moon', page:44, icon:'🌙', name:'月亮與潮汐實驗室', badge:'潮汐小科學家' },
@@ -21,21 +21,41 @@ try { got = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
 const saveGot = () => localStorage.setItem(KEY, JSON.stringify(got));
 const audio = () => $('aiAudio');
 let ac = null;
-function beep(freq = 660, dur = .14) {
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.frequency.value = freq; o.type = 'sine';
-    g.gain.setValueAtTime(.12, ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + dur);
-    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
-  } catch {}
+function ctxAudio(){ ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); return ac; }
+function tone(freq,dur,type='sine',gain=.1,slideTo){ try{ const a=ctxAudio(),o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,a.currentTime);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,a.currentTime+dur);
+  g.gain.setValueAtTime(gain,a.currentTime); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);
+  o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+dur);}catch{} }
+function noise(dur,filterFreq,gain=.08,type='lowpass'){ try{ const a=ctxAudio(),len=a.sampleRate*dur,
+  buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=a.createBufferSource(); src.buffer=buf;
+  const f=a.createBiquadFilter(); f.type=type; f.frequency.value=filterFreq;
+  const g=a.createGain(); g.gain.value=gain;
+  src.connect(f).connect(g).connect(a.destination); src.start(); }catch{} }
+// Contextual synthesized sounds (offline, no assets): water, waves, wind,
+// wooden Go stone, bell. Not a single electronic beep for everything.
+function sfx(kind){
+  if(kind==='drop'){ tone(900,.18,'sine',.07,420); }
+  else if(kind==='wave'){ noise(.7,500,.09); }
+  else if(kind==='wind'){ noise(1.1,900,.05,'bandpass'); }
+  else if(kind==='stone'){ noise(.07,2400,.16,'highpass'); tone(210,.09,'triangle',.12,140); }
+  else if(kind==='bell'){ tone(880,1.1,'sine',.08); tone(1320,.8,'sine',.04); }
+  else if(kind==='splash'){ noise(.35,1100,.1); tone(500,.25,'sine',.04,240); }
+  else if(kind==='creak'){ tone(140,.4,'sawtooth',.025,90); }
+  else tone(660,.14);
 }
+const beep=(f)=>sfx(f&&f<400?'wave':'drop');
 const currentPage = () => window.storyIndex?.current() ?? (parseInt($('pageNum')?.value, 10) || 0);
 
-function injectEntry() {
-  document.querySelectorAll('.ci-entry').forEach(e => e.remove());
+let entrySig = '';
+function injectEntry(force) {
   const page = currentPage();
+  const sig = page + '|' + LEVELS.filter(l => got[l.id]).length + '|' + (byPage[page]?.id || '');
+  if (!force && sig === entrySig && document.querySelector('.ci-entry')) return;
+  entrySig = sig;
+  document.querySelectorAll('.ci-entry').forEach(e => e.remove());
   const host = $('paragraphs');
   if (!host) return;
   const wrap = document.createElement('div');
@@ -43,9 +63,16 @@ function injectEntry() {
   const level = byPage[page];
   if (level) {
     const b = document.createElement('button');
+    b.className = 'ci-level-btn';
+    b.dataset.level = level.id;
     b.textContent = `${level.icon} 互動關卡：${level.name}${got[level.id] ? ' ✓' : ''}`;
+    b.title = '可以隨時挑戰，也可以等朗讀到情節時再玩';
     b.addEventListener('click', () => openLevel(level));
     wrap.appendChild(b);
+    const cue = document.createElement('span');
+    cue.className = 'ci-cue'; cue.hidden = true;
+    cue.textContent = '故事講到這裡了，可以試試互動！';
+    wrap.appendChild(cue);
   }
   if (!page || level) {
     const c = document.createElement('button');
@@ -55,25 +82,41 @@ function injectEntry() {
     wrap.appendChild(c);
   }
   if (wrap.children.length) host.after(wrap);
+  updateEntryCue();
+}
+// Entry glows when narration reaches the relevant part of the page;
+// manual reading / free challenge stays available at any time.
+function updateEntryCue() {
+  const btn = document.querySelector('.ci-level-btn');
+  const cue = document.querySelector('.ci-cue');
+  if (!btn) return;
+  const a = audio();
+  const ready = !!(a && !a.paused && a.duration && a.currentTime / a.duration > 0.45);
+  btn.classList.toggle('ci-ready', ready);
+  if (cue) cue.hidden = !ready;
 }
 
 let session = null;
 function openShell(title, eyebrow) {
-  closeShell(false);
+  // Re-challenge / collection switching: inherit the ORIGINAL narration
+  // state saved when the first overlay opened, never the paused overlay state.
+  const prev = session;
   const a = audio();
-  const wasPlaying = !!(a && !a.paused && !a.ended);
-  const at = a ? a.currentTime : 0;
+  const wasPlaying = prev ? prev.wasPlaying : !!(a && !a.paused && !a.ended);
+  const at = prev ? prev.at : (a ? a.currentTime : 0);
+  const pageAtOpen = prev ? prev.pageAtOpen : currentPage();
+  closeShell(false);
   if (a) a.pause();
   try { speechSynthesis.cancel(); } catch {}
   const mode = localStorage.getItem('story-chess-mode') || 'live';
   const overlay = document.createElement('div');
   overlay.className = 'ci-overlay';
-  overlay.innerHTML = `<div class="ci-card${mode === 'still' ? ' ci-still' : ''}" role="dialog" aria-modal="true" aria-label="${title}">
+  overlay.innerHTML = `<div class="ci-card${mode === 'still' ? ' ci-still' : mode === 'eco' ? ' ci-eco' : ''}" role="dialog" aria-modal="true" aria-label="${title}">
     <div class="ci-eyebrow">${eyebrow}</div><h2>${title}</h2>
     <div class="ci-body"></div><p class="ci-hint" role="status"></p>
     <div class="ci-actions"></div></div>`;
   document.body.appendChild(overlay);
-  session = { overlay, wasPlaying, at, ctrl: new AbortController(), raf: 0, timers: [] };
+  session = { overlay, wasPlaying, at, pageAtOpen, doneIds: new Set(), ctrl: new AbortController(), raf: 0, timers: [] };
   const body = overlay.querySelector('.ci-body');
   const hint = overlay.querySelector('.ci-hint');
   const actions = overlay.querySelector('.ci-actions');
@@ -81,10 +124,17 @@ function openShell(title, eyebrow) {
   skip.textContent = '先略過，繼續看故事';
   skip.addEventListener('click', () => closeShell(true));
   actions.appendChild(skip);
-  return { body, hint, actions, signal: session.ctrl.signal,
+  return { body, hint, actions, signal: session.ctrl.signal, isDone: l => !!session?.doneIds.has(l.id),
     say: t => { hint.textContent = t; },
     done(level, msg) {
-      got[level.id] = Date.now(); saveGot(); beep(880, .25);
+      if (!session || session.doneIds.has(level.id)) return; // never fire twice
+      session.doneIds.add(level.id);
+      const firstEver = !got[level.id];
+      if (firstEver) {
+        got[level.id] = Date.now(); saveGot();
+        document.dispatchEvent(new CustomEvent('chess-achievement', { detail: { id: level.id, badge: level.badge } }));
+      }
+      sfx('bell');
       hint.textContent = msg + `　🏅 得到成就「${level.badge}」！`;
       actions.replaceChildren();
       const back = document.createElement('button');
@@ -94,16 +144,16 @@ function openShell(title, eyebrow) {
       again.textContent = '再挑戰一次';
       again.addEventListener('click', () => openLevel(level));
       actions.append(back, again);
-      injectEntry();
+      entrySig=''; injectEntry(true);
     } };
 }
 function closeShell(resume) {
   if (!session) return;
-  const { overlay, wasPlaying, at, ctrl, raf, timers } = session;
+  const { overlay, wasPlaying, at, pageAtOpen, ctrl, raf, timers } = session;
   session = null;
   ctrl.abort(); cancelAnimationFrame(raf); timers.forEach(clearInterval);
   overlay.remove();
-  if (resume && wasPlaying) {
+  if (resume && wasPlaying && currentPage() === pageAtOpen) {
     const a = audio();
     if (a) { try { a.currentTime = at; } catch {} a.play().catch(() => {}); }
   }
@@ -138,20 +188,23 @@ function boardPoints(b, onPick, signal) {
 
 const GAMES = {
   tidepool(level, ui) {
-    ui.say('退潮了！點一點潮池，找出小螃蟹、寄居蟹和貝殼。慢慢找，不會扣分。');
-    const stage = el('div', 'ci-stage'); ui.body.appendChild(stage);
+    ui.say('退潮了！這是故事第 5 頁的沙灘。點一點潮池的水紋，找出小螃蟹、寄居蟹和貝殼。慢慢找，不會扣分。');
+    const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/005.webp?v=2')";
+    ui.body.appendChild(stage);
     const items = [
-      ['🦀', '小螃蟹', '螃蟹橫著走，退潮時躲在潮池邊，漲潮再出來找食物。', '12%', '18%'],
-      ['🐚', '寄居蟹', '寄居蟹背著別人的殼當家，長大了就要換大一點的殼。', '62%', '52%'],
-      ['🦪', '貝殼', '貝殼是貝類的硬外殼，可以保護柔軟的身體。', '38%', '68%'],
+      ['小螃蟹', '螃蟹橫著走，退潮時躲在潮池邊，漲潮再出來找食物。', '12%', '18%'],
+      ['寄居蟹', '寄居蟹背著別人的殼當家，長大了就要換大一點的殼。', '62%', '52%'],
+      ['貝殼', '貝殼是貝類的硬外殼，可以保護柔軟的身體。', '38%', '68%'],
     ];
     let found = 0;
-    for (const [icon, name, fact, left, top] of items) {
-      const b = el('button', 'ci-creature', icon);
-      b.style.left = left; b.style.top = top; b.setAttribute('aria-label', '潮池生物');
+    for (const [name, fact, left, top] of items) {
+      const b = el('button', 'ci-ripple');
+      b.style.left = left; b.style.top = top; b.setAttribute('aria-label', '潮池水紋，點點看');
+      b.innerHTML = '<span class="ci-ripple-ring"></span><span class="ci-found-name"></span>';
       b.addEventListener('click', () => {
         if (b.classList.contains('found')) return;
-        b.classList.add('found'); found++; beep(520 + found * 120);
+        b.classList.add('found'); b.querySelector('.ci-found-name').textContent = name;
+        found++; sfx('drop');
         ui.say(`找到${name}！${fact}（${found}/3）`);
         if (found === 3) ui.done(level, '三種生物都找到了，你觀察得真仔細！');
       }, { signal: ui.signal });
@@ -159,81 +212,123 @@ const GAMES = {
     }
   },
   board(level, ui) {
-    ui.say('石棋盤背面好像刻著字。按住石板，往右拖開它。');
-    const stage = el('div', 'ci-stage night'); ui.body.appendChild(stage);
-    const reveal = el('div', 'ci-reveal', '「贏我一局，燈塔就亮」');
-    const slab = el('div', 'ci-slab', '🪨 神秘石棋盤 ←→ 拖我');
-    stage.append(reveal, slab);
-    let startX = null, done = false;
-    slab.addEventListener('pointerdown', e => { startX = e.clientX; slab.setPointerCapture(e.pointerId); }, { signal: ui.signal });
-    slab.addEventListener('pointermove', e => {
-      if (startX === null || done) return;
-      const dx = Math.max(0, e.clientX - startX);
-      slab.style.transform = `translateX(${dx}px)`;
-      if (dx > 130) {
-        done = true; slab.style.transform = 'translateX(78%)'; slab.style.opacity = '.25';
-        ui.done(level, '石板打開了！原來棋盤背面刻著挑戰的約定。');
+    ui.say('石棋盤漂在水上！按住撈網往左拖，先勾住棋盤，再把它勾到左邊岸邊。');
+    const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/015.webp?v=2')";
+    ui.body.appendChild(stage);
+    const shore = el('div', 'ci-shore', '岸邊');
+    const stone = el('div', 'ci-stoneboard');
+    stone.innerHTML = '<svg viewBox="0 0 100 100">' +
+      Array.from({length:9},(_,i)=>{const q=8+i*10.5;return `<line x1="${q}" y1="8" x2="${q}" y2="92" stroke="#3d4a52" stroke-width="1.4"/><line x1="8" y1="${q}" x2="92" y2="${q}" stroke="#3d4a52" stroke-width="1.4"/>`;}).join('') +
+      '<circle cx="50" cy="50" r="2.4" fill="#3d4a52"/></svg><small>石棋盤</small>';
+    const net = el('div', 'ci-net');
+    net.innerHTML = '<svg viewBox="0 0 100 140"><line x1="50" y1="0" x2="50" y2="62" stroke="#7a4a21" stroke-width="7" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="92" r="38" fill="rgba(190,230,240,.35)" stroke="#7a4a21" stroke-width="6"/>' +
+      '<path d="M18 78 Q50 96 82 78 M18 104 Q50 122 82 104 M34 60 Q42 92 34 124 M66 60 Q58 92 66 124" stroke="#d9eef5" stroke-width="2.4" fill="none"/></svg><small>撈網・拖我</small>';
+    stage.append(shore, stone, net);
+    let netX = 62, stoneX = 58, hooked = false, dragging = false, lastX = 0, done = false;
+    const place = () => { net.style.left = netX + '%'; stone.style.left = stoneX + '%'; };
+    place();
+    net.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; net.setPointerCapture(e.pointerId); sfx('splash'); }, { signal: ui.signal });
+    net.addEventListener('pointermove', e => {
+      if (!dragging || done) return;
+      const rect = stage.getBoundingClientRect();
+      const dx = (e.clientX - lastX) / rect.width * 100; lastX = e.clientX;
+      netX = Math.max(2, Math.min(82, netX + dx));
+      if (!hooked && Math.abs(netX - stoneX) < 9) { hooked = true; sfx('creak'); ui.say('勾住了！棋盤好重，慢慢往左邊岸邊拖。'); }
+      if (hooked) stoneX = Math.max(4, Math.min(80, stoneX + dx));
+      place();
+      if (hooked && stoneX <= 12) {
+        done = true; sfx('splash');
+        ui.done(level, '勾到岸邊了！小葵用兩隻手抱起棋盤——翻到下一頁，就能看到背面的小字。');
       }
     }, { signal: ui.signal });
-    slab.addEventListener('pointerup', () => {
-      if (!done) { slab.style.transform = ''; ui.say('再用力一點，往右拖超過一半試試。'); }
-      startX = null;
+    for (const ev of ['pointerup','pointercancel']) net.addEventListener(ev, () => {
+      dragging = false;
+      if (!done) ui.say(hooked ? '棋盤還在水上，繼續往左拖到岸邊。' : '撈網還沒勾住棋盤，把網圈移到棋盤上。');
     }, { signal: ui.signal });
   },
   'first-stone'(level, ui) {
-    ui.say('阿龜說：先看清楚再下。把第一顆黑棋下在棋盤右下角附近、離邊兩格的安全位置（交叉點上）。');
+    ui.say('阿龜說：先看清楚再下。故事裡小葵的第一手下在右下角附近——角落是圍棋常見的起手方向之一，因為兩邊有邊界，比較容易圍地；但沒有哪一格永遠最安全，要看整個棋盤。');
     const b = board(ui.body, [[2, 2, 'white'], [6, 2, 'white']]);
     boardPoints(b, (x, y) => {
       if (x === 6 && y === 6) {
         board(ui.body, []); ui.body.firstChild.remove();
         board(ui.body, [[2, 2, 'white'], [6, 2, 'white'], [6, 6, 'black', true]]);
-        ui.done(level, '落子成功！圍棋的棋子要下在格線的交叉點上，角落附近比較容易圍出地盤。');
+        sfx('stone'); ui.done(level, '落子成功！圍棋下在格線交叉點上。角落附近容易圍地，但高手會看全局，沒有固定最安全的一格。');
       } else {
         beep(300);
-        ui.say(x < 6 ? '再往右一點，靠近右下角。' : y < 6 ? '再往下一點。' : '太靠邊了，往左上退一格，離邊兩格最安全。');
+        ui.say(x < 6 ? '再往右一點，靠近右下角。' : y < 6 ? '再往下一點。' : '這裡太貼邊，空間小；往左上退一格，故事裡小葵下在那裡。');
       }
     }, ui.signal);
   },
   vortex(level, ui) {
-    ui.say('白棋排成漩渦！觀察水流：哪個位置最安全，不會被捲進中心？');
-    const stage = el('div', 'ci-stage night'); ui.body.appendChild(stage);
-    stage.appendChild(el('div', 'ci-vortex'));
+    ui.say('白棋排成潮汐漩渦！先觀察箭頭：水流繞著中心轉，邊緣的水往外退。哪個位置最安全？');
+    const note = el('p', 'ci-note', '※ 這是故事裡奇幻棋局的規則，不是真實水域的逃生指導。真實生活中遇到漩渦或離岸流，要大聲呼救、不要獨自下水。');
+    const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/035.webp?v=2')";
+    ui.body.append(stage, note);
+    // Observable flow: curved arrows showing rotation + outward flow at edge
+    const flow = el('div', 'ci-flow');
+    flow.innerHTML = `<svg viewBox="0 0 200 200" aria-label="水流方向箭頭">
+      <defs><marker id="ci-ah" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#bfe9ff"/></marker></defs>
+      <circle cx="100" cy="84" r="16" fill="rgba(10,40,80,.65)"/>
+      ${[30,52,74].map(r=>`<path d="M ${100-r} 84 A ${r} ${r} 0 0 1 ${100+r} 84" fill="none" stroke="#bfe9ff" stroke-width="4" marker-end="url(#ci-ah)"/>
+      <path d="M ${100+r} 84 A ${r} ${r} 0 0 1 ${100-r} 84" fill="none" stroke="#7fcbe0" stroke-width="4" marker-end="url(#ci-ah)"/>`).join('')}
+      <path d="M150 150 Q172 168 188 186" fill="none" stroke="#ffe08a" stroke-width="5" marker-end="url(#ci-ah)"/>
+      <text x="100" y="90" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">中心</text>
+      <text x="158" y="146" fill="#ffe08a" font-size="12" font-weight="700">邊緣往外退</text></svg>`;
+    stage.appendChild(flow);
     const spots = [
-      ['A', '42%', '34%', false, 'A 太靠近漩渦中心，越掙扎沉得越快。'],
+      ['A', '42%', '30%', false, 'A 太靠近漩渦中心，水流一直往裡捲。'],
       ['B', '76%', '70%', true, ''],
-      ['C', '8%', '70%', false, 'C 在逆流的地方，會一直跟浪打架，很費力氣。'],
+      ['C', '8%', '70%', false, 'C 在逆著水流的方向，會一直跟浪打架，很費力氣。'],
     ];
     for (const [label, left, top, ok, why] of spots) {
       const b = el('button', 'ci-marker', label);
       b.style.left = left; b.style.top = top;
       b.addEventListener('click', () => {
-        if (ok) ui.done(level, '選對了！順著漩渦邊緣退開，就不會被捲走——這就是潮汐陣的道理。');
-        else { beep(300); ui.say(why + ' 再觀察一次水流方向。'); }
+        if (ui.isDone(level)) return;
+        if (ok) { sfx('wave'); ui.done(level, '選對了！順著漩渦邊緣退開——這是奇幻棋局「潮汐陣」的道理。'); }
+        else { sfx('wave'); ui.say(why + ' 再看一次箭頭方向。'); }
       }, { signal: ui.signal });
       stage.appendChild(b);
     }
   },
   moon(level, ui) {
-    ui.say('拖動滑桿移動月亮，看看海水怎麼被月亮的引力拉高、退低。把漲潮和退潮都做出來。');
-    const wrap = el('div', 'ci-moonwrap'); ui.body.appendChild(wrap);
-    const moon = el('div', 'ci-moon', '🌙');
-    const sea = el('div', 'ci-sea'); const water = el('div', 'ci-water'); sea.appendChild(water);
+    ui.say('拖動滑桿讓月亮繞著地球走。地球兩側的海水被引力拉出「潮汐隆起」，觀測點轉進隆起就是漲潮，轉到隆起之間就是退潮。把漲潮和退潮都做出來。');
+    const note = el('p', 'ci-note', '※ 這是簡化模型：真實潮汐還受太陽、海岸形狀和海底地形影響，隆起不會這麼整齊。');
+    const wrap = el('div', 'ci-moonwrap'); ui.body.append(wrap, note);
+    const svgWrap = el('div', 'ci-earthwrap');
+    svgWrap.innerHTML = `<svg viewBox="0 0 320 240" role="img" aria-label="地球、月亮與潮汐隆起簡化模型">
+      <ellipse id="ciBulge" cx="160" cy="120" rx="86" ry="58" fill="rgba(80,170,230,.45)"/>
+      <circle cx="160" cy="120" r="52" fill="#2e7fc2"/>
+      <path d="M128 92 q22-16 38 2 q-8 18-26 16 q-18-2-12-18 M158 132 q26-6 32 14 q-14 16-30 6 q-10-10-2-20" fill="#57b06a"/>
+      <circle id="ciObserver" cx="212" cy="120" r="6" fill="#ffdf6b" stroke="#7a4a21" stroke-width="2"/>
+      <text x="160" y="124" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">地球</text>
+      <text x="218" y="108" fill="#ffdf6b" font-size="12" font-weight="700">觀測點（基隆港）</text>
+      <g id="ciMoonG"><circle r="17" fill="#f4ecd9"/><circle cx="-6" cy="-4" r="4" fill="#d8cdb2"/><circle cx="6" cy="6" r="3" fill="#d8cdb2"/>
+      <text y="34" text-anchor="middle" fill="#f4ecd9" font-size="12" font-weight="700">月亮</text></g>
+      <text x="160" y="228" text-anchor="middle" fill="#bfe9ff" font-size="12">藍色橢圓＝兩側潮汐隆起（簡化模型）</text></svg>`;
     const range = document.createElement('input');
-    range.type = 'range'; range.min = 0; range.max = 100; range.value = 50;
-    range.setAttribute('aria-label', '移動月亮');
-    wrap.append(moon, sea, range);
+    range.type = 'range'; range.min = 0; range.max = 360; range.value = 0;
+    range.setAttribute('aria-label', '移動月亮繞地球');
+    wrap.append(svgWrap, range);
+    const bulge = svgWrap.querySelector('#ciBulge');
+    const moonG = svgWrap.querySelector('#ciMoonG');
     let high = false, low = false;
     const update = () => {
-      const v = +range.value;
-      moon.style.transform = `translateX(${(v - 50) * 2.4}px)`;
-      const h = 25 + Math.abs(v - 50) * 1.3;
-      water.style.height = h + '%';
-      if (h > 82) high = true;
-      if (h < 34) low = true;
-      ui.say(h > 82 ? '漲潮！月亮引力把海水拉高，沙灘被淹起來了。'
-        : h < 34 ? '退潮！海水退回去，沙灘露出來，小螃蟹可以出來了。'
-        : '月亮慢慢移動，海水跟著升高或降低。基隆一天大約漲退兩次。');
-      if (high && low) ui.done(level, '實驗成功！月亮的引力拉著海水，這是真的科學；棋盤會浮起來，才是故事裡的奇幻。');
+      if (ui.isDone(level)) return;
+      const deg = +range.value, rad = deg * Math.PI / 180;
+      const mx = 160 + Math.cos(rad) * 128, my = 120 - Math.sin(rad) * 92;
+      moonG.setAttribute('transform', `translate(${mx} ${my})`);
+      bulge.setAttribute('transform', `rotate(${-deg} 160 120)`);
+      // Observer fixed at right (0deg): in bulge when moon near 0/180, between at 90/270
+      const align = Math.abs(Math.cos(rad));
+      if (align > 0.86) high = true;
+      if (align < 0.3) low = true;
+      ui.say(align > 0.86 ? '漲潮！觀測點在潮汐隆起裡，海水被拉高，沙灘被淹起來。'
+        : align < 0.3 ? '退潮！觀測點在兩個隆起之間，海水退回去，沙灘露出來。'
+        : '月亮慢慢繞，隆起跟著轉。地球自轉也會讓觀測點一天大約經過兩次隆起——基隆一天大約漲退兩次。');
+      if (high && low) { sfx('wave'); ui.done(level, '實驗成功！月亮引力拉出兩側隆起，這是真的科學（簡化模型）；棋盤會浮起來，才是故事裡的奇幻。'); }
     };
     range.addEventListener('input', update, { signal: ui.signal });
     update();
@@ -245,7 +340,7 @@ const GAMES = {
     let pos = 0, dir = 1, stopped = false;
     const tick = () => {
       if (!session || stopped) return;
-      pos += dir * 1.1;
+      pos += dir * ((localStorage.getItem('story-chess-mode')||'live')==='eco' ? 0.55 : 1.1);
       if (pos >= 100 || pos <= 0) dir *= -1;
       needle.style.left = `calc(${pos}% - 4px)`;
       session.raf = requestAnimationFrame(tick);
@@ -258,7 +353,7 @@ const GAMES = {
     const btn = el('button', 'ci-choice', '⚫ 落子');
     btn.addEventListener('click', () => {
       if (pos >= 38 && pos <= 62) {
-        stopped = true;
+        stopped = true; sfx('stone');
         ui.done(level, '時機抓得剛剛好！不搶、不衝，等對的時機，就是小葵學會的事。');
       } else { beep(300); ui.say(pos < 38 ? '太急了，海水還沒退好。再等一下。' : '等太久，時機過了。下一圈再試。'); }
     }, { signal: ui.signal });
@@ -277,7 +372,7 @@ const GAMES = {
         if (ok) {
           b.querySelectorAll('.ci-marker').forEach(n => n.remove());
           const s = el('div', 'ci-stone black glow');
-          s.style.left = '50%'; s.style.top = '50%'; b.appendChild(s);
+          s.style.left = '50%'; s.style.top = '50%'; b.appendChild(s); sfx('stone');
           ui.done(level, '喀！黑棋落在天元，像把一盞燈放到最黑的地方。阿龜愣住了……');
         } else { beep(300); ui.say(`${label} 不在正中央。天元在棋盤最中間、四面都是空的點。`); }
       }, { signal: ui.signal });
@@ -286,25 +381,31 @@ const GAMES = {
     ui.body.appendChild(row);
   },
   lighthouse(level, ui) {
-    ui.say('機關開了！按住按鈕，讓燈塔的燈慢慢亮起來，照出漁船回家的路。');
-    const stage = el('div', 'ci-stage night'); ui.body.appendChild(stage);
-    const tower = el('div', 'ci-lighthouse', '🗼');
-    const beam = el('div', 'ci-beam'); tower.appendChild(beam); stage.appendChild(tower);
+    ui.say('機關開了！按住按鈕（長按），讓燈塔的燈慢慢亮起來，照出漁船回家的路。');
+    const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/070.webp?v=2')";
+    ui.body.appendChild(stage);
+    const beam = el('div', 'ci-beam2');
+    const lamp = el('div', 'ci-lamp');
+    stage.append(beam, lamp);
     const row = el('div', 'ci-choice-row');
-    const btn = el('button', 'ci-choice', '✨ 按住點亮燈塔');
+    const btn = el('button', 'ci-choice ci-hold', '按住點亮燈塔');
     let timer = null, power = 0;
     const stop = () => { if (timer) clearInterval(timer); timer = null; };
-    btn.addEventListener('pointerdown', () => {
-      stop();
+    btn.addEventListener('contextmenu', e => e.preventDefault(), { signal: ui.signal });
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault(); stop(); sfx('wind');
+      try { btn.setPointerCapture(e.pointerId); } catch {}
       timer = setInterval(() => {
         power = Math.min(100, power + 4);
-        beam.style.borderLeftWidth = (power * 2.6) + 'px';
+        beam.style.opacity = power / 100;
+        beam.style.transform = `scaleX(${0.2 + power / 125})`;
+        lamp.style.opacity = 0.25 + power / 133;
         ui.say(power < 100 ? `燈光亮度 ${power}%……繼續按住！` : '');
         if (power >= 100) {
-          stop();
+          stop(); sfx('bell');
           ui.done(level, '燈塔亮了！金色光柱掃過海面，漁船找到回家的路了。你就是新的深海守護人！');
         }
-      }, 60);
+      }, (localStorage.getItem('story-chess-mode') || 'live') === 'eco' ? 110 : 60);
       if (session) session.timers.push(timer);
     }, { signal: ui.signal });
     for (const ev of ['pointerup', 'pointerleave', 'pointercancel'])
@@ -343,9 +444,8 @@ function openCollection() {
 
 // Re-inject the entry button whenever the reader re-renders a page.
 const target = $('paragraphs');
-if (target) new MutationObserver(() => {
-  if (!document.querySelector('.ci-entry')) injectEntry();
-}).observe(target, { childList: true });
-injectEntry();
+if (target) new MutationObserver(() => injectEntry()).observe(target, { childList: true });
+for (const ev of ['timeupdate','playing','pause','ended']) audio()?.addEventListener(ev, updateEntryCue);
+injectEntry(true);
 window.CHESS_INTERACT = { levels: LEVELS, openLevel, openCollection };
 })();
