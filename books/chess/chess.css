@@ -1,12 +1,18 @@
-/* 深海棋盤：版面由 reader-v2 共用閱讀器負責，這裡只管插圖與句子標示 */
+/* 深海棋盤：版面由 reader-v2 共用閱讀器負責，這裡只管插圖與句子標示。
+   插圖為每頁獨立圖（img/001.webp–080.webp）與封面 cover.webp，
+   一律 contain 完整顯示：不拉伸、不裁切、無 sprite 偏移。 */
 body.r-active[data-reader=chess] { --r-sky:#14335e; --r-tint:#f2bc6c; --r-page:#16283f; }
-#plateWrap { position:relative; width:100%; max-width:min(100%,52dvh); margin:auto;
+body.r-active[data-reader=chess] #plateWrap { position:relative; width:100%;
+  max-width:min(100%,52dvh); height:auto; max-height:none; margin:auto;
   aspect-ratio:1 / 1; border-radius:17px; overflow:hidden;
   box-shadow:0 10px 30px rgba(6,17,43,.35); background:#14335e; }
-.r-active #reader .jacket #plateWrap { max-width:min(100%,43dvh); aspect-ratio:2 / 3; }
-#plate { position:absolute; inset:0; background-size:contain; background-position:center; background-repeat:no-repeat; }
-#plateWrap #scene { position:absolute; inset:0; width:100%; height:100%;
-  display:block; pointer-events:none; }
+/* 封面 900x1125 = 4:5，完整顯示書名與人物 */
+body.r-active[data-reader=chess] #readerBody.jacket #plateWrap {
+  max-width:min(100%,43dvh); aspect-ratio:4 / 5; }
+body.r-active[data-reader=chess] #plate { position:absolute; inset:0;
+  background-size:contain; background-position:center; background-repeat:no-repeat; }
+body.r-active[data-reader=chess] #plateWrap #scene { position:absolute; inset:0;
+  width:100%; height:100%; display:block; pointer-events:none; }
 .r-active #reader .r-prose p.line { cursor:pointer; border-radius:10px;
   padding:.12em .35em; margin:0 -.35em .55em; transition:background .25s; }
 .r-active #reader .r-prose p.line:hover { background:rgba(242,188,108,.14); }
@@ -15,19 +21,3 @@ body.r-active[data-reader=chess] { --r-sky:#14335e; --r-tint:#f2bc6c; --r-page:#
 #listenModes[hidden] { display:none; }
 #listenModes { margin:0 auto 12px; max-width:1140px; }
 @media (max-width:720px) { #listenModes { margin-bottom:9px; } }
-body.r-active[data-reader=chess] #plateWrap { aspect-ratio:1 / 1 !important; }
-body.r-active[data-reader=chess] #plateWrap { height:auto !important; max-height:none !important; }
-body.r-active[data-reader=chess] .jacket #plateWrap { aspect-ratio:4 / 5 !important; }
-body.r-active[data-reader=chess] #readerBody.jacket #plateWrap { aspect-ratio:4 / 5 !important; }
-#plateWrap{cursor:pointer;-webkit-tap-highlight-color:transparent}
-#findBadge{position:absolute;left:10px;bottom:10px;z-index:5;background:rgba(10,25,50,.78);color:#ffe9b8;
- padding:6px 12px;border-radius:999px;font-size:14px;pointer-events:none;max-width:80%}
-.tap-fx{position:absolute;z-index:6;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
- border:3px solid #ffd76e;pointer-events:none;animation:tapRipple .8s ease-out forwards}
-.tap-fx.stone{background:radial-gradient(circle at 35% 30%,#fff,#222 65%);border-color:#fff}
-.tap-star{position:absolute;z-index:6;font-size:30px;color:#ffd76e;pointer-events:none;
- transform:translate(-50%,-50%);animation:tapStar 1s ease-out forwards;text-shadow:0 2px 8px #000}
-@keyframes tapRipple{from{transform:scale(.3);opacity:1}to{transform:scale(1.8);opacity:0}}
-@keyframes tapStar{0%{transform:translate(-50%,-50%) scale(.4) rotate(0);opacity:0}
- 30%{opacity:1}100%{transform:translate(-50%,-130%) scale(1.3) rotate(40deg);opacity:0}}
-body[data-chess-mode=still] .tap-fx,body[data-chess-mode=still] .tap-star{animation:none;opacity:.9}
