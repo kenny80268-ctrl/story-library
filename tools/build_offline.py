@@ -7,7 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'offline-library.json'
-READERS = ('index.html', 'guozi_s1_full_color.html', 'starcrew.html', 'island.html', 'dino.html', 'zero.html', 'guozi-s2.html', 'christmas-whale.html', 'dodgeball-s1.html')
+READERS = ('index.html', 'guozi_s1_full_color.html', 'starcrew.html', 'island.html', 'dino.html', 'zero.html', 'guozi-s2.html', 'christmas-whale.html', 'dodgeball-s1.html', 'chess.html')
 
 
 def assets():
@@ -41,6 +41,14 @@ def assets():
         path = src.split('?', 1)[0]
         if hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != audio[key]['sha']:
             raise ValueError('Inconsistent Dodgeball recording: ' + path)
+        paths.add(path)
+    # Chess: verify all published narration before adding the reader.
+    chess = json.loads((ROOT/'books/chess/audio/manifest.js').read_text().split('=',1)[1].strip().rstrip(';'))
+    paths.update(f'books/chess/{name}.webp' for name in ('cover','a1','a2','a3','a4','a5'))
+    for n in range(1,81):
+        path = f'books/chess/audio/{n:03}.mp3'
+        if hashlib.sha256((ROOT/path).read_bytes()).hexdigest() != chess[str(n)]:
+            raise ValueError('Inconsistent Chess recording: '+path)
         paths.add(path)
     # Only include the current teaser. Previous covers may still be in the repository.
     index = (ROOT / 'index.html').read_text(encoding='utf8')
