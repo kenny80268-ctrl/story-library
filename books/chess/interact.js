@@ -48,11 +48,25 @@ function sfx(kind){
 }
 const beep=(f)=>sfx(f&&f<400?'wave':'drop');
 const currentPage = () => window.storyIndex?.current() ?? (parseInt($('pageNum')?.value, 10) || 0);
+const autoOn = () => $('autoRead')?.getAttribute('aria-pressed') === 'true';
+// P0 auto-play gate + deferral (in-memory only, never persisted):
+// pendingGate = level id whose page finished narrating under auto-play and
+// is waiting for completion/deferral before auto-advance may continue.
+// deferredPass = level id granted a ONE-TIME pass by 稍後再挑戰 for this
+// visit; consumed when leaving the page, so re-arriving prompts again.
+// Deferral never writes an achievement.
+let pendingGate = null;
+let deferredPass = null;
 
 let entrySig = '';
 function injectEntry(force) {
   const page = currentPage();
-  const sig = page + '|' + LEVELS.filter(l => got[l.id]).length + '|' + (byPage[page]?.id || '');
+  // Leaving a page consumes its deferral pass and clears a stale gate,
+  // so coming back to an unfinished level prompts again.
+  if (deferredPass && byPage[page]?.id !== deferredPass) deferredPass = null;
+  if (pendingGate && byPage[page]?.id !== pendingGate) pendingGate = null;
+  const sig = page + '|' + LEVELS.filter(l => got[l.id]).length + '|' + (byPage[page]?.id || '')
+    + '|' + (deferredPass || '') + '|' + (pendingGate || '');
   if (!force && sig === entrySig && document.querySelector('.ci-bar')) return;
   entrySig = sig;
   document.querySelectorAll('.ci-entry,.ci-bar').forEach(e => e.remove());
@@ -89,8 +103,8 @@ function injectEntry(force) {
   host.before(bar);
   // Mist-style: bottom-right next becomes 挑戰/探索 on an unfinished level page.
   const next = $('next');
-  if (next && level && !got[level.id]) next.textContent = level.verb + ' ›';
-  else if (next && level && got[level.id]) next.textContent = '下一頁 →'; // done: restore paging
+  if (next && level && !got[level.id] && deferredPass !== level.id) next.textContent = level.verb + ' ›';
+  else if (next && level) next.textContent = '下一頁 →'; // done or deferred: restore paging
   updateEntryCue();
 }
 // Entry glows when narration reaches the relevant part of the page;
@@ -100,14 +114,16 @@ function updateEntryCue() {
   const cue = document.querySelector('.ci-cue');
   if (!btn) return;
   const a = audio();
-  const ready = !!(a && !a.paused && a.duration && a.currentTime / a.duration > 0.45);
+  const level = byPage[currentPage()];
+  const gated = !!(level && pendingGate === level.id && !got[level.id]);
+  const ready = gated || !!(a && !a.paused && a.duration && a.currentTime / a.duration > 0.45);
   btn.classList.toggle('ci-ready', ready);
-  if (cue) cue.hidden = !ready;
+  if (cue) { cue.hidden = !ready; cue.textContent = gated ? '朗讀完畢，先來挑戰這一關吧！' : '故事講到這裡了！'; }
 }
 // Intercept 下一頁 on unfinished level pages (capture, before reader handler).
 $('next')?.addEventListener('click', e => {
   const level = byPage[currentPage()];
-  if (level && !got[level.id] && !session) {
+  if (level && !got[level.id] && deferredPass !== level.id && !session) {
     e.preventDefault(); e.stopImmediatePropagation();
     openLevel(level);
   }
@@ -122,6 +138,7 @@ function openShell(title, eyebrow, level) {
   const wasPlaying = prev ? prev.wasPlaying : !!(a && !a.paused && !a.ended);
   const at = prev ? prev.at : (a ? a.currentTime : 0);
   const pageAtOpen = prev ? prev.pageAtOpen : currentPage();
+  const gate = !!(prev?.gate || (level && pendingGate === level.id));
   closeShell(false);
   if (a) a.pause();
   try { speechSynthesis.cancel(); } catch {}
@@ -134,11 +151,12 @@ function openShell(title, eyebrow, level) {
     <div class="ci-content"><div class="ci-body"></div><p class="ci-hint" role="status"></p>
     <div class="ci-actions"></div></div></div>`;
   document.body.appendChild(overlay);
-  session = { overlay, wasPlaying, at, pageAtOpen, doneIds: new Set(), ctrl: new AbortController(), raf: 0, timers: [] };
+  session = { overlay, wasPlaying, at, pageAtOpen, gate, level: level || prev?.level || null,
+    doneIds: new Set(), ctrl: new AbortController(), raf: 0, timers: [] };
   const body = overlay.querySelector('.ci-body');
   const hint = overlay.querySelector('.ci-hint');
   const actions = overlay.querySelector('.ci-actions');
-  overlay.querySelector('.ci-close').addEventListener('click', () => closeShell(true));
+  overlay.querySelector('.ci-close').addEventListener('click', () => level ? deferLevel(level) : closeShell(true));
   // Mist-style unified bottom row: 阿龜提示 / 重來 / 稍後再挑戰
   if (level) {
     const help = document.createElement('button');
@@ -149,7 +167,7 @@ function openShell(title, eyebrow, level) {
     restart.addEventListener('click', () => openLevel(level));
     const later = document.createElement('button');
     later.className = 'ci-btn'; later.textContent = '稍後再挑戰 ›';
-    later.addEventListener('click', () => closeShell(true));
+    later.addEventListener('click', () => deferLevel(level));
     actions.append(help, restart, later);
   } else {
     const later = document.createElement('button');
@@ -172,7 +190,7 @@ function openShell(title, eyebrow, level) {
       actions.replaceChildren();
       const back = document.createElement('button');
       back.className = 'ci-btn ci-gold primary'; back.textContent = '完成，回到故事';
-      back.addEventListener('click', () => closeShell(true));
+      back.addEventListener('click', () => finishLevel(level));
       const again = document.createElement('button');
       again.className = 'ci-btn'; again.textContent = '再挑戰一次';
       again.addEventListener('click', () => openLevel(level));
@@ -190,6 +208,50 @@ function closeShell(resume) {
     const a = audio();
     if (a) { try { a.currentTime = at; } catch {} a.play().catch(() => {}); }
   }
+}
+// Advance one page and keep narrating (auto-play continuation).
+function advanceAndPlay(fromPage) {
+  if (!window.storyIndex || currentPage() !== fromPage) return;
+  window.storyIndex.go(fromPage + 1);
+  const a = audio();
+  if (a) a.play().catch(() => {});
+}
+// Called by reader.js when a page's narration ends under auto-play.
+// Returns true to HOLD auto-advance on an unfinished level page (the page
+// has already played in full); false lets normal 連播 proceed.
+function holdAuto(page) {
+  const level = byPage[page];
+  if (!level || got[level.id]) return false; // no level / already done: normal 連播
+  if (deferredPass === level.id) { deferredPass = null; return false; } // deferred: 接續
+  pendingGate = level.id;
+  entrySig = ''; injectEntry(true); updateEntryCue();
+  const vs = $('voiceStatus');
+  if (vs) vs.textContent = `這一頁有互動關卡「${level.name}」，完成或點「稍後再挑戰」後會繼續連播。`;
+  return true;
+}
+// 稍後再挑戰: one-time pass for this visit only. No achievement, collection
+// stays unfinished, top entry stays available, re-arriving prompts again.
+// If narration already ended under auto-play (gate), 接續 immediately;
+// otherwise resume narration and the pass lets 連播/下一頁 through after.
+function deferLevel(level) {
+  const gate = session?.gate;
+  const pageAtOpen = session?.pageAtOpen ?? level.page;
+  deferredPass = level.id;
+  if (pendingGate === level.id) pendingGate = null;
+  closeShell(true); // resume narration if it was playing
+  entrySig = ''; injectEntry(true);
+  if (gate && autoOn()) advanceAndPlay(pageAtOpen);
+}
+// Completion close: if auto-play was held at the gate and is still on,
+// move to the next page and keep narrating; otherwise resume as before.
+function finishLevel(level) {
+  const gate = session?.gate;
+  const pageAtOpen = session?.pageAtOpen ?? level.page;
+  if (pendingGate === level.id) pendingGate = null;
+  if (deferredPass === level.id) deferredPass = null;
+  closeShell(!(gate && autoOn()));
+  entrySig = ''; injectEntry(true);
+  if (gate && autoOn()) advanceAndPlay(pageAtOpen);
 }
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
@@ -480,5 +542,6 @@ const target = $('paragraphs');
 if (target) new MutationObserver(() => injectEntry()).observe(target, { childList: true });
 for (const ev of ['timeupdate','playing','pause','ended']) audio()?.addEventListener(ev, updateEntryCue);
 injectEntry(true);
-window.CHESS_INTERACT = { levels: LEVELS, openLevel, openCollection };
+window.CHESS_INTERACT = { levels: LEVELS, openLevel, openCollection, holdAuto,
+  state: () => ({ pendingGate, deferredPass, got: { ...got } }) };
 })();

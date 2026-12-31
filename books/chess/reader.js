@@ -246,6 +246,10 @@ audio.addEventListener('timeupdate', highlight);
 audio.addEventListener('ended', () => {
   document.querySelectorAll('#paragraphs .line').forEach(el => el.classList.remove('speaking'));
   if (!page) { $('voiceStatus').textContent = '封面朗讀完畢'; return; }
+  // P0: auto-play must not skip an unfinished interaction level. The
+  // interact layer holds the advance (after this page has fully played)
+  // until the level is completed or deferred with 稍後再挑戰.
+  if (auto && page < total && window.CHESS_INTERACT?.holdAuto?.(page)) return;
   if (auto && page < total) { go(page + 1); play(); }
   else { fxState.started = false; fxState.line = -1; clearScene(); }
 });
