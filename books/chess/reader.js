@@ -29,6 +29,12 @@ const save = () => {
   localStorage.setItem(recordKey, JSON.stringify(state));
   localStorage.setItem('chess-page', String(page));
   localStorage.setItem('chess-visited', JSON.stringify(state.visited));
+  // Shelf/offline progress record: keep chess-v1 in sync (preserve answers).
+  try {
+    const rec = JSON.parse(localStorage.getItem('chess-v1') || '{}');
+    rec.page = page; rec.visited = state.visited; rec.answers = rec.answers || {};
+    localStorage.setItem('chess-v1', JSON.stringify(rec));
+  } catch {}
 };
 
 const audio = $('aiAudio');
@@ -121,18 +127,20 @@ function render() {
   }
   $('voiceStatus').textContent = '';
   const plate = $('plate');
-  // Independent per-page art (001-080): contain = whole picture, never
-  // stretched, never cropped, no neighbour-cell bleed from a sprite sheet.
+  // One standalone illustration per page (img/001.webp .. img/080.webp),
+  // shown whole with contain: no sprite offsets, no stretch, no crop.
   plate.style.backgroundSize = 'contain';
   plate.style.backgroundPosition = 'center';
+  plate.style.backgroundRepeat = 'no-repeat';
   if (!page) {
     plate.style.backgroundImage = "url('books/chess/cover.webp')";
     plate.setAttribute('aria-label', '深海棋盤封面，小葵與阿龜在石棋盤前');
   } else {
     plate.style.backgroundImage =
-      "url('books/chess/art/" + String(page).padStart(3, '0') + ".webp?v=2')";
+      "url('books/chess/img/" + String(page).padStart(3, '0') + ".webp')";
     plate.setAttribute('aria-label', data.title + '插圖');
   }
+  if (page < total) { const pre = new Image(); pre.src = 'books/chess/img/' + String(page + 1).padStart(3, '0') + '.webp'; }
   fxState.line = -1;
   fxState.lineProgress = 0;
   fxState.speaking = false;
@@ -231,7 +239,7 @@ function highlight() {
   const t = audio.currentTime;
   let active = -1;
   els.forEach((el, i) => {
-    const on = t >= times[i][0] && t < times[i][1]; // highlight in every mode; only canvas motion differs
+    const on = t >= times[i][0] && t < times[i][1];
     el.classList.toggle('speaking', on);
     if (on) active = i;
   });
