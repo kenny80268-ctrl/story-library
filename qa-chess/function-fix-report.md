@@ -12,4 +12,4 @@
 | 08 棋盤互動 | 未開發 | 依指示暫不開發。 |
 
 測試：JS 語法、chess_audio --validate（81軌）、draw400、本地 server 80圖/80音（封面音檔產生後81音）、離線清單重建、Pages 部署版本確認。
-未解決：實體 iPad Safari/主畫面未實測；封面音檔依賴 GitHub Actions Azure secret 執行結果。
+未解決：實體 iPad Safari/主畫面未實測；封面音檔已由 GitHub Actions 產生（000.mp3）。workflow 驗證步驟仍寫30軌（token 無 workflow scope 未能更新該檔），不影響產生。
