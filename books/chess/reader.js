@@ -8,16 +8,25 @@ const cuesAll = window.CHESS_CUES || [];
 const $ = id => document.getElementById(id);
 const total = book.pages.length;
 const cast = { kui: '小葵', gui: '阿龜' };
-let page = Math.min(total, Math.max(0, parseInt(localStorage.getItem('chess-page') || '0', 10) || 0));
+const recordKey = 'chess-v1';
+let savedRecord = {};
+try { savedRecord = JSON.parse(localStorage.getItem(recordKey) || '{}') || {}; } catch {}
+if (!savedRecord.page && localStorage.getItem('chess-page'))
+  savedRecord.page = parseInt(localStorage.getItem('chess-page'), 10) || 0;
+let page = Math.min(total, Math.max(0, Math.trunc(Number(savedRecord.page) || 0)));
 let auto = false;
 let textMode = false;
 let mode = localStorage.getItem('story-chess-mode') || 'live';
 if (!['still', 'live', 'eco'].includes(mode)) mode = 'live';
-let raf = 0, lastDraw = 0;
+let raf = 0, lastDraw = 0, animTime = 0, lastFrameAt = 0;
 const fxState = { line: -1, lineProgress: 0, speaking: false, started: false, burstAt: null, burstSeed: 1 };
-const state = { visited: [] };
-try { state.visited = JSON.parse(localStorage.getItem('chess-visited') || '[]'); } catch {}
+const state = savedRecord;
+if (!Array.isArray(state.visited)) {
+  try { state.visited = JSON.parse(localStorage.getItem('chess-visited') || '[]'); } catch { state.visited = []; }
+}
 const save = () => {
+  state.page = page;
+  localStorage.setItem(recordKey, JSON.stringify(state));
   localStorage.setItem('chess-page', String(page));
   localStorage.setItem('chess-visited', JSON.stringify(state.visited));
 };
@@ -64,8 +73,8 @@ function render() {
     box.append(p, facts, begin);
     $('vocabWords').replaceChildren();
     $('vocabBox').hidden = true;
-    audio.removeAttribute('src');
-    $('audioPlay').hidden = true;
+    audio.src = 'books/chess/audio/000.mp3';
+    $('audioPlay').hidden = false;
     $('autoRead').hidden = true;
     $('speak').hidden = true;
   } else {
@@ -127,7 +136,7 @@ function render() {
   fxState.line = -1;
   fxState.lineProgress = 0;
   fxState.speaking = false;
-  fxState.started = false; // nothing drawn until narration reaches a line
+  fxState.started = false; animTime = 0; lastFrameAt = 0; // nothing drawn until narration reaches a line
   renderMode();
   save();
   clearScene();
@@ -161,12 +170,14 @@ function clearScene() {
 }
 function loop(now) {
   raf = 0;
-  if (mode === 'still' || document.hidden) return;
-  if (!narrating()) return; // freeze on current frame
+  if (mode === 'still' || document.hidden) { lastFrameAt = 0; return; }
+  if (!narrating()) { lastFrameAt = 0; return; } // freeze; clock does not advance while paused
   raf = requestAnimationFrame(loop);
+  if (lastFrameAt) animTime += Math.min(0.1, (now - lastFrameAt) / 1000);
+  lastFrameAt = now;
   if (mode === 'eco' && now - lastDraw < 125) return;
   lastDraw = now;
-  drawScene(now / 1000);
+  drawScene(animTime);
 }
 function syncAnimation() {
   if (mode === 'still') { cancelAnimationFrame(raf); raf = 0; return; }
@@ -234,16 +245,23 @@ function highlight() {
 audio.addEventListener('timeupdate', highlight);
 audio.addEventListener('ended', () => {
   document.querySelectorAll('#paragraphs .line').forEach(el => el.classList.remove('speaking'));
+  if (!page) { $('voiceStatus').textContent = '封面朗讀完畢'; return; }
   if (auto && page < total) { go(page + 1); play(); }
   else { fxState.started = false; fxState.line = -1; clearScene(); }
 });
+function showDeviceFallback(msg) {
+  $('speak').hidden = false;
+  $('voiceStatus').textContent = msg || 'AI 配音載入失敗，可以改用裝置朗讀。';
+}
+audio.addEventListener('playing', () => { $('speak').hidden = true; });
 audio.addEventListener('error', () => {
-  if (page) $('voiceStatus').textContent = '這一頁的 AI 配音還沒生成，可以先用裝置朗讀。';
+  if (audio.hasAttribute('src')) showDeviceFallback(page ? '這一頁的 AI 配音載入失敗，可以先用裝置朗讀。' : '封面 AI 配音載入失敗，可以先用裝置朗讀。');
 });
 
 function play() {
-  audio.play().catch(() => {
-    $('voiceStatus').textContent = '這一頁的 AI 配音還沒生成，可以先用裝置朗讀。';
+  audio.play().catch(err => {
+    if (err && err.name === 'AbortError') return;
+    showDeviceFallback();
   });
 }
 function playFromLine(i) {
@@ -257,14 +275,18 @@ function playFromLine(i) {
 }
 // reader-v2 wraps this onclick for pause/resume; keep it as plain start.
 $('audioPlay').onclick = () => play();
-$('repeatPage').addEventListener('click', () => playFromLine(0));
+$('repeatPage').addEventListener('click', () => {
+  const start = () => { audio.currentTime = 0; play(); };
+  if (audio.readyState >= 1) start();
+  else { audio.addEventListener('loadedmetadata', start, { once: true }); audio.load(); }
+});
 for (const b of $('listenModes').querySelectorAll('[data-mode]')) {
   b.addEventListener('click', () => {
     mode = b.dataset.mode;
     localStorage.setItem('story-chess-mode', mode);
     renderMode();
     if (mode === 'still') clearScene();
-    else if (fxState.started) drawScene(performance.now() / 1000);
+    else if (fxState.started) drawScene(animTime);
     highlight();
     syncAnimation();
   });
@@ -288,7 +310,7 @@ function say(text) {
   speechSynthesis.speak(u);
 }
 $('speak').addEventListener('click', () => {
-  if (!page) return;
+  if (!page) { say(book.title + '。' + book.subtitle + '。颱風過後，基隆港漂來一塊石棋盤，上面刻著「贏我一局，燈塔就亮」。小葵要在三個夜晚裡，跟守塔的海龜阿龜下棋。8 章 80 頁，多角色配音。'); return; }
   const data = book.pages[page - 1];
   say(data.title + '。' + data.lines.map(l => l[1]).join(''));
 });
@@ -340,8 +362,12 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft' && page) go(page - 1);
 });
 $('full').addEventListener('click', () => {
-  if (document.fullscreenElement) document.exitFullscreen();
-  else document.documentElement.requestFullscreen().catch(() => {});
+  const el = document.documentElement;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+  else if (el.requestFullscreen) el.requestFullscreen().catch(() => { $('voiceStatus').textContent = '此模式無法全螢幕，可加入主畫面後開啟。'; });
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  else $('voiceStatus').textContent = window.navigator.standalone ? '已是主畫面全螢幕模式。' : 'iPad Safari 可用分享選單加入主畫面，開啟後即全螢幕。';
 });
 
 render();

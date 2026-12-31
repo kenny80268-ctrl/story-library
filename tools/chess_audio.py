@@ -35,11 +35,13 @@ manifest = out / "manifest.js"
 prefix = "window.CHESS_AUDIO = "
 saved = json.loads(manifest.read_text().strip().removeprefix(prefix).rstrip(";")) if manifest.is_file() else {}
 assert len(data["pages"]) == 80
+COVER_LINES = [("n", data["title"] + "。" + data["subtitle"] + "。"), ("n", "颱風過後，基隆港漂來一塊石棋盤，上面刻著「贏我一局，燈塔就亮」。小葵要在三個夜晚裡，跟守塔的海龜阿龜下棋。"), ("n", "8 章 80 頁，多角色配音。")]
 
 
 def plan():
-    for i, page in enumerate(data["pages"], 1):
-        lines = [("n", page["title"] + "。")] + page["lines"]
+    cover = {"title": "", "lines": COVER_LINES}
+    for i, page in enumerate([cover] + data["pages"]):
+        lines = ([("n", page["title"] + "。")] if page["title"] else []) + page["lines"]
         parts = []
         for role, text in lines:
             voice, rate, pitch = roles[role]
@@ -90,7 +92,7 @@ def render(body):
 if __name__ == "__main__":
     tracks = list(plan())
     print("Planned", len(tracks), "tracks for", len(roles), "roles", flush=True)
-    assert len(tracks) == 80
+    assert len(tracks) == 81
     if "--validate" in sys.argv:
         sys.exit(0)
     out.mkdir(exist_ok=True)

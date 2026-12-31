@@ -46,7 +46,7 @@ def assets():
     chess = json.loads((ROOT/'books/chess/audio/manifest.js').read_text().split('=',1)[1].strip().rstrip(';'))
     paths.add('books/chess/cover.webp')
     paths.update(f'books/chess/art/{n:03}.webp' for n in range(1,81))
-    for n in range(1,81):
+    for n in range(0 if (ROOT/'books/chess/audio/000.mp3').exists() else 1,81):
         path = f'books/chess/audio/{n:03}.mp3'
         # chess manifest hashes are SSML-body hashes (tools/chess_audio.py),
         # not MP3 file hashes; verify the recording itself is a real MP3.
