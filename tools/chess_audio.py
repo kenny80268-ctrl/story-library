@@ -49,7 +49,20 @@ READINGS = {
     '星期': ('期','ㄑㄧˊ'), '北斗': ('斗','ㄉㄡˇ'), '斗口': ('斗','ㄉㄡˇ'),
     '各數到': ('數','ㄕㄨˇ'), '只數各自': ('數','ㄕㄨˇ'),
 }
-def chess_ssml(text):
+# Scoped to the nine reviewed lines. Text on the book page does not change.
+PROOF_PRONUNCIATIONS = {
+    5:  [('背著殼搬家', '背', 'ㄅㄟ')],
+    7:  [('不看清楚才可怕', '不', 'ㄅㄨˊ'), ('看清楚才可怕', '看', 'ㄎㄢˋ')],
+    12: [('黏著細沙', '著', 'ㄓㄜ˙')],
+    14: [('卡著一點海藻', '卡', 'ㄎㄚˇ')],
+    21: [('布袋裡', '布', 'ㄅㄨˋ')],
+    28: [('先看清楚再下', '看', 'ㄎㄢˋ')],
+    35: [('可是我不衝', '衝', 'ㄔㄨㄥ')],
+    44: [('每天都會不一樣', '都', 'ㄉㄡ')],
+    45: [('都會先看', '都', 'ㄉㄡ')],
+}
+
+def chess_ssml(text, page=0):
     parts = annotate(text)
     for context, rule in READINGS.items():
         if context not in text:
@@ -60,6 +73,11 @@ def chess_ssml(text):
         if context in parts:
             tag = f'<phoneme alphabet="sapi" ph="{reading}">{char}</phoneme>'
             parts = parts.replace(context, context[:i] + tag + context[i+1:])
+    for phrase, char, reading in PROOF_PRONUNCIATIONS.get(page, []):
+        if phrase in text:
+            assert phrase in parts, (page, phrase)
+            tagged = f'<phoneme alphabet="sapi" ph="{reading}">{char}</phoneme>'
+            parts = parts.replace(phrase, phrase.replace(char, tagged, 1), 1)
     if '118' in parts:
         digit = '<phoneme alphabet="sapi" ph="ㄧ">一</phoneme>'
         digits = '<break time="240ms"/>'.join([digit, digit, '八'])
@@ -74,7 +92,7 @@ def plan():
         for role, text in lines:
             voice, rate, pitch = roles[role]
             text = text.replace("「", "").replace("」", "")
-            spoken = chess_ssml(text)
+            spoken = chess_ssml(text, i)
             parts.append(
                 f'<voice name="{voice}"><prosody rate="{rate}" pitch="{pitch}">{spoken}</prosody>'
                 '<break time="280ms"/></voice>'

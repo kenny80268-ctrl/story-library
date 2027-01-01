@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      CHESS_PROOF_PAGES: '6,7,11,12,13,19,21,23,24,26,30,31,34,36,37,38,39,40,41,44,45,48,49,51,52,53,54,56,59,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,80'
+      CHESS_PROOF_PAGES: '5,7,12,14,21,28,35,44,45'
     steps:
       - uses: actions/checkout@v4
       - name: Verify proof inputs
@@ -29,7 +29,7 @@ jobs:
           jobs=[(i,xml) for i,xml,h in c.plan() if c.saved.get(i)!=h]
           assert jobs and set(i for i,_ in jobs)<=set(os.environ["CHESS_PROOF_PAGES"].split(","))
           count=sum(len("".join(c.ElementTree.fromstring(xml).itertext())) for i,xml in jobs)
-          assert count<=4300 and len(jobs)<=45, (count,len(jobs))
+          assert count<=826 and len(jobs)<=9, (count,len(jobs))
           print('Changed pages and text characters',len(jobs),count)
           PY
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
@@ -66,6 +66,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add books/chess/audio books/chess/cues.js
           if ! git diff --cached --quiet; then
-            git commit -m "深海棋盤校樣｜保留未調整錄音，依語段量測重聽與反白"
+            git commit -m "深海棋盤二校｜更新指定九頁的配音與朗讀時間"
             git push origin HEAD:refs/heads/chess-proof-20270101
           fi
