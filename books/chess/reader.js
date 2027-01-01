@@ -119,7 +119,7 @@ function render() {
     $('audioPlay').hidden = false;
     $('autoRead').hidden = false;
     $('speak').hidden = true;
-    audio.src = 'books/chess/audio/' + String(page).padStart(3, '0') + '.mp3';
+    audio.src = 'books/chess/audio/' + String(page).padStart(3, '0') + '.mp3?v=' + (window.CHESS_AUDIO?.[page]?.slice(0,10) || '19');
   }
   $('voiceStatus').textContent = '';
   const plate = $('plate');
@@ -132,7 +132,7 @@ function render() {
     plate.setAttribute('aria-label', '深海棋盤封面，小葵與阿龜在石棋盤前');
   } else {
     plate.style.backgroundImage =
-      "url('books/chess/art/" + String(page).padStart(3, '0') + ".webp?v=6')";
+      "url('books/chess/art/" + String(page).padStart(3, '0') + ".webp?v=8')";
     plate.setAttribute('aria-label', data.title + '插圖');
   }
   fxState.line = -1;
@@ -149,7 +149,7 @@ function render() {
 // --- canvas scene: animates only while narrating (AI audio or device TTS) ---
 // still: never moves. eco: low frame rate while narrating. live: full effects
 // while narrating. Paused/stopped/idle: freeze on the current frame, no redraw.
-// Before playback starts the canvas stays empty: no object appears early.
+// Idle shows only the initial pose and the painted board.
 const canvas = $('scene');
 let scorePage = 0, scoreDraw = null;
 const ctx = canvas.getContext('2d');
@@ -160,7 +160,7 @@ function drawScene(t) {
   const r = canvas.getBoundingClientRect();
   if (!r.width) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  if (canvas.width !== Math.round(r.width * dpr)) {
+  if (canvas.width !== Math.round(r.width * dpr) || canvas.height !== Math.round(r.height * dpr)) {
     canvas.width = Math.round(r.width * dpr);
     canvas.height = Math.round(r.height * dpr);
   }
@@ -169,7 +169,7 @@ function drawScene(t) {
   // books): MP3 actual playback time is the only clock (device TTS falls
   // back to accumulated animTime). 200x200 score coordinates land on the
   // square illustration plate.
-  const clock = audio.hasAttribute('src') && audio.currentTime > 0 ? audio.currentTime : t;
+  const clock = ttsActive ? t : audio.currentTime;
   if (page >= 1 && window.chessScore) {
     if (scorePage !== page) {
       scorePage = page;
@@ -180,8 +180,9 @@ function drawScene(t) {
   }
 }
 function clearScene() {
-  const r = canvas.getBoundingClientRect();
-  if (r.width) ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // The grid and existing stones belong to the illustration, including in still mode.
+  if(canvas.width!==800||canvas.height!==800)canvas.width=canvas.height=800;
+  window.chessRest(canvas,page,mode!=='live');
 }
 function loop(now) {
   raf = 0;
@@ -201,7 +202,7 @@ function syncAnimation() {
 for (const ev of ['playing']) audio.addEventListener(ev, () => { audioAdvancing = true; syncAnimation(); });
 for (const ev of ['pause', 'ended', 'waiting', 'stalled', 'error'])
   audio.addEventListener(ev, () => { audioAdvancing = false; fxState.speaking = false;
-    if (ev === 'pause' && mode === 'live' && fxState.started) drawScene(animTime); // freeze exact MP3 frame
+    if (ev === 'pause' && mode === 'live' && fxState.started && !ttsActive) drawScene(animTime); // freeze exact MP3 frame
     syncAnimation(); });
 audio.addEventListener('seeked', () => { highlight();
   if (mode === 'live' && audio.currentTime > 0) drawScene(animTime); else clearScene(); });
@@ -269,7 +270,11 @@ audio.addEventListener('ended', () => {
   // until the level is completed or deferred with 稍後再挑戰.
   if (auto && page < total && window.CHESS_INTERACT?.holdAuto?.(page)) return;
   if (auto && page < total) { go(page + 1); play(); }
-  else { fxState.started = false; fxState.line = -1; clearScene(); }
+  else {
+    // Keep the position at the end of a demonstrated move until the reader leaves.
+    fxState.started = false; fxState.line = -1;
+    if(mode === 'live') drawScene(animTime); else clearScene();
+  }
 });
 function showDeviceFallback(msg) {
   $('speak').hidden = false;
@@ -281,15 +286,19 @@ audio.addEventListener('error', () => {
 });
 
 function play() {
+  if(ttsActive){speechSynthesis.cancel();ttsActive=false;}
   audio.play().catch(err => {
     if (err && err.name === 'AbortError') return;
     showDeviceFallback();
   });
 }
+let pendingPlay = 0;
 function playFromLine(i) {
+  const request = ++pendingPlay;
   const start = () => {
+    if(request !== pendingPlay) return;
     const times = lineTimes();
-    if (times && times[i]) audio.currentTime = times[i][0] + 0.01;
+    if (times && times[i]) audio.currentTime = Math.max(0, times[i][0] - 0.065);
     play();
   };
   if (audio.readyState >= 1) start();
@@ -298,7 +307,8 @@ function playFromLine(i) {
 // reader-v2 wraps this onclick for pause/resume; keep it as plain start.
 $('audioPlay').onclick = () => play();
 $('repeatPage').addEventListener('click', () => {
-  const start = () => { audio.currentTime = 0; play(); };
+  const request = ++pendingPlay;
+  const start = () => { if(request !== pendingPlay) return; audio.currentTime = 0; clearScene(); play(); };
   if (audio.readyState >= 1) start();
   else { audio.addEventListener('loadedmetadata', start, { once: true }); audio.load(); }
 });
@@ -308,7 +318,8 @@ for (const b of $('listenModes').querySelectorAll('[data-mode]')) {
     localStorage.setItem('story-chess-mode', mode);
     renderMode();
     if (mode !== 'live') clearScene();
-    else if (fxState.started && audio.currentTime > 0) drawScene(animTime);
+    else if (audio.currentTime > 0 || ttsActive) drawScene(animTime);
+    else clearScene();
     highlight();
     syncAnimation();
   });
@@ -319,11 +330,12 @@ $('autoRead').addEventListener('click', e => {
 });
 
 // --- device TTS fallback ---
-function say(text) {
+function say(text,fullPage=false) {
+  ++pendingPlay; audio.pause();
   speechSynthesis.cancel();
   ttsActive = false;
-  const u = new SpeechSynthesisUtterance(text);
-  u.onstart = () => { ttsActive = true; syncAnimation(); };
+  const u = new SpeechSynthesisUtterance(text.replace(/118/g, '一、一、八'));
+  u.onstart = () => { if(fullPage){animTime=0; lastFrameAt=0; ttsActive=true; syncAnimation();} };
   u.onend = u.onerror = () => { ttsActive = false; syncAnimation(); };
   u.lang = 'zh-TW';
   const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.replace('_', '-').startsWith('zh-TW'));
@@ -334,7 +346,7 @@ function say(text) {
 $('speak').addEventListener('click', () => {
   if (!page) { say(book.title + '。' + book.subtitle + '。颱風過後，基隆港漂來一塊石棋盤，上面刻著「贏我一局，燈塔就亮」。小葵要在三個夜晚裡，跟守塔的海龜阿龜下棋。8 章 80 頁，多角色配音。'); return; }
   const data = book.pages[page - 1];
-  say(data.title + '。' + data.lines.map(l => l[1]).join(''));
+  say(data.title + '。' + data.lines.map(l => l[1]).join(''),true);
 });
 $('selectedSpeak').addEventListener('click', () => {
   const selection = window.ReaderUI?.selection() || window.getSelection()?.toString().trim();
@@ -342,9 +354,9 @@ $('selectedSpeak').addEventListener('click', () => {
   else $('voiceStatus').textContent = '先長按或拖曳選取想聽的文字。';
 });
 $('stop').addEventListener('click', () => {
-  speechSynthesis.cancel(); ttsActive = false; audio.pause();
+  ++pendingPlay; speechSynthesis.cancel(); ttsActive = false; audio.pause();
   fxState.started = false; fxState.line = -1; fxState.speaking = false;
-  clearScene(); syncAnimation();
+  audio.currentTime=0; animTime=0; highlight(); clearScene(); syncAnimation();
 });
 $('wordSpeak').addEventListener('click', () => say($('wordTitle').textContent));
 $('closeWord').addEventListener('click', () => $('wordDialog').close());
@@ -355,6 +367,7 @@ $('close').addEventListener('click', () => $('modal').close());
 
 // --- navigation ---
 function go(p) {
+  ++pendingPlay;
   page = Math.min(total, Math.max(0, p));
   speechSynthesis.cancel();
   ttsActive = false;
@@ -379,7 +392,8 @@ $('go').addEventListener('click', () => {
 $('pageNum').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
 $('viewMode').addEventListener('click', () => { textMode = !textMode; renderMode(); });
 document.addEventListener('keydown', e => {
-  if (e.target.matches('input,select,textarea')) return;
+  if (e.defaultPrevented || document.querySelector('.ci-overlay, dialog[open]') ||
+      e.target.closest('input,select,textarea,[contenteditable=true]')) return;
   if (e.key === 'ArrowRight') $('next').click();
   if (e.key === 'ArrowLeft' && page) go(page - 1);
 });

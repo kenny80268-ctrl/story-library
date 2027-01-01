@@ -8,7 +8,7 @@ const KEY = 'chess-achievements-v1';
 const LEVELS = [
   { id:'tidepool', verb:'探索', tip:'阿龜：退潮的潮池像小鏡子，水紋最密的地方常有小生物躲著。', page:5, icon:'🦀', name:'潮間帶探索', badge:'潮間帶探索家' },
   { id:'board', verb:'探索', tip:'阿龜：撈網先勾住棋盤邊邊，再慢慢往岸邊拖，不要硬拉。', page:15, icon:'🥅', name:'打撈神秘棋盤', badge:'神秘棋盤發現者' },
-  { id:'first-stone', verb:'挑戰', tip:'阿龜：先看整個棋盤。角落容易圍地，但沒有永遠最安全的一格。', page:28, icon:'⚫', name:'第一顆神秘棋子', badge:'第一手棋手' },
+  { id:'first-stone', verb:'挑戰', tip:'阿龜：從右邊數到第三條直線，再從下邊數到第三條橫線。找找看它們在哪裡相交。', page:28, icon:'⚫', name:'第一顆神秘棋子', badge:'第一手棋手' },
   { id:'vortex', verb:'挑戰', tip:'阿龜：這是奇幻棋局的潮汐陣。看箭頭，中心往裡捲，邊緣的水往外退；真實水域不要照做，要找大人幫忙。', page:35, icon:'🌀', name:'潮汐漩渦挑戰', badge:'漩渦觀察者' },
   { id:'moon', verb:'探索', tip:'阿龜：黃色小點是觀測點。地球自轉會帶著它進出潮汐隆起：進隆起是高潮，在隆起之間是低潮。', page:44, icon:'🌙', name:'月亮與潮汐實驗室', badge:'潮汐小科學家' },
   { id:'wait', verb:'挑戰', tip:'阿龜：先看紀錄，高潮和低潮會輪流來；找出規律，再預測下一次。', page:54, icon:'⏳', name:'第二局，學會等待', badge:'等待的高手' },
@@ -150,9 +150,17 @@ function openShell(title, eyebrow, level) {
     <button class="ci-btn ci-close" aria-label="關閉互動視窗">✕</button></div>
     <div class="ci-content"><div class="ci-body"></div><p class="ci-hint" role="status"></p>
     <div class="ci-actions"></div></div></div>`;
+  const origin = prev?.origin || document.activeElement;
   document.body.appendChild(overlay);
-  session = { overlay, wasPlaying, at, pageAtOpen, gate, level: level || prev?.level || null,
+  const masked = Array.from(document.querySelectorAll('#reader:not([inert]), header.top:not([inert])'));
+  masked.forEach(node => node.inert = true);
+  overlay.querySelector('.ci-close').focus({ preventScroll:true });
+  session = { overlay, masked, origin, wasPlaying, at, pageAtOpen, gate, level: level || prev?.level || null,
     doneIds: new Set(), ctrl: new AbortController(), raf: 0, timers: [] };
+  overlay.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); overlay.querySelector('.ci-close').click(); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.stopPropagation();
+  }, {signal: session.ctrl.signal});
   const body = overlay.querySelector('.ci-body');
   const hint = overlay.querySelector('.ci-hint');
   const actions = overlay.querySelector('.ci-actions');
@@ -200,10 +208,12 @@ function openShell(title, eyebrow, level) {
 }
 function closeShell(resume) {
   if (!session) return;
-  const { overlay, wasPlaying, at, pageAtOpen, ctrl, raf, timers } = session;
+  const { overlay, masked, origin, wasPlaying, at, pageAtOpen, ctrl, raf, timers } = session;
   session = null;
   ctrl.abort(); cancelAnimationFrame(raf); timers.forEach(clearInterval);
   overlay.remove();
+  masked.forEach(node => node.inert = false);
+  if (origin?.isConnected) origin.focus?.({preventScroll:true});
   if (resume && wasPlaying && currentPage() === pageAtOpen) {
     const a = audio();
     if (a) { try { a.currentTime = at; } catch {} a.play().catch(() => {}); }
@@ -272,6 +282,13 @@ function board(body, stones = []) {
   body.appendChild(b);
   return b;
 }
+function showBoard(stage,n){
+  const cv=el('canvas','ci-underlay');
+  cv.setAttribute('aria-hidden','true');
+  cv.width=cv.height=800;
+  window.chessRest(cv,n);
+  stage.appendChild(cv);
+}
 function boardPoints(b, onPick, signal) {
   for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
     const p = el('button', 'ci-point');
@@ -284,8 +301,8 @@ function boardPoints(b, onPick, signal) {
 
 const GAMES = {
   tidepool(level, ui) {
-    ui.say('退潮了！這是故事第 5 頁的沙灘。圖裡藏著三隻小螃蟹，點一點白色水紋圈找找看。慢慢找，不會扣分。');
-    const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/005.webp?v=2')";
+    ui.say('退潮了！這是故事第 5 頁的沙灘。找出三個白色水紋圈裡的小螃蟹，各點一下。慢慢找，不會扣分。');
+    const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/005.webp?v=8')";
     stage.dataset.ar = 'square';
     ui.body.appendChild(stage);
     // Hotspot centres measured on art/005.webp itself (398x394), as % of the
@@ -308,16 +325,17 @@ const GAMES = {
         b.classList.add('found'); b.querySelector('.ci-found-name').textContent = name;
         found++; sfx('drop');
         ui.say(`找到${name}！${fact}（${found}/3）`);
-        if (found === 3) ui.done(level, '三隻小螃蟹都找到了，你觀察得真仔細！');
+        if (found === 3) ui.done(level, '三個白圈裡的小螃蟹都找到了，你觀察得真仔細！');
       }, { signal: ui.signal });
       stage.appendChild(b);
     }
   },
   board(level, ui) {
     ui.say('石棋盤漂在水上！按住撈網往左拖，先勾住棋盤，再把它勾到左邊的岸邊區。也可以點撈網後用 ← 鍵慢慢拉。');
-    const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/015.webp?v=2')";
+    const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/015.webp?v=8')";
     stage.dataset.ar = 'square';
     ui.body.appendChild(stage);
+    stage.classList.add('ci-retrieval');
     const shore = el('div', 'ci-shore', '岸邊區');
     const stone = el('div', 'ci-stoneboard');
     stone.innerHTML = '<svg viewBox="0 0 100 100">' +
@@ -335,7 +353,7 @@ const GAMES = {
     // (centre <= 26%, its left edge well inside), so children never have
     // to drag to the very edge of the screen.
     const SHORE_X = 26, HOOK_R = 16;
-    let netX = 66, stoneX = 58, hooked = false, dragging = false, done = false, grabDX = 0, hookDX = 0;
+    let netX = 75, stoneX = 58, hooked = false, dragging = false, done = false, grabDX = 0, hookDX = 0;
     const place = () => { net.style.left = netX + '%'; stone.style.left = stoneX + '%';
       stone.classList.toggle('hooked', hooked); };
     place();
@@ -378,6 +396,7 @@ const GAMES = {
       if (!dragging) return; dragging = false;
       if (!done) ui.say(hooked ? '棋盤還在水上，再按住撈網往左拖進岸邊區。' : '撈網還沒勾住棋盤，把網圈移到棋盤上。');
     }, { signal: ui.signal });
+    net.focus({preventScroll:true});
     net.addEventListener('keydown', e => {
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
@@ -386,9 +405,9 @@ const GAMES = {
     }, { signal: ui.signal });
   },
   'first-stone'(level, ui) {
-    ui.say('阿龜說：先看清楚再下。這是 9 路練習盤（正式比賽常用 19 路）。故事裡小葵的第一手下在右下角附近——點一點交叉點，找找看。');
+    ui.say('阿龜說：先看清楚再下。這是 9 路練習盤（正式比賽常用 19 路）。試試小葵的第一手！從右邊和下邊各數第三條線，點一下它們的交叉點。');
     const note = el('p', 'ci-note', '圍棋小知識：這一關用 9 路練習盤，正式比賽常用 19 路盤。棋子下在格線的交叉點上。角落有兩邊棋盤邊界幫忙，通常用比較少的棋子就能圍地，所以開局常先下角、再下邊；但沒有哪一格永遠最安全，還是要看整個棋盤。');
-    const b = board(ui.body, [[2, 2, 'white'], [6, 2, 'white']]);
+    const b = board(ui.body);
     ui.body.appendChild(note);
     let placed = false;
     boardPoints(b, (x, y) => {
@@ -402,31 +421,34 @@ const GAMES = {
         const st = el('div', 'ci-stone black glow');
         st.style.left = (6 + 6 * 11) + '%'; st.style.top = (6 + 6 * 11) + '%';
         b.appendChild(st);
-        sfx('stone'); ui.done(level, '落子成功！這是右下角附近、離兩邊各三條線的位置。角落容易圍地，但高手會看全局，沒有固定最安全的一格。');
+        sfx('stone'); ui.done(level, '落子成功！這就是右起第三條線和下起第三條線相交的位置。角落容易圍地，但高手會看全局，沒有固定最安全的一格。');
       } else {
         beep(300);
-        ui.say(x < 6 ? '再往右一點，靠近右下角。' : y < 6 ? '再往下一點，靠近右下角。' : '這裡太貼邊，圍地的空間小；往左上退一格，故事裡小葵下在那裡。');
+        const moves = [];
+        if (x !== 6) moves.push('往'+(x<6?'右':'左')+Math.abs(6-x)+'格');
+        if (y !== 6) moves.push('往'+(y<6?'下':'上')+Math.abs(6-y)+'格');
+        ui.say('從剛剛點的地方'+moves.join('，再')+'。從右、從下數都要是第三條線喔。');
       }
     }, ui.signal);
   },
   vortex(level, ui) {
-    ui.say('白棋排成潮汐漩渦！先看下方水面的箭頭：水流繞著中心轉，邊緣的水往外退。哪個位置最安全？');
+    ui.say('這是棋盤上的奇幻漩渦。看箭頭，哪個位置能讓黑棋避開往裡捲的白棋？');
     const note = el('p', 'ci-note', '※ 這是故事裡奇幻棋局「潮汐陣」的規則，不是真實水域的逃生指導。真實生活中遇到漩渦、離岸流或大浪，不要下水，也不要照棋局的方法做；要離開水邊、大聲呼救，找大人或救生員幫忙。');
-    const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/035.webp?v=2')";
+    const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/035.webp?v=8')";
     stage.dataset.ar = 'square';
+    showBoard(stage,35);
     ui.body.append(stage, note);
     // Flow diagram sits low over the board/water (centre ~50%,80%), well
     // below the faces in art/035.webp (girl ~42,33; turtle ~68,46), and
     // A/B/C markers are all in the lower water band, so nothing covers a face.
     const flow = el('div', 'ci-flow');
     flow.innerHTML = `<svg viewBox="0 0 200 120" aria-label="水流方向箭頭">
-      <defs><marker id="ci-ah" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#bfe9ff"/></marker></defs>
+      <defs><marker id="ci-ah" viewBox="0 0 7 7" markerWidth="4" markerHeight="4" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#bfe9ff"/></marker></defs>
       <ellipse cx="86" cy="58" rx="17" ry="13" fill="rgba(10,40,80,.7)"/>
       ${[30,50].map(r=>`<path d="M ${86-r} 58 A ${r} ${r*0.72} 0 0 1 ${86+r} 58" fill="none" stroke="#bfe9ff" stroke-width="4" marker-end="url(#ci-ah)"/>
       <path d="M ${86+r} 58 A ${r} ${r*0.72} 0 0 1 ${86-r} 58" fill="none" stroke="#7fcbe0" stroke-width="4" marker-end="url(#ci-ah)"/>`).join('')}
-      <path d="M140 84 Q164 96 184 108" fill="none" stroke="#ffe08a" stroke-width="5" marker-end="url(#ci-ah)"/>
-      <text x="86" y="63" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">中心</text>
-      <text x="128" y="78" fill="#ffe08a" font-size="12" font-weight="700">邊緣往外退</text></svg>`;
+      <path d="M135 74 Q153 77 174 81" fill="none" stroke="#ffe08a" stroke-width="5" marker-end="url(#ci-ah)"/>
+</svg>`;
     stage.appendChild(flow);
     const spots = [
       ['A', '43%', '80%', false, 'A 太靠近漩渦中心，水流一直往裡捲。'],
@@ -486,17 +508,17 @@ const GAMES = {
       const align = Math.abs(Math.cos(rad));
       if (align > 0.86) {
         if (!high) { high = true; checks.querySelector('[data-k="high"]').textContent = '☑ 看見高潮'; }
-        status.textContent = '🌊 高潮（漲潮）：觀測點在隆起裡，海水高，沙灘變小。';
+        status.textContent = '🌊 高潮是水位漲到最高的時刻。';
         ui.say('高潮！觀測點進到潮汐隆起，海水被拉高，沙灘被淹起來。' + (low ? '' : '再拖到低潮看看。'));
       } else if (align < 0.3) {
         if (!low) { low = true; checks.querySelector('[data-k="low"]').textContent = '☑ 看見低潮'; }
-        status.textContent = '🏖️ 低潮（退潮）：觀測點在兩個隆起之間，海水低，沙灘露出來。';
+        status.textContent = '🏖️ 低潮是水位退到最低的時刻。';
         ui.say('低潮！觀測點在兩個隆起之間，海水退回去，沙灘露出來，小螃蟹的家也露出來了。' + (high ? '' : '再拖到高潮看看。'));
       } else {
-        status.textContent = '海水正在漲或退……繼續拖動月亮。';
+        status.textContent = '水位上升的過程叫漲潮，下降的過程叫退潮。';
         ui.say('月亮方向改變，隆起跟著轉。地球自轉也會帶著觀測點，一天大約經過兩次隆起。');
       }
-      if (high && low) { sfx('wave'); ui.done(level, '實驗成功！月亮引力拉出兩側隆起，這是真的科學（簡化模型）；棋盤會浮起來，才是故事裡的奇幻。'); }
+      if (high && low) { sfx('wave'); ui.done(level, '水位上升叫漲潮，漲到最高時是高潮。水位下降叫退潮，退到最低時是低潮。這是簡化模型。'); }
     };
     range.addEventListener('input', () => { touched = true; update(); }, { signal: ui.signal });
     update(); // draw starting position only; nothing counts until the child drags
@@ -505,20 +527,20 @@ const GAMES = {
     // Education goal: read a tide record, spot the high/low pattern and
     // predict what comes next. No timer, no reflexes.
     ui.say('第二局要學會等待，也要學會看規律。下面是小葵抄的潮汐紀錄（簡化時間）：高潮和低潮輪流出現。看完紀錄，回答兩個預測問題。');
-    const note = el('p', 'ci-note', '※ 這是簡化的規律練習。真實潮汐每天的時間會慢慢往後移（大約 50 分鐘），每個港口也不一樣，出海或去海邊前要查當地潮汐表。');
+    const note = el('p', 'ci-note', '※ 這兩題使用簡化的時間。實際潮汐因日期和港口而異，請查當地潮汐表。');
     const rounds = [
       { record: [['早上 6:00', '高潮', 92], ['中午 12:00', '低潮', 18], ['傍晚 6:00', '高潮', 92], ['半夜 12:00', '低潮', 18]],
         q: '照這個規律，下一次高潮大約是什麼時候？',
         options: [['半夜 3:00', false, '半夜 12:00 是低潮，海水要慢慢漲回來，不會馬上變高潮。'],
                   ['早上 6:00 左右', true, ''],
                   ['中午 12:00', false, '中午 12:00 在紀錄裡是低潮。先看高、低、高、低的順序。']],
-        why: '答對了！高潮→低潮→高潮→低潮，下一個就是高潮，大約早上 6:00。高潮和下一次高潮大約相隔 12 小時。' },
+        why: '答對了！高潮→低潮→高潮→低潮，下一個就是高潮，大約早上 6:00。這份練習表的兩次高潮相隔 12 小時。' },
       { record: [['早上 7:30', '高潮', 92], ['下午 1:30', '低潮', 18], ['晚上 7:30', '高潮', 92]],
         q: '換一天的紀錄：晚上 7:30 高潮之後，下一次低潮大約是什麼時候？',
         options: [['晚上 10:30', false, '太快了。紀錄裡高潮到低潮大約隔 6 小時，再算算看。'],
                   ['半夜 1:30 左右', true, ''],
                   ['早上 7:30', false, '早上 7:30 是下一次高潮的時間，不是低潮。']],
-        why: '答對了！高潮之後大約 6 小時是低潮：晚上 7:30 加 6 小時，就是半夜 1:30 左右。先觀察、找規律，就不用跟浪打架。' },
+        why: '答對了！在這份練習表裡，晚上 7:30 加 6 小時，就是隔天凌晨 1:30。真實潮汐要查當地潮汐表。' },
     ];
     let round = 0;
     const render = () => {
@@ -574,17 +596,15 @@ const GAMES = {
   },
   lighthouse(level, ui) {
     ui.say('機關開了！按住按鈕（長按，不要放），看著進度條和光束慢慢亮起來，照出漁船回家的路。放開也沒關係，亮度會留著，再按住繼續。');
-    const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/070.webp?v=2')";
-    stage.dataset.ar = 'portrait';
+    const stage = el('div', 'ci-stage ci-art'); stage.style.backgroundImage = "url('books/chess/art/070.webp?v=8')";
+    stage.dataset.ar = 'square';
+    showBoard(stage,70);
     ui.body.appendChild(stage);
-    // Lamp room measured on art/070.webp (395x492) at ~(84%,11%); the beam
-    // in the picture sweeps left and slightly down to the left edge. The
-    // SVG overlay uses the same 100x124 coordinate space as the picture,
-    // so the beam stays attached to the lamp at every stage size.
+    // The lamp and end of the beam share the source illustration's square frame.
     const beam = el('div', 'ci-beamwrap');
-    beam.innerHTML = `<svg viewBox="0 0 100 124" preserveAspectRatio="none" aria-hidden="true">
-      <polygon class="ci-beam-poly soft" points="84,14 0,34 0,58"/>
-      <polygon class="ci-beam-poly" points="84,14 0,40 0,52"/></svg>`;
+    beam.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <polygon class="ci-beam-poly soft" points="83.1,8.6 44,40 51,45"/>
+      <polygon class="ci-beam-poly" points="83.1,8.6 46,40.8 50,44"/></svg>`;
     const lamp = el('div', 'ci-lamp');
     stage.append(beam, lamp);
     const progress = el('div', 'ci-progress');
@@ -600,9 +620,9 @@ const GAMES = {
     btn.setAttribute('aria-label', '按住點亮燈塔，也可以按住空白鍵');
     let timer = null, power = 0;
     const render = () => {
-      beam.style.opacity = String(0.12 + power / 100 * 0.88);
-      beam.style.transform = `scaleX(${0.25 + power / 100 * 0.75})`;
-      lamp.style.opacity = String(0.3 + power / 100 * 0.7);
+      beam.style.opacity = String(power / 100);
+      beam.style.transform = `scaleX(${0.65 + power / 100 * 0.35})`;
+      lamp.style.opacity = String(power / 100);
       lamp.style.transform = `translate(-50%,-50%) scale(${0.7 + power / 100 * 0.7})`;
       fill.style.width = power + '%';
       ptext.textContent = `燈光亮度 ${power}%`;
