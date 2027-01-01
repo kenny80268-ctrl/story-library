@@ -11,7 +11,8 @@ const cast = { kui: '小葵', gui: '阿龜' };
 const recordKey = 'chess-v1';
 let savedRecord = {};
 try { savedRecord = JSON.parse(localStorage.getItem(recordKey) || '{}') || {}; } catch {}
-if (!savedRecord.page && localStorage.getItem('chess-page'))
+// Page 0 is the cover (重新閱讀): only fall back to the legacy key when no page was saved.
+if (savedRecord.page == null && localStorage.getItem('chess-page'))
   savedRecord.page = parseInt(localStorage.getItem('chess-page'), 10) || 0;
 let page = Math.min(total, Math.max(0, Math.trunc(Number(savedRecord.page) || 0)));
 let auto = false;
