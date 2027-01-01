@@ -5,6 +5,8 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch{}}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 function path(b,p){
   if(b.id==='mist' && p===1)return 'books/mist/cover.webp';
+  if(b.id==='mist' && p===26)return 'books/mist/026.webp?v=mist-d16ac1fd4f70';
+  if(b.id==='mist' && p===30)return 'books/mist/030.webp?v=mist-d021c7874cc3';
   if(b.id==='mist' && p===13)return 'books/mist/013.webp?v=shadowfix1';
   if(b.id==='mist' && [5,11,14,15,19,21,22,27,29,33,37,39,40,41,42,43,45,49,51].includes(p))return 'books/mist/'+String(p).padStart(3,'0')+'.webp?v=mist-review8-20261229';
   return `books/${b.id}/${String(p).padStart(3,'0')}.webp`
