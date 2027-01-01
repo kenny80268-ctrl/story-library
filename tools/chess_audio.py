@@ -49,13 +49,12 @@ READINGS = {
     '星期': ('期','ㄑㄧˊ'), '北斗': ('斗','ㄉㄡˇ'), '斗口': ('斗','ㄉㄡˇ'),
     '各數到': ('數','ㄕㄨˇ'), '只數各自': ('數','ㄕㄨˇ'),
 }
-# Scoped to the nine reviewed lines. Text on the book page does not change.
+# Scoped to the reviewed lines. Text on the book page does not change.
 PROOF_PRONUNCIATIONS = {
     5:  [('背著殼搬家', '背', 'ㄅㄟ')],
     7:  [('不看清楚才可怕', '不', 'ㄅㄨˊ'), ('看清楚才可怕', '看', 'ㄎㄢˋ')],
     12: [('黏著細沙', '著', 'ㄓㄜ˙')],
     14: [('卡著一點海藻', '卡', 'ㄎㄚˇ')],
-    21: [('布袋裡', '布', 'ㄅㄨˋ')],
     28: [('先看清楚再下', '看', 'ㄎㄢˋ')],
     35: [('可是我不衝', '衝', 'ㄔㄨㄥ')],
     44: [('每天都會不一樣', '都', 'ㄉㄡ')],
@@ -78,6 +77,17 @@ def chess_ssml(text, page=0):
             assert phrase in parts, (page, phrase)
             tagged = f'<phoneme alphabet="sapi" ph="{reading}">{char}</phoneme>'
             parts = parts.replace(phrase, phrase.replace(char, tagged, 1), 1)
+    # Only the two marked uses on p14. Keep the original 卡著 and other pages.
+    if page == 14 and ('黏著藤壺' in text or '黏著幾顆藤壺' in text):
+        assert parts.count('黏著') == 1
+        parts = parts.replace('黏著', '<phoneme alphabet="sapi" ph="ㄋㄧㄢˊ ㄓㄜ˙">黏著</phoneme>', 1)
+    if page == 21 and '布袋裡' in text:
+        assert parts.count('布袋裡') == 1
+        # Give the first falling tone room before the second falling tone.
+        parts = parts.replace('布袋裡', (
+            '<prosody rate="-22%"><phoneme alphabet="sapi" ph="ㄅㄨˋ">布</phoneme></prosody>'
+            '<break time="40ms"/><phoneme alphabet="sapi" ph="ㄉㄞˋ ㄌㄧˇ">袋裡</phoneme>'
+        ), 1)
     if '118' in parts:
         digit = '<phoneme alphabet="sapi" ph="ㄧ">一</phoneme>'
         digits = '<break time="240ms"/>'.join([digit, digit, '八'])
