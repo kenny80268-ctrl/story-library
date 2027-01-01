@@ -38,6 +38,34 @@ assert len(data["pages"]) == 80
 COVER_LINES = [("n", data["title"] + "。" + data["subtitle"] + "。"), ("n", "颱風過後，基隆港漂來一塊石棋盤，上面刻著「贏我一局，燈塔就亮」。小葵要在三個夜晚裡，跟守塔的海龜阿龜下棋。"), ("n", "8 章 80 頁，多角色配音。")]
 
 
+
+# These readings are local to 深海棋盤. Leave the shared family rules intact.
+READINGS = {
+    '教棋': ('教','ㄐㄧㄠ'), '螃蟹教我': ('教','ㄐㄧㄠ'),
+    '空出': ('空','ㄎㄨㄥˋ'), '種東西': ('種','ㄓㄨㄥˋ'),
+    '落子': ('落','ㄌㄨㄛˋ'), '落在': ('落','ㄌㄨㄛˋ'),
+    '喀一聲': ('喀','ㄎㄚ'), '潮汐': ('汐','ㄒㄧˋ'),
+    '圍出地盤': ('地','ㄉㄧˋ'), '漩渦': ('漩','ㄒㄩㄢˊ'),
+    '星期': ('期','ㄑㄧˊ'), '北斗': ('斗','ㄉㄡˇ'), '斗口': ('斗','ㄉㄡˇ'),
+    '各數到': ('數','ㄕㄨˇ'), '只數各自': ('數','ㄕㄨˇ'),
+}
+def chess_ssml(text):
+    parts = annotate(text)
+    for context, rule in READINGS.items():
+        if context not in text:
+            continue
+        char, reading = rule
+        i = context.index(char)
+        # The two counting contexts are already covered in some family profiles.
+        if context in parts:
+            tag = f'<phoneme alphabet="sapi" ph="{reading}">{char}</phoneme>'
+            parts = parts.replace(context, context[:i] + tag + context[i+1:])
+    if '118' in parts:
+        digit = '<phoneme alphabet="sapi" ph="ㄧ">一</phoneme>'
+        digits = '<break time="240ms"/>'.join([digit, digit, '八'])
+        parts = parts.replace('118', '<break time="160ms"/>' + digits)
+    return parts
+
 def plan():
     cover = {"title": "", "lines": COVER_LINES}
     for i, page in enumerate([cover] + data["pages"]):
@@ -46,7 +74,7 @@ def plan():
         for role, text in lines:
             voice, rate, pitch = roles[role]
             text = text.replace("「", "").replace("」", "")
-            spoken = annotate(text).replace("118", '<sub alias="一一八">118</sub>')
+            spoken = chess_ssml(text)
             parts.append(
                 f'<voice name="{voice}"><prosody rate="{rate}" pitch="{pitch}">{spoken}</prosody>'
                 '<break time="280ms"/></voice>'
@@ -76,7 +104,7 @@ def render(body):
             "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
         },
     )
-    for retry in range(4):
+    for retry in range(2):
         try:
             with urlopen(req, timeout=70) as response:
                 audio = response.read()
@@ -84,7 +112,7 @@ def render(body):
                 raise ValueError("Invalid audio")
             return audio
         except (HTTPError, URLError, TimeoutError) as ex:
-            if getattr(ex, "code", 0) not in (0, 429, 500, 502, 503, 504) or retry == 3:
+            if getattr(ex, "code", 0) not in (500, 502, 503, 504) or retry == 1:
                 raise
             time.sleep(15 * (retry + 1))
 
@@ -104,6 +132,8 @@ if __name__ == "__main__":
             continue
         if "--check" in sys.argv:
             sys.exit("Missing or outdated track " + number)
+        if os.environ.get("CHESS_PROOF_PAGES") and number not in os.environ["CHESS_PROOF_PAGES"].split(","):
+            sys.exit("Page outside proof scope: " + number)
         target.write_bytes(render(body))
         saved[number] = digest
         manifest.write_text(prefix + json.dumps(saved, indent=2) + ";\n")

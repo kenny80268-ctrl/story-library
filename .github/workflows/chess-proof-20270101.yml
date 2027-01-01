@@ -1,0 +1,71 @@
+name: Chess audio proof only
+on:
+  push:
+    branches: [chess-proof-20270101]
+    paths: ['.github/workflows/chess-proof-20270101.yml']
+permissions:
+  contents: write
+concurrency:
+  group: chess-proof-20270101
+  cancel-in-progress: false
+jobs:
+  proof:
+    if: github.repository == 'kenny80268-ctrl/story-library' && github.ref == 'refs/heads/chess-proof-20270101'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CHESS_PROOF_PAGES: '6,7,11,12,13,19,21,23,24,26,30,31,34,36,37,38,39,40,41,44,45,48,49,51,52,53,54,56,59,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,80'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify proof inputs
+        run: |
+          set -eu
+          python3 tools/chess_audio.py --validate
+          node --check books/chess/story.js
+          python3 - <<'PY'
+          import os, sys
+          sys.path.insert(0,'tools')
+          import chess_audio as c
+          jobs=[(i,xml) for i,xml,h in c.plan() if c.saved.get(i)!=h]
+          assert jobs and set(i for i,_ in jobs)<=set(os.environ["CHESS_PROOF_PAGES"].split(","))
+          count=sum(len("".join(c.ElementTree.fromstring(xml).itertext())) for i,xml in jobs)
+          assert count<=4300 and len(jobs)<=45, (count,len(jobs))
+          print('Changed pages and text characters',len(jobs),count)
+          PY
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          python3 -m pip install -q numpy
+      - name: Existing Taiwan voices on F0 only, stop at quota
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: python3 -u tools/chess_audio.py
+      - name: Keep completed audio if quota is reached
+        if: failure()
+        run: |
+          git add books/chess/audio
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Checkpoint only completed chess proof tracks after stop"
+            git push origin HEAD:refs/heads/chess-proof-20270101
+          fi
+      - name: Verify all 81 tracks and measure dialogue boundaries
+        run: |
+          python3 tools/chess_audio.py --check
+          python3 tools/chess_cues.py
+          node --check books/chess/cues.js
+          python3 - <<'PY'
+          import os,subprocess
+          allowed={'books/chess/audio/%03d.mp3'%int(i) for i in os.environ['CHESS_PROOF_PAGES'].split(',')}
+          changed=set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())
+          assert changed <= allowed|{'books/chess/audio/manifest.js','books/chess/cues.js'}
+          print('Changed tracks',len(changed&allowed))
+          PY
+      - name: Save on proof branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add books/chess/audio books/chess/cues.js
+          if ! git diff --cached --quiet; then
+            git commit -m "深海棋盤校樣｜保留未調整錄音，依語段量測重聽與反白"
+            git push origin HEAD:refs/heads/chess-proof-20270101
+          fi
