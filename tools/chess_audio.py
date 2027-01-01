@@ -46,7 +46,7 @@ def plan():
         for role, text in lines:
             voice, rate, pitch = roles[role]
             text = text.replace("「", "").replace("」", "")
-            spoken = annotate(text)
+            spoken = annotate(text).replace("118", '<sub alias="一一八">118</sub>')
             parts.append(
                 f'<voice name="{voice}"><prosody rate="{rate}" pitch="{pitch}">{spoken}</prosody>'
                 '<break time="280ms"/></voice>'
