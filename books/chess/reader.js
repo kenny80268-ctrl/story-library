@@ -131,7 +131,7 @@ function render() {
     plate.setAttribute('aria-label', '深海棋盤封面，小葵與阿龜在石棋盤前');
   } else {
     plate.style.backgroundImage =
-      "url('books/chess/art/" + String(page).padStart(3, '0') + ".webp?v=2')";
+      "url('books/chess/art/" + String(page).padStart(3, '0') + ".webp?v=5')";
     plate.setAttribute('aria-label', data.title + '插圖');
   }
   fxState.line = -1;
