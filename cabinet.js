@@ -238,6 +238,19 @@ function updateWishes(){
  for(const s of stories)if(saved(s.id))liked.add(s.id);
  if(dialog.open){dirty=true;syncLike()}else if(stories.length)render();
 }
+// Move the live passport with its portrait and handlers. Leave the journal
+// outside the cabinet so the existing dialogs keep their own styles.
+const mast=cabinet.querySelector('header'),passport=by('passport');
+function dockPassport(on){
+ if(!passport)return;
+ if(on && !passport.hidden && passport.parentNode!==mast){
+  mast.querySelector('.search').before(passport);
+  mast.classList.add('has-passport');
+ }else if(!on && passport.parentNode===mast){
+  by('journal').before(passport);
+  mast.classList.remove('has-passport');
+ }
+}
 function refresh(){
  if(by('library').hidden)return;
  try {
@@ -253,10 +266,12 @@ function refresh(){
   for(const item of new Set(stories.map(s=>s.type)))kind.append(new Option(item,item));
   if(stories.some(s=>s.type===original))kind.value=original;
   syncTheme();updateWishes();
+  dockPassport(true);
   cabinet.hidden=false;
   document.body.classList.add('has-cabinet');
  }catch(error){
   cabinet.hidden=true;document.body.classList.remove('has-cabinet');
+  dockPassport(false);
   console.error('Cabinet unavailable. Using the regular shelf.',error);
  }
 }

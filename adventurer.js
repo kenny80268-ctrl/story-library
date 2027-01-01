@@ -798,13 +798,18 @@ function show(){
   const holder=el('span');mountActor(holder,saved);
   button.innerHTML=art.background(saved.place);button.append(holder);badge.replaceChildren(button);
   button.onclick=()=>playOnce(badge,saved.move);
-  $('heroName').textContent=profile.name||defaultName;
-  $('level').textContent='Lv. '+level+'　'+rank();
+  $('heroName').textContent=$('heroName').title=profile.name||defaultName;
+  $('level').replaceChildren('Lv. '+level,' ',el('span',rank(),'rankTitle'));
+  $('level').title=rank();
   $('xpBar').style.width=progress();
-  $('xp').textContent=canWrite?xp+' XP　'+toNext():'無法儲存護照，請確認裝置設定';
-  $('achieve').textContent='✦ 成就 '+stars+'/'+missions.length;
+  if(canWrite)$('xp').replaceChildren(el('span',xp+' XP'),' ',el('span',toNext()));
+  else $('xp').textContent='無法儲存護照，請確認裝置設定';
+  const trophy='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 3h12v4c0 5-2.3 8-6 8s-6-3-6-8V3ZM6 5H2v2c0 3 2 5 5 5m11-7h4v2c0 3-2 5-5 5m-5 3v4m-4 2h8m-6 0 2-2 2 2"/></svg>';
+  $('achieve').innerHTML=trophy;
+  $('achieve').append(el('span','成就 '+stars+'/'+missions.length));
   const unseen=freshPrizes().length;
-  $('dress').textContent=unseen?'新套裝 × '+unseen:profile.name?'角色換裝':'建立角色';
+  $('dress').innerHTML=art.icon('coat');
+  $('dress').append(el('span',unseen?'新套裝 × '+unseen:profile.name?'角色換裝':'建立角色'));
   $('dress').toggleAttribute('data-unread',!!unseen);
 }
 function open(title,dressing=false){

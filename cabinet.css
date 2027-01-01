@@ -229,3 +229,107 @@ body.has-cabinet:not(.reading) .top,.has-cabinet .shelf>.sectionhead,
 @media(min-width:1000px) and (max-height:800px){
  .has-cabinet .shelf,.has-cabinet .hint{max-width:min(1000px,max(750px,121vh))}
 }
+
+/* A single, live reading passport between the title and the search field. */
+#passport .ghost svg{width:20px;height:20px;margin-inline:3px}
+.shelf #passport .rankTitle{margin-left:.65em}
+#cabinet header.has-passport{
+ display:grid;grid-template-columns:max-content minmax(0,1fr) minmax(132px,21%) 44px;
+ gap:14px;container:book-header / inline-size;
+ padding-block:clamp(13px,2.2vh,27px) 7px;
+}
+#cabinet header.has-passport .search{width:100%}
+#cabinet #passport{
+ --avatar:56px;--action:68px;
+ container:profile-card / inline-size;
+ display:grid;grid-template-columns:var(--avatar) minmax(0,1fr) auto auto;
+ align-items:center;gap:0;justify-self:center;width:100%;max-width:426px;
+ margin:0;padding:6px 7px;border-radius:20px;
+ background:linear-gradient(110deg,#3d7a9e35,#27436635 62%,#3f618d2b),var(--glass);
+ border:1px solid var(--line);box-shadow:inset 0 1px #ffffff09,0 3px 12px #05102817;
+}
+.day #cabinet #passport{background:linear-gradient(104deg,#fffffff0,#f1f8ffbb);box-shadow:0 2px 10px #2b37430a}
+#cabinet #portrait .replaySuit{
+ display:block;width:100%;height:auto;aspect-ratio:1;border-radius:14px;padding:0;
+ box-shadow:0 0 0 1px #ffda877a,0 2px 5px #09162738;
+}
+#cabinet #portrait svg{width:100%;height:100%;stroke:none;fill:initial;stroke-width:1}
+#cabinet #passport .identity{margin:0 14px 0 12px;line-height:1.32}
+#cabinet .passport-name,#cabinet #xp{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+#cabinet .passport-name{white-space:nowrap}
+#cabinet #heroName{margin:0;min-width:0;text-overflow:ellipsis;overflow:hidden;font-size:16px;font-weight:750}
+#cabinet #level{font-size:13px;font-weight:700;flex:none}
+#cabinet #level .rankTitle{font-weight:500;margin-left:.36em}
+#cabinet #xp{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;flex-wrap:wrap;row-gap:0}
+#cabinet #xp span:first-child{color:var(--ink);font-weight:650}
+#cabinet #passport .mini-progress{height:5px;margin:6px 0 4px;background:var(--line)}
+#cabinet #xpBar{background:linear-gradient(90deg,#e8a651,#ffe498);border-radius:inherit}
+.day #cabinet #xpBar{background:linear-gradient(90deg,#a56416,#e39f2f)}
+#cabinet #passport .ghost{
+ flex-direction:column;padding:3px 1px;min-height:50px;min-width:var(--action);
+ line-height:1.35;gap:4px;border-radius:12px;font-size:12px;font-weight:600;position:relative;
+}
+#cabinet #passport .ghost svg{height:21px;width:21px;stroke-width:1.75}
+#cabinet #passport #achieve{color:var(--gold)}
+#cabinet #passport #achieve::before{content:"";position:absolute;left:0;top:9%;height:82%;width:1px;background:var(--line)}
+#cabinet #passport #dress{color:#a6e8ef}
+.day #cabinet #passport #dress{color:#156071}
+#cabinet #passport #dress[data-unread]{box-shadow:none;background:#edb04b1a;color:var(--gold)}
+#cabinet #dress[data-unread]::after{content:"";position:absolute;right:15%;top:5px;width:7px;height:7px;border-radius:50%;background:#ff9366;box-shadow:0 0 0 2px var(--card)}
+@media(hover:hover){
+ #cabinet #passport .ghost:hover{background:var(--hover)}
+ #cabinet #portrait .replaySuit:hover{box-shadow:0 0 0 2px var(--gold)}
+}
+@media(min-width:720px) and (max-width:1050px),(min-width:1000px) and (max-height:775px){
+ #cabinet header.has-passport{grid-template-columns:max-content minmax(0,1fr) max(133px,18%) 44px;gap:10px}
+}
+@container book-header (max-width:900px){
+ #cabinet h1{letter-spacing:.07em;font-size:clamp(23px,3.45cqi,30px);gap:9px}
+ #cabinet h1 img{width:42px;height:42px}
+ #cabinet #passport{--avatar:49px;--action:60px;padding:6px;border-radius:17px}
+ #cabinet header.has-passport .search{padding-inline:9px;gap:5px}
+ #cabinet header.has-passport .search svg{width:17px}
+ #cabinet #c-query{font-size:16px}
+}
+@container book-header (max-width:744px){
+ #cabinet h1 img{width:37px;height:37px}
+ #cabinet #passport{--avatar:46px;--action:56px}
+}
+@media(max-width:719px){
+ #cabinet header.has-passport{grid-template-columns:auto minmax(0,1fr) 44px;gap:10px 12px;padding:14px 0 0}
+ #cabinet header.has-passport #passport{grid-column:2 / -1;justify-self:end;max-width:380px}
+ #cabinet header.has-passport .search{grid-column:1 / 3;grid-row:2;order:0}
+ #cabinet header.has-passport #c-theme{grid-column:3;grid-row:2}
+}
+@media(max-width:554px){
+ #cabinet header.has-passport{grid-template-columns:minmax(0,1fr) 44px}
+ #cabinet header.has-passport h1{font-size:1.55rem;gap:10px}
+ #cabinet header.has-passport h1 img{width:41px;height:41px}
+ #cabinet header.has-passport .search{grid-column:1 / -1;grid-row:3}
+ #cabinet header.has-passport #passport{grid-column:1 / -1;grid-row:2;max-width:none}
+ #cabinet header.has-passport #c-theme{grid-column:2;grid-row:1}
+}
+@container profile-card (max-width:408px){
+ #cabinet #passport .identity{margin-inline:10px}
+ #cabinet #heroName{font-size:15px}
+ #cabinet #level{font-size:12px}
+ #cabinet #passport .ghost{min-width:59px}
+ #cabinet #passport .mini-progress{margin:5px 0 3px}
+}
+@container profile-card (max-width:369px){
+ #cabinet #level .rankTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #cabinet .passport-name{justify-content:flex-start;gap:8px}
+ #cabinet #passport .ghost{min-width:56px}
+ #cabinet #passport .identity{margin-inline:9px}
+}
+@container profile-card (max-width:320px){
+ #cabinet #passport .ghost{min-width:53px}
+ #cabinet #xp{gap:2px;row-gap:0}
+ #cabinet #passport .identity{margin-inline:7px}
+}
+@container profile-card (max-width:295px){
+ #cabinet #passport .ghost{font-size:11px;min-width:49px}
+ #cabinet #heroName{font-size:14px}
+ #cabinet .passport-name{gap:4px}
+ #cabinet #passport .identity{margin-inline:7px}
+}
